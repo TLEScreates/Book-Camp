@@ -132,3 +132,93 @@ h1,h2,h3,p{margin:0}
 @media(max-width:800px){.site-shell{padding-inline:18px}.hero{grid-template-columns:1fr;gap:12px;margin-top:22px}.hero img{max-height:200px}.grade-grid,.book-grid{grid-template-columns:1fr 1fr}.grade-card{padding:20px 16px;gap:10px;align-items:flex-start;flex-direction:column}.grade-number{font-size:35px}.grade-card h2{font-size:23px}.grade-card .arrow{display:none}.book-card,.game-card{padding:15px}.book-card h2,.game-card h2{font-size:21px}.game-card .preview{height:145px}.game-shell{padding-inline:14px}.game-shell .brand{font-size:15px}.game-shell .toplink{padding:8px;font-size:14px}.game-shell .brand-mark{display:none}.quiz-layout{grid-template-columns:1fr}.image-panel{height:clamp(220px,36vh,340px);min-height:215px}.choice-list{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(78px,1fr));gap:8px}.choice{padding:9px;gap:8px;border-radius:14px}.choice .choice-number{width:31px;height:35px;border-radius:9px;font-size:20px}.choice-label .english{font-size:clamp(19px,4.2vw,28px)}.choice-label .korean{font-size:clamp(15px,3.3vw,22px)}.game-head h1{font-size:30px}.round-indicator{font-size:15px;padding:8px 11px}.round-prompt{font-size:24px}.toolbar{margin-top:13px;justify-content:flex-end}.toolbar .hint{width:100%;font-size:16px}.toolbar .primary{min-width:145px;font-size:19px;min-height:50px}.setup{grid-template-columns:1fr;gap:18px}.setup-art{min-height:150px}.setup-art img{height:160px}.pair-card{height:clamp(180px,30vh,290px);padding:7px}.pair-card img{height:calc(100% - 48px)}.pair-card .pair-caption{font-size:21px;flex-wrap:wrap;justify-content:center;gap:1px 6px}.pair-panel{gap:9px}.dig-board{height:clamp(230px,42vh,380px);min-height:230px;padding:9px;gap:5px;box-shadow:inset 0 0 0 4px #e3c69d}.fossil{border-radius:12px}.fossil .tag{font-size:18px;padding:2px 5px;min-width:24px;top:0;left:0}.fossil.highlight{border-width:2px}.book-intro .mini{display:none}}
 @media(max-width:450px){.book-grid{grid-template-columns:1fr}.topbar .brand{font-size:16px}.brand-mark{width:34px;height:34px;font-size:20px}.top-actions{gap:5px}.game-shell .topbar .brand{display:none}.game-shell .topbar{justify-content:space-between}.game-card .preview{height:175px}.game-shell .toplink,.small-button{font-size:13px}.choice-label .english{font-size:19px}.choice-label .korean{font-size:15px}.hero h1{font-size:42px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}.image-panel .mystery-image{animation-duration:.01s}}
+
+/* Stage 1 image-fit correction.
+   The image boxes are explicitly bounded so intrinsic aspect ratios cannot
+   enlarge implicit grid tracks. Scale-down preserves natural resolution. */
+.image-panel,
+.game-card .preview,
+.setup-art{
+  position:relative;
+  min-width:0;
+  display:block;
+  overflow:hidden;
+}
+.image-panel{--art-inset:clamp(12px,2.4vh,26px)}
+.image-panel img,
+.game-card .preview img,
+.setup-art img{
+  position:absolute;
+  display:block;
+  inset:var(--art-inset,10px);
+  width:calc(100% - 2 * var(--art-inset,10px));
+  height:calc(100% - 2 * var(--art-inset,10px));
+  max-width:100%;
+  max-height:100%;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  object-fit:scale-down;
+  object-position:center;
+  image-rendering:auto;
+}
+.setup-art{height:230px}
+.pair-panel{min-width:0;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair-card{
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  align-items:center;
+  justify-items:center;
+  gap:8px;
+}
+.pair-card img{
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  object-fit:scale-down;
+  object-position:center;
+  image-rendering:auto;
+}
+.pair-card .pair-caption{justify-content:center;text-align:center}
+.dig-board{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  --fossil-label-space:clamp(40px,4.1vw,62px);
+}
+.fossil{
+  position:relative;
+  display:block;
+  transform:none;
+  overflow:hidden;
+}
+.fossil img{
+  position:absolute;
+  display:block;
+  top:var(--fossil-label-space);
+  left:8px;
+  width:calc(100% - 16px);
+  height:calc(100% - var(--fossil-label-space) - 6px);
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  object-fit:scale-down;
+  object-position:center;
+  image-rendering:auto;
+  transform:none;
+  filter:drop-shadow(0 2px 1px #684d2d25);
+}
+.fossil .tag{top:4px;left:5px}
+@media(max-width:800px){
+  .setup-art{height:160px}
+  .image-panel{--art-inset:12px}
+  .dig-board{--fossil-label-space:28px}
+  .fossil img{left:3px;width:calc(100% - 6px);height:calc(100% - var(--fossil-label-space) - 3px)}
+  .fossil .tag{top:0;left:0}
+}
