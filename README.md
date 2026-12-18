@@ -9,7 +9,7 @@ Create a new repository, upload the **contents** of this folder (including `asse
 
 ## Classroom use
 - Guess the Bone: choose the round count, let the image progressively resolve (or press Show image), have students write the number, and reveal the answer.
-- Bone Trouble: ten shuffled numbered fossil models. Students memorise the association. Hide a bone removes one randomly selected fossil and all number tags; reveal restores the layout and highlights the missing fossil. The teacher controls the pace.
+- Bone Trouble: ten randomly scattered fossils on a full-viewport excavation backdrop, each with an attached specimen tag. Students memorise the association. Hide a bone removes one randomly selected fossil and all number tags; reveal restores the same layout and highlights the missing fossil. The teacher controls the pace.
 - Guess the Creature: choose a round count, write the answer number; reveal places the skeleton and the matching living creature side by side.
 - All questions are reshuffled when starting; the correct target cannot repeat within a run. No automatic student scoring — the class can use whiteboards, and the teacher can award points independently.
 - Space or Right Arrow advances the game when keyboard focus is not in another control. The main button always works by mouse/touch. Full screen is available when the browser allows it.
@@ -21,3 +21,5 @@ Nunito and Noto Sans Korean subset are included for offline use under the SIL Op
 ## Development checks
 Run `node tests/skeleton-games.test.cjs` from the project root to exercise the game states through a DOM stub. The test checks each complete question bank, missing-fossil states, answer reveals and restarting. A visual review on the classroom browser is recommended; the development environment did not allow opening the local page.
 The order of the remaining Grade 3–4 books is provisional.
+
+Stage 1 excavation revision: fossil placement changes between rounds but is held constant when a fossil is hidden and revealed. The stylesheet and shared game script use versioned URL parameters to refresh cached browser files.

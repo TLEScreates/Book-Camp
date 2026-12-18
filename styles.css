@@ -222,3 +222,180 @@ h1,h2,h3,p{margin:0}
   .fossil img{left:3px;width:calc(100% - 6px);height:calc(100% - var(--fossil-label-space) - 3px)}
   .fossil .tag{top:0;left:0}
 }
+
+/* Bone Trouble: a full-viewport archaeological excavation with floating HUD.
+   The image itself is intentionally unfiltered, with its full detail retained. */
+body[data-game="bone-trouble"]{
+  background:#8c562f url('assets/dig-site.webp') center center / cover no-repeat fixed;
+}
+body[data-game="bone-trouble"] .game-shell{
+  width:100%;max-width:none;min-height:100vh;height:100svh;
+  padding:12px clamp(16px,2.6vw,46px) 16px;
+  color:var(--ink);
+  overflow:hidden;
+  gap:0;
+}
+body[data-game="bone-trouble"] .topbar{
+  min-height:54px;padding:8px 14px;
+  background:rgba(255,251,240,.96);
+  border:1px solid #ecddc4;
+  border-radius:15px;
+  box-shadow:0 4px 12px #39210b35;
+}
+body[data-game="bone-trouble"] .game-head{margin:10px 0 6px}
+body[data-game="bone-trouble"] .game-head h1{
+  color:#fff8e8;text-shadow:0 2px 5px #3f200d;
+  font-size:clamp(29px,3.1vw,48px)
+}
+body[data-game="bone-trouble"] .round-indicator{
+  background:#fff5e3;color:#503751;border:1px solid #e0c59d;
+}
+body[data-game="bone-trouble"] .progress-track{
+  margin:3px 0 9px;height:6px;background:#47270855
+}
+body[data-game="bone-trouble"] .progress-fill{background:#f4dcad}
+body[data-game="bone-trouble"] .play-area{
+  flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;
+}
+body[data-game="bone-trouble"] .round-prompt{
+  align-self:flex-start;margin:0 0 4px;padding:8px 15px;
+  color:#302642;background:rgba(255,251,240,.96);
+  border:1px solid #e5d0b0;border-radius:13px;
+  font-size:clamp(21px,2.4vw,36px);
+  box-shadow:0 3px 12px #39210b30;
+}
+body[data-game="bone-trouble"] .round-prompt .korean{color:#51485a}
+body[data-game="bone-trouble"] .toolbar{margin-top:8px;flex:none}
+body[data-game="bone-trouble"] .toolbar .hint{
+  background:rgba(255,251,240,.96);border:1px solid #e5d0b0;
+  border-radius:11px;padding:10px 15px;color:#4b3b36;
+  box-shadow:0 3px 10px #39210b26;
+}
+body[data-game="bone-trouble"] .toolbar .primary{box-shadow:0 4px 0 #473064,0 4px 12px #2c180e45}
+body[data-game="bone-trouble"] .dig-board{
+  flex:1 1 auto;position:relative;container-type:size;
+  width:100%;height:auto;min-height:0;min-width:0;
+  display:block;padding:0;gap:0;
+  background:none;border:none;border-radius:0;box-shadow:none;overflow:visible;
+  --specimen-width:17cqw;--specimen-height:29cqh;
+  --tag-font:clamp(19px,2.4vw,36px);
+  --tag-height:clamp(30px,3.7vw,50px);
+  --tag-width:clamp(40px,4.7vw,62px);
+}
+body[data-game="bone-trouble"] .fossil{
+  position:absolute;left:var(--x);top:var(--y);
+  width:17%;height:29%;width:var(--specimen-width);height:var(--specimen-height);
+  min-width:0;min-height:0;margin:0;padding:0;display:block;
+  transform:translate(-50%,-50%);overflow:visible;
+  background:none;border:0;box-shadow:none;border-radius:0;
+}
+body[data-game="bone-trouble"] .fossil-object{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:70%;height:76%;
+  /* Actual artwork bounding box, with room for the attached number tag. */
+  width:min(calc(var(--specimen-width) * .66),calc(var(--specimen-height) * .78 * var(--ratio)),var(--native-w));
+  height:auto;aspect-ratio:var(--ratio);
+}
+body[data-game="bone-trouble"] .fossil img{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  margin:0;min-width:0;min-height:0;max-width:100%;max-height:100%;
+  object-fit:scale-down;object-position:center;
+  transform:rotate(var(--angle));image-rendering:auto;
+  filter:drop-shadow(0 4px 2px #381c1099) drop-shadow(0 10px 9px #3c21163d);
+}
+body[data-game="bone-trouble"] .fossil .tag{
+  position:absolute;z-index:2;
+  top:52%;left:calc(100% - 10px);right:auto;
+  transform:translateY(-50%) rotate(var(--tag-angle));
+  width:var(--tag-width);height:var(--tag-height);min-width:0;
+  padding:0 3px 0 14px;
+  display:grid;place-items:center;
+  font-size:var(--tag-font);line-height:1;font-weight:800;
+  font-variant-numeric:tabular-nums;color:#38271b;
+  background:linear-gradient(115deg,#f8edd4,#eee0bd);
+  border:1.5px solid #896348;border-radius:7px 4px 4px 7px;
+  box-shadow:1px 3px 3px #43250966;
+}
+body[data-game="bone-trouble"] .fossil .tag::before{
+  content:"";position:absolute;left:6px;top:50%;
+  width:7px;height:7px;border-radius:50%;
+  background:#916848;border:1px solid #65462e;
+  transform:translateY(-50%);
+}
+body[data-game="bone-trouble"] .fossil .tag::after{
+  content:"";position:absolute;right:calc(100% - 10px);top:50%;
+  width:24px;height:12px;
+  border:2px solid #ddbf89;border-bottom:0;border-left:0;
+  border-radius:50% 70% 0 0;transform:translateY(-50%) rotate(-12deg);
+  filter:drop-shadow(0 1px 1px #49250a);
+}
+body[data-game="bone-trouble"] .fossil .tag-left{
+  right:calc(100% - 10px);left:auto;
+  padding:0 14px 0 3px;
+  border-radius:4px 7px 7px 4px;
+}
+body[data-game="bone-trouble"] .fossil .tag-left::before{right:6px;left:auto}
+body[data-game="bone-trouble"] .fossil .tag-left::after{
+  left:calc(100% - 10px);right:auto;border-right:0;border-left:2px solid #ddbf89;transform:translateY(-50%) rotate(12deg)
+}
+body[data-game="bone-trouble"] .fossil.highlight{
+  border:0;background:none;box-shadow:none
+}
+body[data-game="bone-trouble"] .fossil.highlight .fossil-object::before{
+  content:"";position:absolute;inset:-9px;border:3px solid #fff0ae;border-radius:22px;
+  box-shadow:0 0 0 3px #cb8b3c,0 0 22px #ffcf67a8;
+  background:#ffe9a21f;pointer-events:none
+}
+body[data-game="bone-trouble"] .fossil.highlight .tag{
+  background:#fff0b2;border-color:#9e702c;
+}
+body[data-game="bone-trouble"] .setup,
+body[data-game="bone-trouble"] .end-screen{
+  background:rgba(255,251,244,.96)
+}
+@media (orientation:portrait){
+  body[data-game="bone-trouble"] .dig-board{
+    --specimen-width:28cqw;--specimen-height:19cqh;
+    --tag-font:clamp(17px,3.6vw,28px);--tag-height:clamp(27px,6vw,42px);--tag-width:clamp(33px,7vw,51px)
+  }
+  body[data-game="bone-trouble"] .fossil{
+    left:var(--portrait-x);top:var(--portrait-y);width:28%;height:19%;width:var(--specimen-width);height:var(--specimen-height)
+  }
+  body[data-game="bone-trouble"] .fossil-object{
+    width:min(calc(var(--specimen-width) * .62),calc(var(--specimen-height) * .77 * var(--ratio)),var(--native-w))
+  }
+}
+@media(max-width:800px){
+  body[data-game="bone-trouble"] .game-shell{padding:8px 10px 10px}
+  body[data-game="bone-trouble"] .topbar{min-height:44px;padding:7px}
+  body[data-game="bone-trouble"] .game-head{margin:7px 0 3px}
+  body[data-game="bone-trouble"] .game-head h1{font-size:29px}
+  body[data-game="bone-trouble"] .round-prompt{font-size:21px;padding:7px 9px;gap:2px 10px}
+  body[data-game="bone-trouble"] .toolbar{margin-top:5px;flex-wrap:nowrap;gap:8px}
+  body[data-game="bone-trouble"] .toolbar .hint{max-width:55%;width:auto;padding:8px 10px;font-size:14px}
+  body[data-game="bone-trouble"] .toolbar .primary{min-width:110px;padding:10px 12px;font-size:17px}
+  body[data-game="bone-trouble"] .fossil .tag{padding-left:10px}
+  body[data-game="bone-trouble"] .fossil .tag-left{padding-left:2px;padding-right:10px}
+  body[data-game="bone-trouble"] .fossil .tag::before{width:5px;height:5px;left:4px}
+  body[data-game="bone-trouble"] .fossil .tag-left::before{right:4px;left:auto}
+  body[data-game="bone-trouble"] .fossil .tag::after{width:16px;height:9px}
+}
+@media(max-height:525px) and (orientation:landscape){
+  body[data-game="bone-trouble"] .game-shell{min-height:520px;height:auto}
+  body[data-game="bone-trouble"] .play-area{min-height:340px}
+  body[data-game="bone-trouble"] .dig-board{min-height:230px}
+}
+/* Keep the complete specimen and tag inside its collision footprint. */
+body[data-game="bone-trouble"] .dig-board{--tag-overlap:clamp(16px,2vw,28px)}
+body[data-game="bone-trouble"] .fossil-object{
+  width:min(calc(var(--specimen-width) * .66),calc(var(--specimen-width) - 2 * (var(--tag-width) - var(--tag-overlap)) - 6px),calc(var(--specimen-height) * .78 * var(--ratio)),var(--native-w));
+}
+body[data-game="bone-trouble"] .fossil .tag{left:calc(100% - var(--tag-overlap));top:61%}
+body[data-game="bone-trouble"] .fossil .tag-left{right:calc(100% - var(--tag-overlap));left:auto}
+@media(orientation:portrait){
+  body[data-game="bone-trouble"] .dig-board{--tag-font:clamp(16px,3.3vw,26px);--tag-width:clamp(36px,7vw,51px)}
+  body[data-game="bone-trouble"] .fossil-object{
+    width:min(calc(var(--specimen-width) * .62),calc(var(--specimen-width) - 2 * (var(--tag-width) - var(--tag-overlap)) - 6px),calc(var(--specimen-height) * .77 * var(--ratio)),var(--native-w))
+  }
+}
