@@ -1,0 +1,23 @@
+# Winter English Reading Camp – Stage 1
+A static, offline-capable classroom game site for GitHub Pages. This version includes the central hub, both grade hubs, and the three Grade 3–4 Skeleton Hiccups games. Other book entries indicate what is planned rather than linking to unfinished games.
+
+## Play locally
+Unzip the archive into a folder. Double-click `index.html` in a current Chromium, Edge, Firefox or Safari browser. No setup, accounts, server, external images or network is needed. Keep the folder structure intact.
+
+## GitHub Pages
+Create a new repository, upload the **contents** of this folder (including `assets`, `grades`, `styles.css`, `site.js`, and `index.html`) to the root, and enable Pages from the repository's main branch, root folder. GitHub Pages is optional; local use is supported if a school blocks the site. This archive does not publish anything by itself.
+
+## Classroom use
+- Guess the Bone: choose the round count, let the image progressively resolve (or press Show image), have students write the number, and reveal the answer.
+- Bone Trouble: ten shuffled numbered fossil models. Students memorise the association. Hide a bone removes one randomly selected fossil and all number tags; reveal restores the layout and highlights the missing fossil. The teacher controls the pace.
+- Guess the Creature: choose a round count, write the answer number; reveal places the skeleton and the matching living creature side by side.
+- All questions are reshuffled when starting; the correct target cannot repeat within a run. No automatic student scoring — the class can use whiteboards, and the teacher can award points independently.
+- Space or Right Arrow advances the game when keyboard focus is not in another control. The main button always works by mouse/touch. Full screen is available when the browser allows it.
+
+## Assets
+Original AI-generated friendly educational illustrations for the reading-camp hero, individual bones, matching creature/skeleton pairs, and excavation fossils. They are simplified game illustrations, not anatomical reference plates. No book pages, branded cartoon characters, or published game assets are embedded.
+Nunito and Noto Sans Korean subset are included for offline use under the SIL Open Font License.
+
+## Development checks
+Run `node tests/skeleton-games.test.cjs` from the project root to exercise the game states through a DOM stub. The test checks each complete question bank, missing-fossil states, answer reveals and restarting. A visual review on the classroom browser is recommended; the development environment did not allow opening the local page.
+The order of the remaining Grade 3–4 books is provisional.
