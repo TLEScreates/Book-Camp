@@ -25,13 +25,13 @@ for(const mode of ['normal','hard']) for(let n=0;n<150;n++){
 }
 const assets=path.join(__dirname,'../assets/pizza');
 for(const id of ['cheese-pizza',...core.ingredients.map(t=>t.id)])assert.ok(fs.statSync(path.join(assets,id+'.webp')).size>500);
-async function ui(mode){
+async function ui(mode,seconds){
  let clock=0,interval=null;
  const click={};
  const makeElement=()=>({style:{},textContent:'',hidden:false,addEventListener(name,fn){this[name]=fn;}});
- const play=makeElement(),restart=makeElement(),value=makeElement(),fill=makeElement(),pause=makeElement();
+ const play=makeElement(),restart=makeElement(),value=makeElement(),fill=makeElement(),pause=makeElement(),caption=makeElement(),badge={classList:{add(c){this[c]=true;}}};
  play.querySelectorAll=()=>[];
- const doc={body:{dataset:{}},getElementById:id=>({'pizza-play':play,'pizza-restart':restart,'timer-value':value,'timer-fill':fill,'pause-timer':pause})[id],addEventListener(){}};
+ const doc={body:{dataset:{}},getElementById:id=>({'pizza-play':play,'pizza-restart':restart,'timer-value':value,'timer-fill':fill,'pause-timer':pause,'timer-caption':caption,'answer-timer':badge})[id],addEventListener(){}};
  class MockImage{set src(x){this.onload();}}
  const ctx={PizzaCore:core,document:doc,window:{addEventListener(){}},Image:MockImage,Date:{now:()=>clock},setInterval:fn=>{interval=fn;return 1;},clearInterval:()=>{interval=null;},confirm:()=>true};
  vm.runInNewContext(fs.readFileSync(path.join(folder,'remember-the-toppings.js'),'utf8'),ctx);
@@ -42,7 +42,9 @@ async function ui(mode){
  const tick=ms=>{clock+=ms;if(interval)interval();};
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(phase(),'intro');assert.equal((play.innerHTML.match(/class="ingredient-card"/g)||[]).length,10);
- fire(mode);
+ fire(mode);assert.equal(phase(),'setup');
+ for(const option of [20,30,40])assert.ok(play.innerHTML.includes('data-id="'+option+'"'));
+ fire('time',String(seconds));fire('start');
  for(let i=0;i<(mode==='normal'?9:6);i++){
   const count=(mode==='normal'?2:5)+i,missing=mode==='normal'?1:count<8?2:3;
   assert.equal(phase(),'memory');const before=sprites();assert.equal(kinds(before).size,count);
@@ -50,15 +52,28 @@ async function ui(mode){
   else if(i===1)fire('hide');
   else{tick(9999);assert.equal(phase(),'memory');tick(1);}
   assert.equal(phase(),'question');
+  assert.equal(Number(value.textContent),seconds);
+  assert.ok(!/[\uac00-\ud7a3]/.test(play.innerHTML),'No Korean on the answering screen');
+  const choices=play.innerHTML.slice(play.innerHTML.indexOf('class="answer-options"'),play.innerHTML.indexOf('class="toolbar"'));
+  assert.ok(!choices.includes('<img'),'No picture hints in the options');
   const after=sprites(),gone=[...kinds(before)].filter(id=>!kinds(after).has(id));
   assert.equal(gone.length,missing);
   assert.deepEqual(after,before.filter(s=>!gone.includes(s.split(':')[0])));
   assert.equal((play.innerHTML.match(/data-action="choose"/g)||[]).length,count);
-  fire('choose',gone[0]);assert.equal(phase(),'question');fire('reveal');
+  fire('choose',gone[0]);assert.equal(phase(),'question');
+  if(i===0){
+   tick(3000);fire('pause');tick(60000);
+   assert.equal(phase(),'question');assert.equal(Number(value.textContent),seconds-3);
+   fire('pause');tick((seconds-3)*1000-1);assert.equal(phase(),'question');
+   assert.equal(Number(value.textContent),1);tick(1);
+   assert.equal(Number(value.textContent),0);assert.equal(caption.textContent,'Time’s up!');
+   assert.equal(interval,null);assert.equal(phase(),'question','Teacher still controls reveal');
+  }else{tick(1000);assert.equal(Number(value.textContent),seconds-1);}
+  fire('reveal');assert.equal(interval,null);
   assert.equal(phase(),'revealed');assert.deepEqual(sprites(),before);
   assert.equal((play.innerHTML.match(/class="pizza-choice correct"/g)||[]).length,missing);
   fire('next');
  }
- assert.equal(phase(),'done');fire('intro');assert.equal(phase(),'intro');fire(mode);assert.equal(phase(),'memory');restart.click();assert.equal(phase(),'intro');assert.equal(interval,null);
+ assert.equal(phase(),'done');fire('intro');assert.equal(phase(),'intro');fire(mode);assert.equal(phase(),'setup');fire('start');assert.equal(phase(),'memory');restart.click();assert.equal(phase(),'intro');assert.equal(interval,null);
 }
-(async()=>{await ui('normal');await ui('hard');console.log('PASS: 150 runs per mode, asset paths, nine normal/six hard rounds, countdown, pause, hide, reveal, identical positions, restart.');})().catch(err=>{console.error(err);process.exit(1);});
+(async()=>{for(const seconds of [20,30,40]){await ui('normal',seconds);await ui('hard',seconds);}console.log('PASS: 150 runs per mode, asset paths, nine normal/six hard rounds, memory and answer countdowns (20/30/40), pause, expiry, manual reveal, no answer hints, identical positions, restart.');})().catch(err=>{console.error(err);process.exit(1);});

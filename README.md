@@ -11,7 +11,7 @@ Create a new repository, upload the **contents** of this folder (including `asse
 - Guess the Bone: choose the round count, let the image progressively resolve (or press Show image), have students write the number, and reveal the answer.
 - Bone Trouble: ten randomly scattered fossils on a full-viewport excavation backdrop, each with an attached specimen tag. Students memorise the association. Hide a bone removes one randomly selected fossil and all number tags; reveal restores the same layout and highlights the missing fossil. The teacher controls the pace.
 - Guess the Creature: choose a round count, write the answer number; reveal places the skeleton and the matching living creature side by side.
-- Remember the Toppings: introduce all 10 ingredients, then choose Normal (nine rounds, 2–10 topping types, one type disappears) or Hard (six rounds, 5–10 types, two disappear with 5–7 types and three disappear with 8–10). Study the large pizza for 10 seconds (Pause or Hide toppings now are optional), then identify the missing ingredient numbers. Reveal restores the removed toppings in the original positions and highlights the correct choices.
+- Remember the Toppings: introduce all 10 ingredients, then choose Normal (nine rounds, 2–10 topping types, one type disappears) or Hard (six rounds, 5–10 types, two disappear with 5–7 types and three disappear with 8–10). Choose 20, 30 or 40 seconds for the answer phase. Study the large pizza for 10 seconds (Pause or Hide toppings now are optional), then identify the missing ingredient numbers from English-only text choices. The answer timer stops at zero without automatically revealing the answer, so the teacher can check whiteboards before revealing. Either timer can be paused. Reveal restores the removed toppings in the original positions and highlights the correct choices.
 - Skeleton game questions are reshuffled when starting; the correct target cannot repeat within a run. No automatic student scoring — the class can use whiteboards, and the teacher can award points independently.
 - Space or Right Arrow advances the game when keyboard focus is not in another control. The main button always works by mouse/touch. Full screen is available when the browser allows it.
 
@@ -24,3 +24,5 @@ Run `node tests/skeleton-games.test.cjs` from the project root to exercise the g
 The order of the remaining Grade 3–4 books is provisional.
 
 Stage 1 excavation revision: fossil placement changes between rounds but is held constant when a fossil is hidden and revealed. The stylesheet and shared game script use versioned URL parameters to refresh cached browser files.
+
+Book theme revision: Skeleton Hiccups uses a playful moonlit purple-and-gold theme across its hub and games (with the realistic excavation scene retained). Pete’s a Pizza uses tomato-red, basil-green, and gingham patterns. The main and grade hubs keep the shared reading-camp design.
