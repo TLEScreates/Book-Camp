@@ -1,92 +1,126 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..'),folder=path.join(root,'grades/3-4/from-head-to-toe');
-const BattleAnimals=require(path.join(folder,'battle-animals.js'));
-const BattleQuestions=require(path.join(folder,'battle-questions.js'));
-const BattleCore=require(path.join(folder,'battle-core.js'));
-const animal=id=>BattleAnimals.find(a=>a.id===id);
-assert.equal(BattleAnimals.length,8);
-assert.equal(new Set(BattleAnimals.map(a=>a.passive.kind)).size,8);
-for(const a of BattleAnimals){assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','pixel-'+a.id+'.webp')));assert.equal(a.moves.length,4);assert.ok(a.moves.every(m=>m.effect===(m.id===2?'shield':a.element)));for(const kind of ['flight','burst','shield'])assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','fx-'+a.element+'-'+kind+'.png')));assert.deepEqual(a.moves.map(m=>m.id),[1,2,3,4]);assert.ok(a.moves.every(m=>m.en&&m.ko));}
-assert.equal(BattleQuestions.length,48);
-assert.equal(new Set(BattleQuestions.map(q=>q.q)).size,48);
-assert.deepEqual(BattleQuestions.reduce((a,q)=>(a[q.difficulty]=(a[q.difficulty]||0)+1,a),{}),{easy:12,medium:24,hard:12});
-for(const q of BattleQuestions){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o[0])).size,4);assert.ok(q.options.every(o=>/[가-힣]/.test(o[1])));if(q.image)assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','pixel-'+q.image+'.webp')));}
-for(let run=0;run<20;run++){
- let s=BattleCore.create([animal('gorilla'),animal('penguin')],BattleQuestions);
- const seen=new Set();
- for(let i=0;i<48;i++){s=BattleCore.next(s);assert.ok(!seen.has(s.question.q));seen.add(s.question.q);assert.equal(s.question.difficulty,['easy','medium','medium','hard'][i%4]);assert.equal(s.question.options.filter(o=>o.correct).length,1);assert.equal(s.question.options.find(o=>o.correct).en,BattleQuestions.find(q=>q.q===s.question.q).options[0][0]);}
- assert.equal(s.deck.length,0);assert.ok(BattleCore.endRound(s).finished);
+const A=require(path.join(folder,'battle-animals.js')),Q=require(path.join(folder,'battle-questions.js')),C=require(path.join(folder,'battle-core.js'));
+const get=id=>A.find(a=>a.id===id),asset=(f)=>assert.ok(fs.existsSync(path.join(root,'assets/animal-battle',f)),f);
+assert.equal(A.length,9);for(const role of ['attacker','tank','support'])assert.equal(A.filter(a=>a.role===role).length,3);
+for(const a of A){asset('pixel-'+a.id+'.webp');for(const fx of ['flight','burst','shield'])asset('fx-'+a.element+'-'+fx+'.png');assert.deepEqual(a.moves.map(m=>m.kind),['basic','defence','special','ultimate']);assert.ok(a.moves.every(m=>m.en&&m.ko&&m.textKo));}
+for(const id of ['jungle','savanna','tundra','desert','coast'])asset('arena-'+id+'.webp');asset('battle-theme.mp3');
+assert.equal(Q.length,48);assert.equal(new Set(Q.map(q=>q.q)).size,48);assert.deepEqual(Q.reduce((a,q)=>(a[q.difficulty]=(a[q.difficulty]||0)+1,a),{}),{easy:12,medium:24,hard:12});
+for(const q of Q){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o[0])).size,4);assert.ok(q.options.every(o=>/[가-힣]/.test(o[1])));if(q.image)asset('pixel-'+q.image+'.webp');}
+// Random lanes, both sides complete; duplicates prevented within a side,
+ // allowed across sides; all three HP configurations.
+for(const hp of [50,100,200]){
+ const s=C.create([get('gorilla'),get('elephant'),get('monkey'),get('gorilla'),get('penguin'),get('seal')],Q,hp);
+ for(const side of [0,1])assert.deepEqual(C.sideF(s,side).map(f=>f.lane),[0,1,2]);
+ for(const f of s.fighters){assert.equal(f.hp,hp);assert.equal(C.opponent(s,f.id).lane,f.lane);assert.notEqual(C.opponent(s,f.id).side,f.side);}
 }
-const start=(a='gorilla',b='penguin',rng=()=>.3,hp=100)=>BattleCore.next(BattleCore.create([animal(a),animal(b)],BattleQuestions,hp,rng));
-const mark=(s,ids=[0,1])=>BattleCore.qualify(s,ids);
-const hit=(s,i,move,pos=0)=>BattleCore.action(s,i,move,pos);
-const next=s=>BattleCore.next(BattleCore.endRound(s));
-// First-in-order defence blocks ALL incoming damage. Charge and cooldown.
-let s=mark(start());assert.deepEqual(BattleCore.order(s),[0,1]);assert.equal(s.fighters[0].charge,1);
-let r=hit(s,0,2);s=r.state;assert.equal(s.fighters[0].guardUntil,2);assert.equal(s.fighters[0].hp,100);
-r=hit(s,1,1,1);s=r.state;assert.ok(r.event.blocked);assert.equal(s.fighters[0].hp,100);assert.equal(s.fighters[0].guardUntil,0);
-s=mark(next(s));assert.equal(BattleCore.available(s,0,2),false);assert.equal(BattleCore.available(s,0,4),false);s=next(s);s=mark(s);assert.equal(BattleCore.available(s,0,2),true);assert.equal(BattleCore.available(s,0,4),true);
-s=hit(s,0,4).state;assert.equal(s.fighters[0].charge,0);assert.equal(s.fighters[1].hp,60); // 36 + first hit
-// Defence after an attack persists to the next round, but expires after it.
-s=mark(start('monkey','seal',()=>.8));assert.deepEqual(BattleCore.order(s),[1,0]);
-r=hit(s,0,1);s=r.state;s=hit(s,1,2,1).state;assert.ok(s.fighters[1].guardUntil===2);
-s=mark(next(s),[0]);r=hit(s,0,1);assert.ok(r.event.blocked);s=r.state;
-s=mark(next(s),[1]);assert.ok(BattleCore.available(s,1,2));
-s=hit(s,1,2).state;s=next(s);s=next(s);assert.equal(s.fighters[1].guardUntil,0);
-// Passive: elephant armour and gorilla first strike; unique rest.
-s=mark(start('gorilla','elephant'),[0]);r=hit(s,0,3);assert.equal(r.event.damage,27);assert.equal(r.state.fighters[1].hp,73);
-s=mark(next(r.state),[0]);assert.equal(BattleCore.available(s,0,3),false);assert.ok(BattleCore.available(s,0,1));
-s=mark(next(s),[0]);assert.ok(BattleCore.available(s,0,3));
-// Crocodile weakens the next opposing attack, Giraffe power-up, Seal heal.
-s=mark(start('crocodile','giraffe'));r=hit(s,0,3);assert.equal(r.event.damage,24);s=r.state;assert.equal(s.fighters[1].weaken,3);r=hit(s,1,1,1);assert.equal(r.event.damage,15);
-s=mark(start('giraffe','seal'),[0]);r=hit(s,0,3);s=mark(next(r.state),[0]);r=hit(s,0,1);assert.equal(r.event.damage,22);
-s=mark(start('gorilla','seal'));s=hit(s,0,1).state;r=hit(s,1,2,1);assert.equal(r.event.heal,5);assert.equal(r.state.fighters[1].hp,85);
-// Penguin recovers when an active shield is hit.
-s=mark(start('monkey','penguin'),[0]);s=hit(s,0,1).state;s=mark(next(s));s=hit(s,1,2).state;r=hit(s,0,1,1);assert.equal(r.event.targetHeal,6);assert.equal(r.state.fighters[1].hp,90);
-// KO immediately prevents the other queued move.
-s=mark(start('gorilla','monkey',()=>.2,70));s.fighters[1].hp=20;r=hit(s,0,3);assert.ok(r.state.finished);assert.deepEqual(r.state.winners,[0]);assert.equal(hit(r.state,1,1,1).event,null);
-// Randomized full fights: legal actions only, no negative HP or overcharge,
-// no duplicate earned move and game always ends by question exhaustion.
-for(let run=0;run<600;run++){
- const roster=[BattleAnimals[run%8],BattleAnimals[Math.floor(run/8)%8]];
- let b=BattleCore.create(roster,BattleQuestions,[70,100,130][run%3]);
- for(let round=0;round<48&&!b.finished;round++){
-  b=BattleCore.next(b);b=BattleCore.qualify(b,[0,1].filter(()=>Math.random()<.68));
-  const seq=BattleCore.order(b);
-  for(let pos=0;pos<seq.length&&!b.finished;pos++){const i=seq[pos],moves=[1,2,3,4].filter(m=>BattleCore.available(b,i,m));assert.ok(moves.length);const m=moves[Math.floor(Math.random()*moves.length)];const out=BattleCore.action(b,i,m,pos);assert.ok(out.event);b=out.state;assert.equal(BattleCore.available(b,i,1),false);}
-  b=BattleCore.endRound(b);
-  for(const f of b.fighters){assert.ok(f.hp>=0&&f.hp<=f.maxHp);assert.ok(f.charge>=0&&f.charge<=3);}
+assert.throws(()=>C.create([A[0],A[0],A[1],A[2],A[3],A[4]],Q),/Duplicate/);
+let possibilities=new Set();for(let i=0;i<100;i++){const s=C.create(A.slice(0,6),Q,100);possibilities.add(s.fighters.map(f=>f.lane).join(','));}assert.ok(possibilities.size>=8);
+// Every question is used at most once, tier pattern unchanged.
+for(let run=0;run<10;run++){
+ let s=C.create([A[0],A[1]],Q);const seen=new Set();
+ for(let i=0;i<48;i++){s=C.next(s);assert.ok(!seen.has(s.question.q));seen.add(s.question.q);assert.equal(s.question.difficulty,['easy','medium','medium','hard'][i%4]);assert.equal(s.question.options.filter(o=>o.correct).length,1);}
+ assert.equal(s.deck.length,0);assert.ok(C.endRound(s).finished);
+}
+const start=(ids=['gorilla','penguin'],hp=100)=>C.next(C.create(ids.map(get),Q,hp,()=>.999999));
+const qualify=(s,ids=s.fighters.map(f=>f.id))=>C.qualify(s,ids);
+const charged=(s,v=4)=>{for(const f of s.fighters)f.charge=v;return s;};
+const act=(s,side,moves,singing)=>C.resolveSide(s,side,moves,singing);
+const next=s=>C.next(C.endRound(s));
+let s=start();s=qualify(s);assert.equal(s.fighters[0].charge,1);assert.equal(C.available(s,0,3),false);
+s=act(s,0,{0:1}).state;assert.equal(s.fighters[1].hp,92);s=act(s,1,{1:2}).state;assert.equal(s.fighters[1].guard,true);
+s=qualify(next(s));assert.equal(s.fighters[0].charge,2);assert.ok(C.available(s,0,3));assert.equal(C.available(s,1,2),false);
+let r=act(s,0,{0:3});s=r.state;assert.equal(s.fighters[0].charge,0);assert.equal(s.fighters[1].hp,84); // first of two hits blocked
+s=qualify(next(s),[1]);assert.equal(s.fighters[0].charge,0);assert.equal(s.fighters[1].charge,3);assert.ok(!C.available(s,0,1));
+s=qualify(next(s),[1]);assert.equal(s.fighters[1].charge,4);assert.ok(C.available(s,1,4));s=act(s,1,{1:4}).state;assert.equal(s.fighters[1].charge,0);
+s=qualify(next(s),[]);assert.equal(s.fighters[1].charge,0);
+// Prevent double qualification and duplicate side actions.
+s=qualify(start());assert.equal(qualify(s).fighters[0].charge,1);s=act(s,0,{0:1}).state;assert.equal(act(s,0,{0:1}).state.fighters[1].hp,92);
+// Explicitly test every special and ultimate, shared HP independent.
+const roster=(a)=>[a,'elephant'===a?'buffalo':'elephant','seal'===a?'parrot':'seal','gorilla','penguin','monkey'];
+const test=(id)=>charged(qualify(start(roster(id))));
+const opp=(s,id=0)=>C.opponent(s,id).id;
+const weakest=(s,id=0)=>C.weakest(s,id).id;
+// Gorilla: double hit and area ultimate.
+s=test('gorilla');r=act(s,0,{0:3});assert.equal(r.state.fighters[opp(s)].hp,84);assert.equal(r.events.filter(e=>e.kind==='damage').length,2);
+s=test('gorilla');r=act(s,0,{0:4});assert.ok(C.sideF(r.state,1).every(f=>f.hp===84));
+// Crocodile: area hit, then concentrate all opposing hits on one target.
+s=test('crocodile');r=act(s,0,{0:3});assert.ok(C.sideF(r.state,1).every(f=>f.hp===92));
+s=test('crocodile');const target=opp(s);s=act(s,0,{0:4}).state;assert.equal(s.focus[0].target,target);s=qualify(next(s));s=act(s,0,{0:1,1:1,2:1}).state;assert.equal(s.fighters[target].hp,76);assert.ok(C.sideF(s,1).filter(f=>f.id!==target).every(f=>f.hp===100));assert.equal(s.focus[0],null);
+// Giraffe: lock target's next basic, and friendly fire across all six.
+s=test('giraffe');const gt=opp(s);s=act(s,0,{0:3}).state;assert.equal(s.fighters[gt].basicLock,1);assert.ok(!C.available(s,gt,1));assert.ok(C.available(s,gt,2));s=act(s,1,{[gt]:1}).state;assert.equal(s.fighters[0].hp,100);assert.equal(s.fighters[gt].basicLock,0);
+s=test('giraffe');r=act(s,0,{0:4});assert.ok(r.state.fighters.every(f=>f.hp===92));
+// Elephant: weakest ally's 15 shield lasts through two enemy turns.
+s=test('elephant');s.fighters[2].hp=60;const low=weakest(s);s=act(s,0,{0:3}).state;assert.equal(s.fighters[low].shield,15);s=act(s,1,{}).state;assert.equal(s.fighters[low].shieldTurns,1);s=qualify(next(s));s=act(s,1,{}).state;assert.equal(s.fighters[low].shield,0);
+s=test('elephant');s=act(s,0,{0:4}).state;assert.equal(s.stun[1],1);let before=s.fighters.map(f=>f.hp);r=act(s,1,{3:1,4:1,5:1});assert.deepEqual(r.state.fighters.map(f=>f.hp),before);assert.equal(r.state.stun[1],0);assert.equal(r.state.fighters[3].charge,4);
+// Buffalo: shield for each enemy actually hit and allied damage.
+s=test('buffalo');s=act(s,0,{0:3}).state;assert.equal(s.fighters[0].shield,12);assert.ok(C.sideF(s,1).every(f=>f.hp===92));
+s=test('buffalo');s=act(s,0,{0:4,1:1,2:1}).state;assert.equal(s.fighters[1].shield,8);assert.equal(s.fighters[2].shield,8);assert.equal(s.fighters[opp(s)].hp,80);
+// Penguin: protect weakest ally; reflection limited to itself, two enemy turns.
+s=test('penguin');s.fighters[1].hp=60;s=act(s,0,{0:3}).state;assert.equal(s.fighters[1].guard,true);
+s=test('penguin');const pt=opp(s);s=act(s,0,{0:4}).state;s=act(s,1,{[pt]:1}).state;assert.equal(s.fighters[pt].hp,92);assert.equal(s.fighters[0].hp,100);assert.equal(s.fighters[0].reflect,1);s=qualify(next(s));s=act(s,1,{[pt]:1}).state;assert.equal(s.fighters[pt].hp,84);assert.equal(s.fighters[0].reflect,0);
+// Monkey: +5 first hit per ally; King protects all enemies' targets for one opposing phase.
+s=test('monkey');s=act(s,0,{0:3,1:1,2:1}).state;assert.equal(s.fighters[opp(s,1)].hp,87);assert.equal(s.fighters[opp(s,2)].hp,87);
+s=test('monkey');s=act(s,0,{0:4}).state;assert.equal(s.king[0],0);s=act(s,1,{3:1,4:1,5:1}).state;assert.ok(C.sideF(s,0).every(f=>f.hp===100));assert.equal(s.king[0],null);
+// Seal: weak heal, team heal + remove enemy HP shields without removing guard.
+s=test('seal');s.fighters[1].hp=50;s.fighters[2].hp=60;s=act(s,0,{0:3}).state;assert.equal(s.fighters[1].hp,65);assert.equal(s.fighters[2].hp,60);
+s=test('seal');for(const f of C.sideF(s,0))f.hp=60;for(const f of C.sideF(s,1)){f.shield=15;f.guard=true;}s=act(s,0,{0:4}).state;assert.ok(C.sideF(s,0).every(f=>f.hp===72));assert.ok(C.sideF(s,1).every(f=>f.shield===0&&f.guard));
+// Parrot: happy song, both outcomes of the singer challenge.
+s=test('parrot');for(const f of C.sideF(s,0))f.hp=60;s=act(s,0,{0:3}).state;assert.ok(C.sideF(s,0).every(f=>f.hp===65));
+for(const yes of [true,false]){s=test('parrot');s=act(s,0,{0:4},{0:yes}).state;assert.equal(s.fighters[opp(s)].hp,yes?90:70);assert.ok(C.sideF(s,0).every(f=>f.shield===5));}
+// First knockout, all simultaneous actions resolve; double KO is a tie.
+s=test('gorilla');s.fighters[opp(s)].hp=5;r=act(s,0,{0:1,1:1,2:1});assert.ok(r.state.finished);assert.deepEqual(r.state.winners,[0]);assert.equal(r.moves.length,3);assert.equal(act(r.state,1,{3:1}).moves.length,0);
+s=test('giraffe');s.fighters[0].hp=8;s.fighters[opp(s)].hp=8;s=act(s,0,{0:4}).state;assert.deepEqual(s.winners,[0,1]);
+// 1v1 adapted abilities remain usable and self-target support safely.
+s=charged(qualify(start(['seal','gorilla'])));s.fighters[0].hp=60;s=act(s,0,{0:3}).state;assert.equal(s.fighters[0].hp,75);
+s=charged(qualify(start(['buffalo','gorilla'])));s=act(s,0,{0:4}).state;assert.equal(s.fighters[0].shield,15);
+s=charged(qualify(start(['monkey','gorilla'])));s=act(s,0,{0:3}).state;assert.equal(s.fighters[0].nextBoost,5);s=qualify(next(s));s=act(s,0,{0:1}).state;assert.equal(s.fighters[1].hp,79);assert.equal(s.fighters[0].nextBoost,0);
+// Randomized integration across both modes, all HP lengths, all roles,
+// charge, durations, no out-of-range HP/charges/shields, no double actions.
+for(let k=0;k<900;k++){
+ const n=k%2?1:3,hp=[50,100,200][k%3],animals=[...C.shuffle(A).slice(0,n),...C.shuffle(A).slice(0,n)];
+ let s=C.create(animals,Q,hp);
+ for(let round=0;round<48&&!s.finished;round++){
+  s=C.next(s);const ids=s.fighters.filter(()=>Math.random()<.72).map(f=>f.id);s=C.qualify(s,ids);
+  const moves={};for(const i of C.readyIds(s)){const legal=C.legal(s,i);assert.ok(legal.length);moves[i]=legal[Math.floor(Math.random()*legal.length)];}
+  const seq=C.order(s);assert.deepEqual([...seq].sort(),[0,1]);
+  for(const side of seq){if(s.finished)break;const r=C.resolveSide(s,side,moves,{0:true,1:false,2:true,3:false,4:true,5:false});s=r.state;assert.equal(new Set(r.moves.map(m=>m.actor)).size,r.moves.length);assert.ok(r.moves.every(m=>s.fighters[m.actor].side===side));}
+  s=C.endRound(s);
+  for(const f of s.fighters){assert.ok(f.hp>=0&&f.hp<=hp);assert.ok(f.charge>=0&&f.charge<=4);assert.ok(f.shield>=0&&f.shield<=20);assert.ok(f.reflect>=0&&f.reflect<=2);}
  }
- assert.ok(b.finished);assert.ok(b.winners.length>0);
+ assert.ok(s.finished);assert.ok(s.winners.length>0);
 }
-// DOM-stub integration: selects fighters, mark both, select moves,
-// coin, resolve, next round, no-score, one team, restart and winner.
+// DOM-stub UI integration: menu, seven tutorial slides, role roster,
+// automatic pick order, no dupes, picks editable, 3v3, 1v1, marks, moves,
+// coin, song challenge, restart and persisted volume controls.
 async function uiTest(){
- const handlers={};const ui={innerHTML:'',addEventListener(k,f){handlers[k]=f;},querySelector(){return null;}};
- const button=(id)=>({hidden:false,disabled:false,textContent:'',setAttribute(){},addEventListener(k,f){handlers[id]=f;}});
- const restart=button('restart'),sound=button('sound');
- const doc={body:{dataset:{}},getElementById:id=>id==='battle-play'?ui:id==='battle-restart'?restart:sound,addEventListener(k,f){handlers[k]=f;}};
- const context={BattleAnimals,BattleQuestions,BattleCore,document:doc,window:{confirm:()=>true,matchMedia:()=>({matches:true})},setTimeout:f=>{queueMicrotask(f);return 1;}};
- vm.runInNewContext(fs.readFileSync(path.join(folder,'animal-battle.js'),'utf8'),context);
- const click=(a,vals={})=>handlers.click({target:{closest:()=>({dataset:{action:a,...vals},disabled:false})}});
+ const handlers={},store={};
+ const ui={innerHTML:'',addEventListener(k,f){handlers[k]=f;},querySelector(){return null;}};
+ const control=id=>({hidden:false,disabled:false,textContent:'',value:'',setAttribute(){},addEventListener(k,f){handlers[id+':'+k]=f;}});
+ const restart=control('restart'),sound=control('sound'),music=control('music'),effects=control('effects');
+ const doc={body:{dataset:{}},getElementById:id=>({'battle-play':ui,'battle-restart':restart,'sound-toggle':sound,'music-volume':music,'effects-volume':effects})[id],addEventListener(k,f){handlers[k]=f;}};
+ const FakeAudio=function(){this.paused=true;this.currentTime=0;this.volume=0;this.play=()=>{this.paused=false;return Promise.resolve();};this.pause=()=>{this.paused=true;};};
+ const context={BattleQuestions:Q,BattleCore:C,document:doc,window:{confirm:()=>true,matchMedia:()=>({matches:true}),Audio:FakeAudio,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v}},setTimeout:f=>{queueMicrotask(f);return 1;}};
+ vm.runInNewContext(fs.readFileSync(path.join(folder,'battle-animals.js'),'utf8')+'\n'+fs.readFileSync(path.join(folder,'animal-battle.js'),'utf8'),context);
+ const click=(a,v={})=>handlers.click({target:{closest:()=>({dataset:{action:a,...v},disabled:false})}});
  const phase=()=>doc.body.dataset.phase;
- const settle=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
- assert.equal(phase(),'menu');click('tutorial');assert.equal(phase(),'tutorial');
- for(let i=1;i<=6;i++){assert.ok(ui.innerHTML.includes(i+' / 6'));if(i<6)click('tutorial-next');}
- click('tutorial-back');assert.ok(ui.innerHTML.includes('5 / 6'));click('setup');
- assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/data-action="animal"/g)||[]).length,8);
- click('animal',{value:'0'});assert.equal((ui.innerHTML.match(/class="ability-bubble /g)||[]).length,5);
- assert.ok(ui.innerHTML.includes('Strong start'));click('animal',{value:'0'});assert.ok(!ui.innerHTML.includes('ability-bubbles'));
- click('pick-team',{value:'1'});click('animal',{value:'3'});assert.equal((ui.innerHTML.match(/class="ability-bubble /g)||[]).length,5);
- click('start');assert.equal(phase(),'ready');const firstArena=ui.innerHTML.match(/data-arena="([^"]+)"/)[1];assert.ok(['jungle','savanna','tundra','desert','coast'].includes(firstArena));
- assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,8);
- click('question');assert.ok(ui.innerHTML.includes('data-arena="'+firstArena+'"'));assert.equal(phase(),'question');assert.equal((ui.innerHTML.match(/class="battle-option /g)||[]).length,4);
- click('reveal');assert.equal(phase(),'mark');assert.equal((ui.innerHTML.match(/class="battle-option correct/g)||[]).length,1);
- click('correct',{team:'0'});click('correct',{team:'1'});click('qualify');assert.equal(phase(),'choose');
- click('move',{team:'0',move:'2'});click('move',{team:'1',move:'1'});click('lock');assert.equal(phase(),'coin');await settle();assert.equal(phase(),'ready');
- click('question');click('reveal');click('qualify');assert.equal(phase(),'ready');assert.ok(ui.innerHTML.includes('Neither team'));
- click('question');click('reveal');click('correct',{team:'0'});click('qualify');click('move',{team:'0',move:'1'});click('lock');await settle();assert.equal(phase(),'ready');
- click('end');assert.equal(phase(),'won');click('again');assert.equal(phase(),'menu');click('setup');click('start');assert.equal(phase(),'ready');assert.notEqual(ui.innerHTML.match(/data-arena="([^"]+)"/)[1],firstArena);
- for(const id of ['jungle','savanna','tundra','desert','coast'])assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','arena-'+id+'.webp')));assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','battle-theme.mp3')));handlers.sound();assert.equal(sound.textContent,'Sound off');
+ const settle=async()=>{for(let i=0;i<160;i++)await Promise.resolve();};
+ assert.equal(phase(),'menu');click('tutorial');for(let i=1;i<=7;i++){assert.equal(phase(),'tutorial');assert.ok(ui.innerHTML.includes(i+' / 7'));if(i<7)click('tutorial-next');}
+ click('mode');assert.equal(phase(),'mode');click('set-mode',{value:'3'});assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/class="new-animal-card /g)||[]).length,9);assert.equal((ui.innerHTML.match(/data-action="pick-team"/g)||[]).length,6);
+ click('inspect',{value:'8'});assert.equal((ui.innerHTML.match(/class="mini-ability /g)||[]).length,4);click('inspect',{value:'8'});
+ click('animal',{value:'0'});assert.ok(ui.innerHTML.includes('Blue 2'));click('animal',{value:'0'}); // rejected duplicate
+ click('animal',{value:'3'});click('animal',{value:'8'});click('animal',{value:'0'});click('animal',{value:'2'});click('animal',{value:'7'});
+ click('pick-team',{value:'1'});click('animal',{value:'4'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,3);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,24);
+ const arena=ui.innerHTML.match(/data-arena="([^"]+)"/)[1];
+ for(let round=1;round<=4;round++){
+  click('question');assert.equal(phase(),'question');assert.ok(ui.innerHTML.includes('data-arena="'+arena+'"'));click('reveal');assert.equal(phase(),'mark');assert.equal((ui.innerHTML.match(/data-action="correct"/g)||[]).length,6);
+  // Blue 3 (parrot) earns four consecutive answers; Orange 1 defends on alternate rounds.
+  click('correct',{team:'2'});if(round===1||round===3)click('correct',{team:'3'});click('qualify');assert.equal(phase(),'choose');
+  click('move',{team:'2',move:round===4?'4':'1'});if(round===1||round===3)click('move',{team:'3',move:round===1?'2':'1'});
+  click('lock');await settle();
+  if(round===4){assert.equal(phase(),'sing');assert.ok(ui.innerHTML.includes('Sad Song'));click('sing-yes');await settle();}
+  assert.equal(phase(),'ready');
+ }
+ click('end');assert.equal(phase(),'won');click('again');assert.equal(phase(),'menu');click('mode');click('set-mode',{value:'1'});click('animal',{value:'0'});click('animal',{value:'0'});click('hp',{value:'50'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,1);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,8);assert.ok(ui.innerHTML.includes('50/50'));handlers['sound:click']();assert.equal(sound.textContent,'Sound off');music.value='44';handlers['music:input']();effects.value='35';handlers['effects:input']();assert.equal(store['camp-battle-music'],'0.44');assert.equal(store['camp-battle-effects'],'0.35');handlers['restart:click']();assert.equal(phase(),'menu');
 }
-uiTest().then(()=>console.log('PASS: Animal Battle — 48 unique tiered questions, 8 animals, coin ordering, defence, cooldowns, charge, passives, effects state, 600 randomized complete battles and teacher UI.')).catch(e=>{console.error(e);process.exitCode=1;});
+uiTest().then(()=>console.log('PASS: 9 animals, 18 powers, both singing outcomes, lane randomness, streaks, roles, shield/guard/taunt/stun/reflect, 900 complete battles, and both teacher UI modes.')).catch(e=>{console.error(e);process.exitCode=1;});

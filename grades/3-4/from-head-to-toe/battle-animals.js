@@ -1,25 +1,34 @@
-/* Original animal fighters. The quiz earns a move; all stats are classroom-game
-   abstractions, not statements about real animals. */
+/* Original classroom wildlife fighters. Every basic attack is 8 damage; roles
+   describe special/ultimate effects, not passive stat differences. */
 const BattleAnimals = [
- {id:'gorilla',en:'Gorilla',ko:'고릴라',colour:'#a8be92',role:'Power',roleKo:'힘',passive:{en:'Strong start',ko:'강한 시작',text:'First unblocked hit: +4 damage.',textKo:'첫 번째로 막히지 않은 공격 피해 +4.',kind:'firstHit'},
-  moves:[['Heavy punch','강한 주먹',16,'A strong basic hit.','기본 공격.','impact'],['Arm guard','팔로 방어',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Ground pound','땅 내려치기',25,'Shake the arena.','땅을 흔들어요.','quake'],['Earth stomp','대지 발구르기',36,'A powerful shockwave.','강력한 충격파.','thunder']]},
- {id:'elephant',en:'Elephant',ko:'코끼리',colour:'#91b3c7',role:'Tank',roleKo:'튼튼함',passive:{en:'Thick skin',ko:'두꺼운 피부',text:'Take 2 less damage from attacks.',textKo:'받는 공격 피해 -2.',kind:'armor'},
-  moves:[['Trunk tap','코 치기',16,'A steady basic hit.','기본 공격.','impact'],['Sturdy stance','튼튼한 자세',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Trunk swing','코 휘두르기',23,'A sweeping hit.','넓게 휘두르는 공격.','wind'],['Water cannon','물 대포',33,'Hit and restore 4 HP.','공격하고 체력 4 회복.','water','heal4']]},
- {id:'crocodile',en:'Crocodile',ko:'악어',colour:'#88cf8c',role:'Ambush',roleKo:'기습',passive:{en:'Ambush',ko:'기습',text:'Attack first: +2 damage.',textKo:'먼저 공격하면 피해 +2.',kind:'first'},
-  moves:[['Snap','입으로 물기',16,'A quick basic hit.','빠른 기본 공격.','impact'],['Scale shield','비늘 방어',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Tail sweep','꼬리 휩쓸기',22,'Target’s next attack is 3 weaker.','상대의 다음 공격 피해 -3.','swipe','weaken'],['River rush','강물 돌진',35,'A fast river charge.','빠른 돌진 공격.','water']]},
- {id:'penguin',en:'Penguin',ko:'펭귄',colour:'#91d6ed',role:'Defender',roleKo:'방어',passive:{en:'Cool recovery',ko:'차분한 회복',text:'Restore 6 HP when a guard blocks a hit.',textKo:'방어에 성공하면 체력 6 회복.',kind:'guardHeal'},
-  moves:[['Flipper slap','날개 치기',16,'A quick basic hit.','빠른 기본 공격.','impact'],['Ice guard','얼음 방어',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Ice slide','얼음 미끄럼',25,'Slide across the arena.','얼음 위로 미끄러져 공격.','ice'],['Snow burst','눈 폭발',35,'Hit and gain 4 armour for one hit.','공격하고 다음 피해 4 감소.','ice','armor4']]},
- {id:'giraffe',en:'Giraffe',ko:'기린',colour:'#f4c56e',role:'Reach',roleKo:'긴 목',passive:{en:'Long reach',ko:'긴 사정거리',text:'Basic attack deals 2 extra damage.',textKo:'기본 공격 피해 +2.',kind:'basicPlus'},
-  moves:[['Neck nudge','목으로 밀기',16,'A long-range basic hit.','긴 사정거리 기본 공격.','impact'],['Tall guard','높은 방어',0,'Block the next hit.','다음 공격을 막아요.','shield'],['High kick','높이 차기',22,'Boost your next attack by 4.','다음 공격 피해 +4.','swipe','boost4'],['Sky strike','하늘 치기',35,'A high sweeping strike.','높고 넓은 공격.','wind']]},
- {id:'buffalo',en:'Buffalo',ko:'아프리카물소',colour:'#dfa77e',role:'Grit',roleKo:'끈기',passive:{en:'Determination',ko:'불굴의 의지',text:'At half HP or less: attacks +3 damage.',textKo:'체력이 절반 이하면 공격 피해 +3.',kind:'lowHealth'},
-  moves:[['Horn push','뿔로 밀기',16,'A solid basic hit.','강한 기본 공격.','impact'],['Brace','몸 버티기',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Horn dash','뿔 돌진',25,'A powerful rush.','강력한 돌진 공격.','swipe'],['Stampede','질풍 돌진',35,'A ground-shaking charge.','땅을 흔드는 돌진.','quake']]},
- {id:'monkey',en:'Monkey',ko:'원숭이',colour:'#dca9fa',role:'Agility',roleKo:'민첩함',passive:{en:'Quick feet',ko:'빠른 발',text:'Attack second: +3 damage.',textKo:'두 번째로 공격하면 피해 +3.',kind:'second'},
-  moves:[['Palm strike','손바닥 치기',16,'A quick basic hit.','빠른 기본 공격.','impact'],['Dodge stance','회피 자세',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Vine swing','덩굴 타기',24,'A swinging strike.','덩굴을 타며 공격.','leaf'],['Canopy combo','나무 연속 공격',32,'Boost your next attack by 4.','다음 공격 피해 +4.','leaf','boost4']]},
- {id:'seal',en:'Seal',ko:'물범',colour:'#a4c7e7',role:'Recovery',roleKo:'회복',passive:{en:'Rest and recover',ko:'휴식과 회복',text:'Restore 5 HP when using defence.',textKo:'방어할 때 체력 5 회복.',kind:'defenceHeal'},
-  moves:[['Flipper hit','지느러미 치기',16,'A steady basic hit.','기본 공격.','impact'],['Curl up','몸 웅크리기',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Wave slap','파도 치기',25,'A splashing hit.','물결을 일으켜 공격.','water'],['Tidal wave','큰 파도',33,'Hit and restore 6 HP.','공격하고 체력 6 회복.','water','heal6']]}
-].map(a=>{
- const element={gorilla:'earth',elephant:'water',crocodile:'water',penguin:'ice',giraffe:'wind',buffalo:'earth',monkey:'nature',seal:'water'}[a.id];
+ ['gorilla','Gorilla','고릴라','attacker','earth','Double Punch','두 번 주먹치기','Two 8-damage hits.','8의 피해를 두 번 줘요.','Earthquake','지진','16 damage to every enemy.','모든 상대에게 피해 16.'],
+ ['crocodile','Crocodile','악어','attacker','water','Tail Sweep','꼬리 휩쓸기','8 damage to every enemy.','모든 상대에게 피해 8.','Death Grip','악어 붙잡기','Next turn, allies target your opponent.','다음 턴에 모든 아군 공격이 내 상대를 향해요.'],
+ ['giraffe','Giraffe','기린','attacker','wind','Head Butt','머리 박치기','8 damage; lock the enemy’s next basic attack.','피해 8. 상대의 다음 기본 공격을 막아요.','Neck Whip','목 휘두르기','8 damage to everyone, including yourself.','자신을 포함한 모든 동물에게 피해 8.'],
+ ['elephant','Elephant','코끼리','tank','water','Trunk Shield','코 방패','15 shield for the weakest teammate for 2 enemy turns.','체력이 가장 낮은 아군에게 2턴 동안 방패 15.','Water Cannon','물 대포','All enemies miss their next action turn.','모든 상대가 다음 행동을 쉬어요.'],
+ ['buffalo','Buffalo','아프리카물소','tank','earth','Horn Charge','뿔 돌진','8 damage to each enemy; gain 4 shield per enemy hit.','모든 상대에게 피해 8. 맞힌 상대마다 방패 4.','Stampede','질풍 돌진','20 damage. Teammates gain shield equal to damage dealt (max 15).','피해 20. 아군이 준 피해만큼 방패를 얻어요 (최대 15).'],
+ ['penguin','Penguin','펭귄','tank','ice','Ice Wall','얼음 벽','Block the weakest teammate’s next hit.','체력이 가장 낮은 아군의 다음 피격을 막아요.','Ice Mirror','얼음 거울','Reflect incoming attacks aimed at you for two enemy turns.','상대의 2턴 동안 자신을 향한 공격을 반사해요.'],
+ ['monkey','Monkey','원숭이','support','nature','Banana Boost','바나나 응원','Each teammate gets +5 damage on their first hit this turn.','이번 턴에 각 아군의 첫 공격 피해 +5.','Monkey King','원숭이 왕','Redirect all enemy attacks to you; take zero damage for one enemy turn.','상대의 한 턴 동안 모든 공격을 대신 받고 피해를 받지 않아요.'],
+ ['seal','Seal','물범','support','water','Healing Splash','치유 물결','Heal the weakest teammate by 15 HP.','체력이 가장 낮은 아군의 체력 15 회복.','Tsunami','큰 파도','Heal your whole side by 12; remove enemy shields.','모든 아군 체력 12 회복. 상대 방패를 없애요.'],
+ ['parrot','Parrot','앵무새','support','wind','Happy Song','행복한 노래','Heal every teammate by 5 HP.','모든 아군 체력 5 회복.','Sad Song','슬픈 노래','Enemy singing challenge: 30 damage if not, 10 if yes. All allies get 5 shield.','상대 노래 도전: 실패하면 피해 30, 성공하면 피해 10. 모든 아군 방패 5.']
+].map(([id,en,ko,role,element,s,sKo,sDesc,sDescKo,u,uKo,uDesc,uDescKo])=>{
  const [elementEn,elementKo,elementColour]={earth:['Earth','땅','#eab46c'],water:['Water','물','#74c9ff'],ice:['Ice','얼음','#b8edff'],wind:['Wind','바람','#8de8d0'],nature:['Nature','자연','#a6e17d']}[element];
- return {...a,element,elementEn,elementKo,elementColour,moves:a.moves.map(([en,ko,power,text,textKo,effect,extra],i)=>({id:i+1,en,ko,power,text,textKo,effect:i===1?'shield':element,extra,kind:['basic','defence','unique','special'][i]}))};
+ const [roleEn,roleKo,colour]={attacker:['Attacker','공격','#fc8d83'],tank:['Tank','방어','#83c8ff'],support:['Support','지원','#7cde91']}[role];
+ return {id,en,ko,role,roleEn,roleKo,colour,element,elementEn,elementKo,elementColour,moves:[
+  {id:1,kind:'basic',en:'Basic attack',ko:'기본 공격',text:'8 damage.',textKo:'피해 8.',effect:element},
+  {id:2,kind:'defence',en:'Defence',ko:'방어',text:'Block the next hit. Rest one round.',textKo:'다음 피격을 막아요. 한 턴 쉬어요.',effect:'shield'},
+  {id:3,kind:'special',en:s,ko:sKo,text:sDesc,textKo:sDescKo,effect:element},
+  {id:4,kind:'ultimate',en:u,ko:uKo,text:uDesc,textKo:uDescKo,effect:element}
+ ]};
 });
 if(typeof module!=='undefined')module.exports=BattleAnimals;
+const DuelMoveText={
+ gorilla:{4:['24 damage to the opponent.','상대에게 피해 24.']},
+ crocodile:{3:['16 damage.','피해 16.'],4:['24 damage; lock the next basic attack.','피해 24. 상대의 다음 기본 공격을 막아요.']},
+ giraffe:{4:['24 damage to the opponent and 8 to yourself.','상대에게 피해 24, 자신에게 피해 8.']},
+ elephant:{3:['Give yourself a 15 HP shield for two enemy turns.','자신에게 상대의 2턴 동안 방패 15.'],4:['12 damage; enemy misses the next turn.','피해 12. 상대가 다음 행동을 쉬어요.']},
+ buffalo:{3:['8 damage and gain 4 shield if the attack hits.','피해 8. 공격이 맞으면 방패 4.'],4:['20 damage; gain shield equal to damage dealt (max 15).','피해 20. 준 피해만큼 방패를 얻어요 (최대 15).']},
+ monkey:{3:['8 damage; boost your next attack by 5.','피해 8. 다음 공격 피해 +5.'],4:['16 damage; take zero damage for the next enemy turn.','피해 16. 상대의 다음 턴 동안 피해를 받지 않아요.']},
+ penguin:{3:['Block the next incoming hit.','다음 피격을 막아요.']},
+ seal:{3:['Heal yourself by 15 HP.','자신의 체력 15 회복.'],4:['Heal yourself by 25; remove enemy shields.','자신의 체력 25 회복. 상대 방패를 없애요.']},
+ parrot:{3:['Heal yourself by 12 HP.','자신의 체력 12 회복.']}
+};
