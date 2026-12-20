@@ -1,0 +1,212 @@
+/* Viewport-aware classroom layout. This loads after each book theme.
+   It uses the available browser viewport, not physical screen resolution,
+   so the same page reflows when moved to a differently scaled monitor. */
+body{display:flow-root;min-height:100vh;min-height:100dvh}
+body[data-book] .site-shell{min-height:100vh;min-height:100dvh}
+body[data-book="pizza"] .site-shell{padding-top:10px}
+body[data-book="pizza"] .site-shell .topbar{margin-top:0}
+@media(orientation:landscape) and (min-width:640px) and (min-height:350px){
+ :root{
+  --classroom-x:clamp(14px,2vw,36px);
+  --classroom-y:clamp(10px,1.5vh,20px);
+  --classroom-gap:clamp(7px,1.6vh,17px);
+ }
+ /* Navigation pages can grow when needed; the background always fills
+    the display even when content is shorter than the viewport. */
+ .site-shell{
+  width:min(1500px,100%);max-width:none;
+  padding:var(--classroom-y) var(--classroom-x);
+  min-height:100vh;min-height:100dvh;
+ }
+ html[data-hub-theme] .site-shell{padding-bottom:clamp(62px,8vh,90px)}
+ body[data-book] .site-shell{padding-top:var(--classroom-y)}
+ body[data-book] .site-shell .topbar{margin-top:0}
+ .site-shell .topbar,
+ body[data-book] .site-shell .topbar{
+  min-height:clamp(48px,7vh,75px);padding:clamp(6px,1vh,12px) clamp(10px,1.25vw,18px)
+ }
+ .site-shell .brand{font-size:clamp(17px,1.55vw,23px)}
+ .site-shell .brand-mark{width:clamp(31px,4vh,42px);height:clamp(31px,4vh,42px)}
+ .site-shell .toplink{min-height:40px;font-size:clamp(14px,1.4vw,18px);padding:8px 12px}
+ .breadcrumb,body[data-book] .breadcrumb{margin:clamp(7px,1.6vh,19px) 0 clamp(6px,1vh,12px);font-size:clamp(13px,1.35vw,17px);gap:7px}
+ body[data-book="pizza"] .breadcrumb{padding:5px 10px}
+ .page-heading{margin:0 0 var(--classroom-gap)}
+ .page-heading h1{font-size:clamp(32px,min(4.3vw,5.65vh),62px)}
+ .page-heading p{font-size:clamp(15px,min(1.65vw,2.4vh),21px);margin-top:clamp(4px,.8vh,9px)}
+ .book-intro,body[data-book] .book-intro{padding:clamp(10px,1.9vh,24px) clamp(14px,2vw,28px)}
+ .book-intro .mini{display:block;width:clamp(72px,12vw,140px);height:clamp(56px,10vh,110px)}
+ .book-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--classroom-gap)}
+ .book-card,.game-card{padding:clamp(10px,1.5vh,20px);border-radius:clamp(14px,2vh,23px)}
+ .book-card{min-height:clamp(112px,20vh,180px)}
+ .book-card h2,.game-card h2{font-size:clamp(20px,min(2vw,3.1vh),27px);margin:clamp(5px,1vh,10px) 0 4px;line-height:1.16}
+ .book-card p,.game-card p{font-size:clamp(15px,min(1.6vw,2.4vh),19px);line-height:1.35}
+ .book-card .day{font-size:clamp(13px,1.4vw,16px)}
+ .game-card .preview{height:clamp(92px,21vh,230px);border-radius:clamp(10px,1.7vh,17px)}
+ .game-card h2,.game-card p,.game-card .availability{padding-inline:4px}
+ .availability,.game-card .availability{padding-top:clamp(8px,1.35vh,15px);font-size:clamp(14px,1.4vw,18px)}
+ .class-note,body[data-book] .class-note{padding:clamp(8px,1.15vh,16px) 14px;margin-top:var(--classroom-gap);font-size:clamp(13px,min(1.4vw,2.15vh),17px);line-height:1.3}
+ .hero{grid-template-columns:1.2fr .8fr;gap:var(--classroom-gap);margin:var(--classroom-gap) 0;padding:clamp(18px,3vh,44px)}
+ .hero h1{font-size:clamp(36px,min(5.3vw,7.6vh),73px)}
+ .hero p{font-size:clamp(15px,min(2vw,2.7vh),23px);margin-top:clamp(7px,1.35vh,18px);line-height:1.35}
+ .hero img{max-height:clamp(126px,29vh,310px)}
+ .section-title{font-size:clamp(22px,3vh,29px);margin:var(--classroom-gap) 0 8px}
+ .grade-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--classroom-gap)}
+ .grade-card{flex-direction:row;align-items:center;min-height:clamp(80px,13vh,126px);padding:clamp(12px,2vh,27px);gap:clamp(10px,1.5vw,18px)}
+ .grade-card h2{font-size:clamp(22px,2.7vh,28px)}
+ .grade-number{font-size:clamp(29px,4.2vh,42px)}
+ /* Every live game is a viewport-height flex column. The image/board
+    takes leftover space instead of enforcing a big fixed minimum height.
+    Overflow remains accessible on a very small or enlarged browser. */
+ .game-shell,.pizza-shell,body[data-game="bone-trouble"] .game-shell,
+ body[data-pizza-phase="memory"] .pizza-shell{
+  width:100%;max-width:none;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;
+  padding:var(--classroom-y) var(--classroom-x) var(--classroom-y);
+  overflow:auto;display:flex;flex-direction:column;gap:0;
+ }
+ .game-shell .topbar,.pizza-shell .topbar,body[data-book] .game-shell .topbar,
+ body[data-book="pizza"] .pizza-shell .topbar,body[data-book="pizza"][data-pizza-phase="memory"] .pizza-shell .topbar,
+ body[data-book="skeleton"][data-game="bone-trouble"] .topbar{
+  margin-top:0;min-height:clamp(43px,6.2vh,60px);
+  padding:clamp(5px,.8vh,9px) clamp(8px,1.1vw,15px);flex:none;
+ }
+ .game-shell .brand,.pizza-shell .brand{font-size:clamp(16px,1.5vw,21px)}
+ .game-shell .brand-mark,.pizza-shell .brand-mark{width:clamp(28px,3.6vh,39px);height:clamp(28px,3.6vh,39px)}
+ .game-shell .toplink,.pizza-shell .toplink{min-height:38px;font-size:clamp(14px,1.35vw,17px);padding:7px 12px}
+ .game-head,body[data-book="skeleton"] .game-head,body[data-book="skeleton"][data-game="bone-trouble"] .game-head{
+  margin:clamp(5px,1.1vh,14px) 0 clamp(4px,.7vh,9px);gap:10px;flex:none
+ }
+ .game-head h1,body[data-game="bone-trouble"] .game-head h1{font-size:clamp(26px,min(3.25vw,4.8vh),53px)}
+ .round-indicator,.pizza-round{font-size:clamp(15px,min(1.7vw,2.5vh),24px);padding:6px 12px}
+ .progress-track,body[data-game="bone-trouble"] .progress-track{height:clamp(4px,.65vh,7px);margin:3px 0 clamp(5px,.9vh,12px);flex:none}
+ .play-area,.pizza-play,.touch-play,body[data-game="bone-trouble"] .play-area{flex:1 1 0;min-height:0;min-width:0}
+ .round-prompt,body[data-game="bone-trouble"] .round-prompt{flex:none;font-size:clamp(22px,min(2.6vw,3.8vh),40px);margin-bottom:clamp(5px,1vh,12px);gap:4px 10px;line-height:1.15}
+ body[data-game="bone-trouble"] .round-prompt{padding:clamp(6px,.9vh,10px) 12px}
+ .round-prompt .korean{font-size:.7em}
+ .quiz-layout{flex:1 1 0;min-height:0;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(10px,1.5vw,24px)}
+ .image-panel,.choice-list,.pair-card{height:100%;min-height:0;max-height:100%}
+ .image-panel{--art-inset:clamp(7px,1.7vh,21px)}
+ .choice-list{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(4px,1vh,10px)}
+ .choice{padding:clamp(4px,.9vh,10px) clamp(8px,1.1vw,18px);gap:clamp(7px,1vw,15px);min-height:0}
+ .choice .choice-number{width:clamp(31px,5.6vh,61px);height:clamp(31px,5.6vh,61px);font-size:clamp(20px,3.7vh,39px)}
+ .choice-label .english{font-size:clamp(21px,min(2.45vw,3.9vh),39px)}
+ .choice-label .korean{font-size:clamp(17px,min(1.9vw,3.05vh),30px)}
+ .pair-panel{grid-template-rows:minmax(0,1fr);min-height:0}
+ .pair-card{padding:clamp(8px,1.35vh,16px);gap:5px}
+ .pair-card .pair-caption{font-size:clamp(21px,min(2.5vw,3.4vh),37px)}
+ .toolbar,body[data-game="bone-trouble"] .toolbar{flex:none;margin-top:clamp(5px,.9vh,12px);gap:8px;flex-wrap:wrap}
+ .toolbar .hint,body[data-game="bone-trouble"] .toolbar .hint{width:auto;max-width:100%;font-size:clamp(15px,min(1.5vw,2.2vh),21px)}
+ .toolbar .primary,.pizza-question .toolbar .primary{min-width:clamp(120px,14vw,200px);min-height:clamp(40px,6.1vh,56px);padding:8px 15px;font-size:clamp(17px,min(2vw,2.8vh),27px)}
+ .toolbar .secondary,.toolbar .small-button{min-height:clamp(38px,5.8vh,50px);padding:7px 12px;font-size:clamp(15px,1.5vw,19px)}
+ body[data-game="bone-trouble"] .dig-board{flex:1 1 0;min-height:0}
+ .setup,.pizza-time-setup,.touch-setup{margin:auto;width:min(1000px,100%);grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(14px,2vw,30px);padding:clamp(16px,3vh,36px)}
+ .setup-art{height:clamp(110px,34vh,230px);min-height:0}
+ .setup h2{font-size:clamp(25px,4.5vh,42px)}
+ .setup p{font-size:clamp(15px,2.65vh,18px);margin:7px 0 10px}
+ .setup .korean{font-size:clamp(14px,2.5vh,18px);line-height:1.35}
+ .setup label{margin:7px 0 5px}
+ .setup .settings{margin-bottom:clamp(8px,1.5vh,19px)}
+ .setting-button{padding:7px 14px}
+ .end-screen,.pizza-finish{padding:clamp(16px,3vh,40px);margin:auto}
+ .end-screen h2,.pizza-finish h2{font-size:clamp(30px,6vh,59px)}
+ .end-screen .end-mark{font-size:clamp(40px,8vh,70px)}
+ .end-screen p,.pizza-finish p{font-size:clamp(16px,2.8vh,22px);margin:8px 0 clamp(12px,2vh,24px)}
+ .pizza-finish img{height:clamp(75px,23vh,200px);margin-bottom:8px}
+ /* Pizza memory: shrink the centre pizza, not the answer controls. */
+ .pizza-header{margin:clamp(5px,1vh,10px) 0 5px;flex:none}
+ .pizza-header h1{font-size:clamp(25px,min(3.2vw,4.5vh),49px)}
+ .pizza-prompt{font-size:clamp(21px,min(2.4vw,3.5vh),37px);margin:3px 0 6px}
+ .ingredient-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:auto;flex:1 1 0;min-height:0;gap:clamp(5px,1vh,11px)}
+ .ingredient-card{padding:clamp(4px,.9vh,10px);gap:3px;border-radius:13px}
+ .ingredient-art img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+ .ingredient-names{gap:2px 6px}
+ .ingredient-names .en{font-size:clamp(17px,min(1.9vw,2.9vh),31px)}
+ .ingredient-names .korean{font-size:clamp(15px,min(1.5vw,2.3vh),23px)}
+ .mode-grid{grid-template-columns:1fr 1fr;margin-top:clamp(5px,1vh,12px);gap:9px}
+ .mode-button{padding:clamp(7px,1.4vh,14px) 13px;font-size:clamp(19px,2.9vh,29px)}
+ .mode-button .mode-info{font-size:clamp(13px,2vh,19px);margin:2px 0 0}
+ .memory-stage{min-height:0}
+ .memory-hud,.timer-cluster{top:clamp(7px,1.7vh,18px)}
+ .memory-hud .memory-instruction{padding:clamp(8px,1.3vh,14px)}
+ .memory-instruction h1{font-size:clamp(21px,min(2.25vw,4vh),39px)}
+ .memory-instruction p,.memory-instruction .korean{font-size:clamp(15px,2.45vh,22px);margin-top:5px}
+ .timer-value{font-size:clamp(36px,7vh,76px)}
+ .timer-widget{padding:clamp(6px,1.2vh,12px)}
+ .memory-controls button{min-height:clamp(36px,5.5vh,44px);font-size:clamp(14px,2.1vh,17px);padding:6px 8px}
+ .pizza-question{flex:1 1 0;min-height:0}
+ .question-heading{margin-bottom:5px;flex:none}
+ .question-pizza-area{min-height:0;flex:1 1 0;height:auto}
+ .answer-options{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,1vh,9px);margin-top:clamp(5px,.9vh,12px)}
+ body[data-book="pizza"] .pizza-choice{
+  min-height:clamp(40px,7.4vh,68px);padding:clamp(5px,.9vh,10px) clamp(6px,.9vw,11px);
+  gap:clamp(5px,.65vw,9px);grid-template-columns:clamp(25px,4.4vh,44px) minmax(0,1fr);
+ }
+ .pizza-choice .choice-n{height:clamp(27px,4.2vh,36px);font-size:clamp(17px,2.9vh,29px)}
+ body[data-book="pizza"] .pizza-choice .en{font-size:clamp(17px,min(1.9vw,2.8vh),30px)}
+ body[data-book="pizza"] .pizza-question .toolbar{padding:clamp(5px,.9vh,9px) 10px;margin-top:clamp(5px,.9vh,12px)}
+ .answer-timer{padding:5px 10px}
+ .answer-timer-line strong{font-size:clamp(21px,3.5vh,34px)}
+ .time-setup-content h1,.touch-setup-copy h1{font-size:clamp(30px,5.5vh,55px)}
+ .time-setup-art img{height:clamp(95px,36vh,300px);width:100%;object-fit:contain}
+ .time-settings,.touch-setup .time-settings{margin:clamp(7px,1.3vh,20px) 0;gap:8px}
+ .time-setting{padding:clamp(6px,1.1vh,12px) 7px}
+ .time-setting strong{font-size:clamp(25px,4.5vh,46px)}
+ .time-setup-content p,.touch-instructions{font-size:clamp(15px,2.5vh,23px)}
+ .time-setup-content .time-explanation,.touch-korean-instructions{font-size:clamp(14px,2.2vh,19px);margin:6px 0 10px}
+ /* Wide pan pizza: score cards share a compact header; the whole game
+    uses the actual free space on the current screen. */
+ .touch-heading{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr);
+  grid-template-areas:"left target right";gap:clamp(6px,1vw,12px);margin:clamp(5px,1vh,10px) 0 3px;
+ }
+ .touch-heading .touch-target,.touch-heading .touch-score{
+  height:clamp(57px,9.8vh,100px);min-height:0;padding:clamp(5px,.9vh,10px) clamp(8px,1.5vw,25px);
+ }
+ .touch-heading .touch-target{width:max-content;max-width:100%;gap:clamp(6px,1vw,14px)}
+ .touch-heading .touch-target.waiting{width:min(100%,440px)}
+ .touch-heading .touch-target img{width:clamp(38px,7vh,82px);height:clamp(38px,7vh,82px)}
+ .touch-heading .touch-target-name{font-size:clamp(22px,min(2.9vw,4.4vh),46px);gap:3px 8px}
+ .touch-heading .touch-target-label{font-size:clamp(12px,1.8vh,19px);letter-spacing:0}
+ .touch-heading .touch-target.waiting strong{font-size:clamp(22px,3.8vh,39px)}
+ .touch-heading .touch-target.waiting .korean{font-size:clamp(16px,2.4vh,26px)}
+ .score-team{font-size:clamp(19px,min(2.3vw,3.2vh),35px)}
+ .score-total{font-size:clamp(31px,5.9vh,67px)}
+ .touch-bottom{min-height:clamp(38px,5.3vh,50px);padding:4px 10px;font-size:clamp(15px,2.15vh,21px)}
+ .touch-bottom .secondary{min-height:clamp(34px,4.8vh,42px);padding:5px 12px;font-size:clamp(14px,2vh,19px)}
+ .touch-board-stage{min-height:0;height:auto;flex:1 1 0;margin:3px 0}
+ .touch-board-stage .touch-pizza{width:min(calc((100cqh - 8px) * 2.4),calc(100cqw - 8px))}
+ .touch-countdown{width:clamp(80px,18vh,190px);font-size:clamp(58px,13vh,145px)}
+ .touch-winner{max-height:calc(100% - 8px);overflow:auto;padding:clamp(12px,2.5vh,30px);gap:2px}
+ .touch-winner h2{font-size:clamp(26px,5.3vh,54px)}
+ .winner-check{width:clamp(36px,7vh,75px);font-size:clamp(24px,4.4vh,47px);margin-bottom:3px}
+ .touch-winner p,.touch-winner .winner-name{margin:3px 0;font-size:clamp(17px,3vh,30px)}
+ .touch-winner .primary{margin-top:5px;min-height:clamp(39px,6vh,50px);font-size:clamp(18px,2.9vh,26px);padding:8px 15px}
+}
+@media(orientation:landscape) and (min-width:640px) and (min-height:350px) and (max-height:560px){
+ .game-shell .top-actions,.pizza-shell .top-actions{gap:5px}
+ .book-grid{gap:9px}
+ .game-card .preview{height:clamp(76px,18vh,110px)}
+ .game-card,.book-card{padding:9px}
+ .book-card h2,.game-card h2{font-size:clamp(18px,3.8vh,22px)}
+ .book-card p,.game-card p{font-size:clamp(13px,2.7vh,16px)}
+ .class-note,body[data-book] .class-note{font-size:13px}
+ .touch-heading .touch-target-name{font-size:clamp(19px,4.3vh,29px)}
+ .touch-heading .touch-target.waiting .korean{font-size:15px}
+ .touch-winner .winner-name{font-size:20px}
+}
+
+@media(orientation:landscape) and (min-width:640px) and (max-width:800px) and (min-height:350px){
+ .touch-heading .touch-score,.touch-heading .touch-target{height:66px}
+ .touch-heading .touch-target{padding:5px 7px}
+ .touch-heading .touch-target-name{font-size:20px}
+ .touch-heading .touch-target-name .korean{font-size:.7em}
+ .touch-heading .touch-target-label{font-size:12px}
+ .touch-heading .touch-target.waiting strong{font-size:22px}
+ .touch-heading .touch-target.waiting .korean{font-size:15px}
+ .score-team{font-size:18px}
+ .toolbar .hint{flex:1 1 auto}
+}
+/* Override the previous small-landscape safety minimum on the touch
+   game, which would otherwise push the footer off a scaled TV display. */
+@media(orientation:landscape) and (min-width:640px) and (min-height:350px){
+ .touch-shell .touch-play{min-height:0;flex:1 1 0}
+}

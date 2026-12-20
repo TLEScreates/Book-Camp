@@ -185,3 +185,43 @@
  .touch-board-stage{height:clamp(230px,calc(100vw / 2.4 + 30px),310px);min-height:230px}
  .touch-board-stage .touch-pizza{width:min(calc((100cqh - 8px) * 2.4),calc(100cqw - 6px))}
 }
+
+/* Automatic scoreboard: left blue team, right red team. The target is
+   centered between the teams and never shifts the board during a round. */
+.touch-heading{
+ grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr);
+ grid-template-areas:"left target right";align-items:stretch;
+}
+.touch-score{
+ position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ border-radius:17px;padding:9px clamp(12px,2vw,25px);min-width:0;min-height:74px;
+ color:white;border:2px solid #ffffff80;box-shadow:0 3px 0 #432b2824;
+}
+.touch-score.team-1{grid-area:left;background:#285e96;border-color:#5487bd}
+.touch-score.team-2{grid-area:right;background:#a93628;border-color:#d46b55}
+.score-team{font-weight:800;font-size:clamp(20px,2.3vw,35px);line-height:1.12}
+.score-total{font-size:clamp(36px,4.3vw,67px);font-variant-numeric:tabular-nums;line-height:1;font-weight:900}
+.touch-score.scored{outline:3px solid #f6cf7a;outline-offset:-4px}
+.score-pop{position:absolute;top:-7px;right:10px;font-size:21px;font-weight:900;padding:4px 10px;border-radius:12px;color:#47331b;background:#ffdf94;box-shadow:0 3px 7px #432d1850;animation:score-pop .3s ease-out both}
+@keyframes score-pop{from{opacity:0;transform:translateY(8px) scale(.75)}to{opacity:1;transform:translateY(0) scale(1)}}
+.touch-target.waiting .touch-target-label{display:block;margin-bottom:3px;color:#9d3528}
+.touch-winner .winner-check.team-1{background:#285e96}
+.touch-winner .winner-check.team-2{background:#a93628}
+.touch-final{width:min(810px,100%);padding:clamp(22px,3vw,36px)}
+.touch-final-scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 12px}
+.touch-final-scores .touch-score{grid-area:auto}
+.touch-final-scores .score-total{font-size:clamp(43px,5vw,78px)}
+.touch-final p{margin:10px 0 20px}
+@media(max-height:780px) and (min-width:801px){
+ .touch-score{min-height:74px}
+ .score-team{font-size:clamp(20px,2.1vw,30px)}
+ .score-total{font-size:clamp(35px,3.8vw,54px)}
+}
+@media(max-width:800px){
+ .touch-heading{grid-template-columns:1fr 1fr;grid-template-areas:"left right" "target target";gap:7px}
+ .touch-score{min-height:54px;padding:7px 12px;border-radius:12px}
+ .score-team{font-size:18px}.score-total{font-size:34px}
+ .touch-heading .touch-target{width:100%}
+ .touch-final-scores .score-total{font-size:42px}
+}
+@media(prefers-reduced-motion:reduce){.score-pop{animation:none}}
