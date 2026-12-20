@@ -5,6 +5,8 @@ const get=id=>A.find(a=>a.id===id),asset=(f)=>assert.ok(fs.existsSync(path.join(
 assert.equal(A.length,9);for(const role of ['attacker','tank','support'])assert.equal(A.filter(a=>a.role===role).length,3);
 for(const a of A){asset('pixel-'+a.id+'.webp');for(const fx of ['flight','burst','shield'])asset('fx-'+a.element+'-'+fx+'.png');assert.deepEqual(a.moves.map(m=>m.kind),['basic','defence','special','ultimate']);assert.ok(a.moves.every(m=>m.en&&m.ko&&m.textKo));}
 for(const id of ['jungle','savanna','tundra','desert','coast']){asset('arena-'+id+'.webp');asset('field-'+id+'.webp');}asset('battle-theme.mp3');asset('pixel-formation-preview-v2.webp');asset('pixel-duel-preview-v2.webp');asset('icon-reflect.png');asset('icon-lock.png');
+// Tutorial visual panels must not reintroduce the previous two-platform arena.
+const tutoStyle=fs.readFileSync(path.join(folder,'pixel-battle.css'),'utf8').match(/\.tutorial-visual\{([^}]+)\}/)[1];assert.ok(tutoStyle.includes('background:#192c3d'));assert.ok(!tutoStyle.includes('url('));
 assert.equal(Q.length,48);assert.equal(new Set(Q.map(q=>q.q)).size,48);assert.deepEqual(Q.reduce((a,q)=>(a[q.difficulty]=(a[q.difficulty]||0)+1,a),{}),{easy:12,medium:24,hard:12});
 for(const q of Q){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o[0])).size,4);assert.ok(q.options.every(o=>/[가-힣]/.test(o[1])));if(q.image)asset('pixel-'+q.image+'.webp');}
 // Random lanes, both sides complete; duplicates prevented within a side,
