@@ -147,3 +147,41 @@
  .touch-target{height:84px;min-height:84px}
  .touch-bottom{min-height:45px}
 }
+
+/* Wide party-pan edition. Keep the HUD in a single row on classroom
+   monitors and spend the remaining viewport on the two-player pizza. */
+.touch-shell{width:100%;max-width:none;padding-inline:clamp(12px,1.45vw,28px)}
+.touch-heading{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);
+ grid-template-areas:"title target round";align-items:center;gap:12px;margin:9px 0 3px;
+}
+.touch-heading h1{grid-area:title;font-size:clamp(24px,2.3vw,40px)}
+.touch-heading .pizza-round{grid-area:round;justify-self:end}
+.touch-heading .touch-target{grid-area:target;justify-self:center;width:max-content;max-width:100%}
+.touch-heading .touch-target.waiting{width:min(100%,440px)}
+.touch-heading .touch-target-name{font-size:clamp(26px,2.9vw,46px)}
+.touch-pizza{aspect-ratio:var(--pizza-aspect,2.4)}
+.touch-board-stage .touch-pizza{
+ width:min(calc((100svh - 194px) * 2.4),96vw);
+ width:min(calc((100cqh - 10px) * 2.4),calc(100cqw - 8px));
+}
+.touch-piece{height:auto;aspect-ratio:1;min-height:0;min-width:0}
+.touch-piece img{position:absolute;inset:5.5%;width:89%;height:89%}
+.touch-setup-art .touch-pizza{width:min(100%,490px)}
+@media(max-height:780px) and (min-width:801px){
+ .touch-heading{margin:6px 0 2px}
+ .touch-heading .touch-target-name{font-size:clamp(25px,2.6vw,37px)}
+}
+@media(max-width:800px){
+ .touch-heading{
+  grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title round" "target target";
+  gap:7px;margin:8px 0 4px;
+ }
+ .touch-heading h1{font-size:clamp(24px,5vw,33px)}
+ .touch-heading .touch-target-name{font-size:clamp(24px,5vw,34px)}
+ .touch-setup-art .touch-pizza{width:min(100%,420px)}
+}
+@media(max-aspect-ratio:1/1){
+ .touch-board-stage{height:clamp(230px,calc(100vw / 2.4 + 30px),310px);min-height:230px}
+ .touch-board-stage .touch-pizza{width:min(calc((100cqh - 8px) * 2.4),calc(100cqw - 6px))}
+}

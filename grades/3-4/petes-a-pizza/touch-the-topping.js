@@ -4,7 +4,7 @@
  'use strict';
  const play=document.getElementById('touch-play'),restart=document.getElementById('touch-restart');
  const core=TouchCore,ingredients=PizzaCore.ingredients,byId=PizzaCore.byId,A='../../../assets/pizza/';
- const COUNTDOWN_MS=3000;
+ const COUNTDOWN_MS=3000,BASE='pan-pizza';
  let phase='setup',ready=false,failed=false,roundCount=10,order=[],roundIndex=0,pieces=[],target=null,timer=null,deadline=0,winnerKey=null,wonAt=-Infinity,wins=0;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const img=(id,alt='')=>'<img src="'+A+id+'.webp" alt="'+esc(alt)+'" draggable="false">';
@@ -12,16 +12,16 @@
  function setPhase(value){phase=value;document.body.dataset.touchPhase=value;restart.hidden=value==='setup'||value==='done';}
  function setView(html){play.innerHTML=html;play.scrollTop=0;}
  function clearTimer(){if(timer!==null){clearInterval(timer);timer=null;}}
- function heading(){return '<div class="touch-heading"><h1>Touch the Topping</h1><span class="pizza-round">Round '+(roundIndex+1)+' / '+roundCount+'</span></div>';}
+ function heading(targetMarkup){return '<div class="touch-heading"><h1>Touch the Topping</h1>'+targetMarkup+'<span class="pizza-round">Round '+(roundIndex+1)+' / '+roundCount+'</span></div>';}
  function pizza(locked,displayPieces=pieces){
-  return '<div class="touch-pizza" style="--hit-size:'+core.hitSize+'%" aria-label="Pizza with ten kinds of toppings"><img class="touch-base" src="'+A+'cheese-pizza.webp" alt="" draggable="false">'+displayPieces.map(p=>{
+  return '<div class="touch-pizza" style="--hit-size:'+core.hitSize+'%;--pizza-aspect:'+core.aspect+'" aria-label="Wide pizza with ten toppings on each side"><img class="touch-base" src="'+A+BASE+'.webp" alt="" draggable="false">'+displayPieces.map(p=>{
    const t=byId[p.id];
    return '<button class="touch-piece'+(p.key===winnerKey?' won-piece':'')+'" type="button" data-hit="'+esc(p.key)+'" aria-label="'+esc(t.en)+'" style="--px:'+p.x.toFixed(3)+'%;--py:'+p.y.toFixed(3)+'%;--turn:'+p.rotation+'deg" '+(locked?'disabled tabindex="-1"':'')+'>'+img(p.id)+'</button>';
   }).join('')+'</div>';
  }
  function setup(){
   clearTimer();setPhase('setup');winnerKey=null;const example=core.board();
-  setView('<section class="touch-setup"><div class="touch-setup-art">'+pizza(true,example)+'</div><div class="touch-setup-copy"><h1>Touch the Topping</h1><p class="touch-instructions">Two pupils stand by the screen. Wait for the countdown, then touch the correct topping first.</p><p class="touch-korean-instructions">'+ko('두 명이 화면 앞에 서세요. 숫자가 끝나면 같은 토핑을 먼저 터치하세요!')+'</p><div class="touch-round-label">Number of rounds</div><div class="time-settings" role="group" aria-label="Number of rounds">'+core.roundCounts.map(n=>'<button class="time-setting" data-action="round-count" data-value="'+n+'" aria-pressed="'+(roundCount===n)+'"><strong>'+n+'</strong><span>rounds</span></button>').join('')+'</div><button class="primary" data-action="start" '+(!ready?'disabled':'')+'>Play game →</button>'+(!ready?'<p class="touch-load">'+(failed?'Artwork could not load. Please refresh.':'Loading the pizza…')+'</p>':'')+'</div></section>');
+  setView('<section class="touch-setup"><div class="touch-setup-art">'+pizza(true,example)+'</div><div class="touch-setup-copy"><h1>Touch the Topping</h1><p class="touch-instructions">One pupil on each side of the pizza. Wait for the countdown, then touch the correct topping first.</p><p class="touch-korean-instructions">'+ko('두 명이 화면 앞에 서세요. 숫자가 끝나면 같은 토핑을 먼저 터치하세요!')+'</p><div class="touch-round-label">Number of rounds</div><div class="time-settings" role="group" aria-label="Number of rounds">'+core.roundCounts.map(n=>'<button class="time-setting" data-action="round-count" data-value="'+n+'" aria-pressed="'+(roundCount===n)+'"><strong>'+n+'</strong><span>rounds</span></button>').join('')+'</div><button class="primary" data-action="start" '+(!ready?'disabled':'')+'>Play game →</button>'+(!ready?'<p class="touch-load">'+(failed?'Artwork could not load. Please refresh.':'Loading the pizza…')+'</p>':'')+'</div></section>');
  }
  function numberOfRounds(n){
   if(phase!=='setup'||!core.roundCounts.includes(n))return;
@@ -34,7 +34,7 @@
  }
  function begin(){
   clearTimer();pieces=core.board();target=order[roundIndex];winnerKey=null;setPhase('countdown');
-  setView(heading()+'<div class="touch-arena"><div class="touch-target waiting" aria-live="polite"><div><strong>Get ready!</strong> '+ko('준비하세요!')+'</div></div><div class="touch-board-stage">'+pizza(true)+'<div class="touch-countdown" id="touch-countdown" aria-live="assertive"><span id="touch-count">3</span></div></div><div class="touch-bottom"><span>Wait for the topping!</span><button type="button" class="secondary" data-action="skip">Skip round</button></div></div>');
+  setView(heading('<div class="touch-target waiting" aria-live="polite"><div><strong>Get ready!</strong> '+ko('준비하세요!')+'</div></div>')+'<div class="touch-arena"><div class="touch-board-stage">'+pizza(true)+'<div class="touch-countdown" id="touch-countdown" aria-live="assertive"><span id="touch-count">3</span></div></div><div class="touch-bottom"><span>Wait for the topping!</span><button type="button" class="secondary" data-action="skip">Skip round</button></div></div>');
   deadline=Date.now()+COUNTDOWN_MS;timer=setInterval(tick,40);tick();
  }
  function tick(){
@@ -51,7 +51,7 @@
  function activate(){
   if(phase!=='countdown')return;
   clearTimer();setPhase('active');
-  setView(heading()+'<div class="touch-arena">'+targetCard()+'<div class="touch-board-stage">'+pizza(false)+'</div><div class="touch-bottom"><span id="touch-feedback" aria-live="polite">Find the matching topping.</span><button type="button" class="secondary" data-action="skip">Skip round</button></div></div>');
+  setView(heading(targetCard())+'<div class="touch-arena"><div class="touch-board-stage">'+pizza(false)+'</div><div class="touch-bottom"><span id="touch-feedback" aria-live="polite">Find the matching topping.</span><button type="button" class="secondary" data-action="skip">Skip round</button></div></div>');
  }
  function hit(key,button){
   if(phase!=='active')return;
@@ -72,7 +72,7 @@
  function victory(){
   clearTimer();setPhase('won');
   const item=byId[target];
-  setView(heading()+'<div class="touch-arena">'+targetCard()+'<div class="touch-board-stage touch-victory-stage">'+pizza(true)+'<section class="touch-winner" role="status"><div class="winner-check" aria-hidden="true">✓</div><h2>We have a winner!</h2><p class="winner-name">'+esc(item.en)+' '+ko(item.ko)+'</p><p>Emma decides who touched first.</p><button type="button" class="primary" data-action="next">'+(roundIndex===roundCount-1?'Finish game':'Next round')+' →</button></section></div><div class="touch-bottom"><span>Correct!</span><span>'+wins+' completed</span></div></div>'+confetti());
+  setView(heading(targetCard())+'<div class="touch-arena"><div class="touch-board-stage touch-victory-stage">'+pizza(true)+'<section class="touch-winner" role="status"><div class="winner-check" aria-hidden="true">✓</div><h2>We have a winner!</h2><p class="winner-name">'+esc(item.en)+' '+ko(item.ko)+'</p><p>Emma teacher decides who touched first.</p><button type="button" class="primary" data-action="next">'+(roundIndex===roundCount-1?'Finish game':'Next round')+' →</button></section></div><div class="touch-bottom"><span>Correct!</span><span>'+wins+' completed</span></div></div>'+confetti());
  }
  function skip(){
   if(!['countdown','active'].includes(phase))return;
@@ -84,7 +84,7 @@
  }
  function finish(){
   clearTimer();setPhase('done');
-  setView('<div class="pizza-finish">'+img('cheese-pizza','A freshly baked pizza')+'<h2>Great job!</h2><p>'+ko('정말 잘했어요!')+'<br>'+wins+' of '+roundCount+' rounds completed.</p><div class="actions"><button class="primary" data-action="setup">Play again</button><a class="secondary" href="index.html">Back to book hub</a></div></div>');
+  setView('<div class="pizza-finish">'+img(BASE,'A freshly baked pan pizza')+'<h2>Great job!</h2><p>'+ko('정말 잘했어요!')+'<br>'+wins+' of '+roundCount+' rounds completed.</p><div class="actions"><button class="primary" data-action="setup">Play again</button><a class="secondary" href="index.html">Back to book hub</a></div></div>');
  }
  // Pointer-down responds instantly on classroom touchscreens; the click
  // fallback supports mouse, keyboard and assistive input. Phase guards
@@ -109,7 +109,7 @@
  window.addEventListener('pagehide',clearTimer);
  window.addEventListener('pageshow',e=>{if(e.persisted&&phase==='countdown'){deadline=Date.now()+COUNTDOWN_MS;timer=setInterval(tick,40);tick();}});
  setup();
- Promise.all(['cheese-pizza',...ingredients.map(t=>t.id)].map(id=>new Promise((resolve,reject)=>{
+ Promise.all([BASE,...ingredients.map(t=>t.id)].map(id=>new Promise((resolve,reject)=>{
   const art=new Image();art.onload=resolve;art.onerror=reject;art.src=A+id+'.webp';
  }))).then(()=>{ready=true;if(phase==='setup')setup();}).catch(()=>{failed=true;if(phase==='setup')setup();});
 })();

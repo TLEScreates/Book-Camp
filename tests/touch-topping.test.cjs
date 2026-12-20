@@ -7,11 +7,14 @@ for(let n=0;n<300;n++){
  for(const id of TouchCore.ids){
   const pair=b.filter(p=>p.id===id);assert.equal(pair.length,2);
   assert.ok(Math.abs(pair[0].x+pair[1].x-100)<1e-9);
-  assert.ok(Math.abs(pair[0].y+pair[1].y-100)<1e-9);
+  assert.ok(Math.abs(pair[0].y-pair[1].y)<1e-9);
+  assert.equal(pair.filter(p=>p.x<50).length,1);
+  assert.equal(pair.filter(p=>p.x>50).length,1);
  }
  for(const p of b){
-  assert.ok(Math.hypot(p.x-50,p.y-50)+TouchCore.hitSize/2<=41);
-  for(const q of b.filter(q=>q.key!==p.key))assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>TouchCore.hitSize,'Hit targets must not overlap');
+  assert.ok(p.x-TouchCore.hitSize/2>=3&&p.x+TouchCore.hitSize/2<=97);
+  assert.ok(p.y-TouchCore.hitSize*TouchCore.aspect/2>=8&&p.y+TouchCore.hitSize*TouchCore.aspect/2<=92);
+  for(const q of b.filter(q=>q.key!==p.key))assert.ok(Math.hypot(p.x-q.x,(p.y-q.y)/TouchCore.aspect)>TouchCore.hitSize,'Hit targets must not overlap');
  }
  for(const count of TouchCore.roundCounts){
   const q=TouchCore.queue(count);assert.equal(q.length,count);
@@ -43,6 +46,7 @@ async function ui(count){
   assert.equal(phase(),'countdown');
   assert.equal(counter.textContent,'3');
   assert.equal(keys().length,20);
+  assert.ok(play.innerHTML.includes('pan-pizza.webp'));
   const arranged=targets();
   assert.equal(play.innerHTML.includes('touch-target-name'),false,'Target hidden until go');
   hit(keys()[0]);assert.equal(phase(),'countdown');
@@ -59,7 +63,7 @@ async function ui(count){
   hit(correct,i%2?'click':'pointerdown');assert.equal(phase(),'won');
   assert.equal((play.innerHTML.match(/--fall-x:/g)||[]).length,36);
   assert.ok(play.innerHTML.includes('We have a winner!'));
-  assert.ok(play.innerHTML.includes('Emma decides who touched first.'));
+  assert.ok(play.innerHTML.includes('Emma teacher decides who touched first.'));
   hit(correct);assert.equal(phase(),'won','Double touch cannot progress');
   action('next');assert.equal(phase(),'won','Immediate click cannot progress');
   tick(400);action('next');
@@ -69,4 +73,4 @@ async function ui(count){
  tick(3000);assert.equal(phase(),'active');action('skip');assert.equal(phase(),'countdown');
  restart.click();assert.equal(phase(),'setup');assert.equal(interval,null);
 }
-(async()=>{for(const n of TouchCore.roundCounts)await ui(n);console.log('PASS: 300 mirrored boards, no overlapping hits, 5/10/20 round queues, countdown lock, incorrect and correct touches, confetti, double-touch guard, skip and restart.');})().catch(e=>{console.error(e);process.exit(1)});
+(async()=>{for(const n of TouchCore.roundCounts)await ui(n);console.log('PASS: 300 wide mirrored boards, no overlapping hits, 5/10/20 round queues, countdown lock, incorrect and correct touches, confetti, double-touch guard, skip and restart.');})().catch(e=>{console.error(e);process.exit(1)});

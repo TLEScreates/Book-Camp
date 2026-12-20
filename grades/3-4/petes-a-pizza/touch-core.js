@@ -4,7 +4,7 @@ const TouchCore=(()=>{
  'use strict';
  const core=typeof PizzaCore!=='undefined'?PizzaCore:require('./pizza-core.js');
  const ids=core.ingredients.map(t=>t.id),roundCounts=[5,10,20];
- const hitSize=12.5;
+ const aspect=2.4,hitSize=8.8;
  function queue(count,rng=Math.random){
   if(!roundCounts.includes(count))throw new Error('Invalid round count');
   const order=[];
@@ -17,21 +17,16 @@ const TouchCore=(()=>{
  }
  function board(rng=Math.random){
   const ingredients=core.shuffle(ids,rng),pieces=[];
-  // Align both rings around the same rotation; the spacing remains stable.
-  const offset=rng()*Math.PI*2;
-  let i=0;
-  for(const [radius,pairs,stagger] of [[33.75,6,0],[19,4,Math.PI/8]]){
-   for(let k=0;k<pairs;k++){
-    const angle=offset+stagger+Math.PI*k/pairs;
-    const id=ingredients[i++],rotation=Math.round(rng()*360);
-    for(let side=0;side<2;side++){
-     const a=angle+side*Math.PI;
-     pieces.push({key:id+'-'+side,id,x:50+radius*Math.cos(a),y:50+radius*Math.sin(a),rotation:(rotation+180*side)%360});
-    }
-   }
-  }
+  // Ten ingredients for each pupil, mirrored left-to-right. A staggered
+  // 3/4/3 arrangement uses the horizontal space without overlapping.
+  const seats=[[12,22],[25,22],[38,22],[9.5,50],[20,50],[30.5,50],[41,50],[12,78],[25,78],[38,78]];
+  seats.forEach(([sx,sy],i)=>{
+   const id=ingredients[i],x=sx+(rng()-.5)*.9,y=sy+(rng()-.5)*2,rotation=Math.round(rng()*360);
+   pieces.push({key:id+'-0',id,x,y,rotation});
+   pieces.push({key:id+'-1',id,x:100-x,y,rotation:(360-rotation)%360});
+  });
   return core.shuffle(pieces,rng);
  }
- return {ids,roundCounts,hitSize,queue,board};
+ return {ids,roundCounts,aspect,hitSize,queue,board};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=TouchCore;
