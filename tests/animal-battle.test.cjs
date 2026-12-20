@@ -106,7 +106,7 @@ async function uiTest(){
  const phase=()=>doc.body.dataset.phase;
  const settle=async()=>{for(let i=0;i<160;i++)await Promise.resolve();};
  assert.equal(phase(),'menu');click('tutorial');for(let i=1;i<=7;i++){assert.equal(phase(),'tutorial');assert.ok(ui.innerHTML.includes(i+' / 7'));if(i<7)click('tutorial-next');}
- click('mode');assert.equal(phase(),'mode');click('set-mode',{value:'3'});assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/class="new-animal-card /g)||[]).length,9);assert.equal((ui.innerHTML.match(/data-action="pick-team"/g)||[]).length,6);
+ click('mode');assert.equal(phase(),'mode');assert.ok(ui.innerHTML.includes('pixel-preview.webp'));assert.ok(ui.innerHTML.includes('pixel-squad-preview.webp'));assert.equal((ui.innerHTML.match(/class="mode-preview"/g)||[]).length,2);assert.ok(!ui.innerHTML.includes('mode-squad'));click('set-mode',{value:'3'});assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/class="new-animal-card /g)||[]).length,9);assert.equal((ui.innerHTML.match(/data-action="pick-team"/g)||[]).length,6);
  click('inspect',{value:'8'});assert.equal((ui.innerHTML.match(/class="mini-ability /g)||[]).length,4);click('inspect',{value:'8'});
  click('animal',{value:'0'});assert.ok(ui.innerHTML.includes('Blue 2'));click('animal',{value:'0'}); // rejected duplicate
  click('animal',{value:'3'});click('animal',{value:'8'});click('animal',{value:'0'});click('animal',{value:'2'});click('animal',{value:'7'});
