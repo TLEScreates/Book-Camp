@@ -9,7 +9,7 @@ const art=(id,alt,cls='')=>`<img class="${cls}" src="${artPath+'pixel-'+id}.webp
 const button=(action,label,attrs='',cls='')=>`<button type="button" class="wild-btn ${cls}" data-action="${action}" ${attrs}>${label}</button>`;
 const sideName=side=>side===0?'Blue':'Orange',sideKo=side=>side===0?'파랑':'주황';
 const kinds=['Basic','Defence','Special','Ultimate'],kindsKo=['기본 공격','방어','특수 기술','필살기'];
-let phase='menu',n=3,pickTeam=0,picks=Array(6).fill(null),preview=null,maxHp=100,state=null,correct=new Set(),choices={},cue='',cueKo='',manualEnd=false,epoch=0,arena=null,tutorialIndex=0,music=null,audio=null,singResolver=null,activeSide=null,castMoves=[],ultimateUsers=[],ultimateResolver=null,abilityInfo=null,hold=null,suppressUntil=0;
+let phase='menu',n=3,pickTeam=0,picks=Array(6).fill(null),preview=null,maxHp=100,state=null,correct=new Set(),choices={},cue='',cueKo='',manualEnd=false,epoch=0,arena=null,tutorialIndex=0,music=null,audio=null,singResolver=null,activeSide=null,castMoves=[],powerUsers=[],powerResolver=null,abilityInfo=null,hold=null,suppressUntil=0;
 function saved(key,def){try{const v=window.localStorage?.getItem(key);return v===null||v===undefined?def:Number(v);}catch(_){return def;}}
 const volume=(key,d)=>{const v=saved(key,d);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):d;};
 let sound=saved('camp-battle-sound',1)!==0,musicVolume=volume('camp-battle-music',.22),effectsVolume=volume('camp-battle-effects',.65);
@@ -20,7 +20,7 @@ const ARENAS=[['jungle','Jungle','정글'],['savanna','Savanna','사바나'],['t
 function randomArena(){const pool=ARENAS.filter(a=>a!==arena);arena=pool[Math.floor(Math.random()*pool.length)];}
 function musicControl(){
  try{
-  if(!window.Audio)return;const active=sound&&musicVolume>0&&['ready','question','mark','choose','coin','acting','ultimate'].includes(phase);
+  if(!window.Audio)return;const active=sound&&musicVolume>0&&['ready','question','mark','choose','coin','acting','power'].includes(phase);
   if(active){if(!music){music=new window.Audio(artPath+'battle-theme.mp3');music.loop=true;}music.volume=musicVolume;if(music.paused)music.play().catch(()=>{});}
   else if(music){music.pause();if(['menu','mode','setup','won'].includes(phase))music.currentTime=0;}
  }catch(_){}
@@ -46,22 +46,22 @@ function playSound(kind){
   tones.forEach(([freq,d,delay,vol])=>{const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime+delay;o.type=kind==='impact'||kind==='earth'?'triangle':'square';o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(Math.max(25,freq*.72),now+d);g.gain.setValueAtTime(.001,now);g.gain.linearRampToValueAtTime(Math.max(.001,vol*effectsVolume),now+.015);g.gain.exponentialRampToValueAtTime(.001,now+d);o.connect(g).connect(audio.destination);o.start(now);o.stop(now+d+.025);});
  }catch(_){}
 }
-function setPhase(p){phase=p;document.body.dataset.phase=p;document.body.dataset.mode=String(n);restart.hidden=['menu','mode','tutorial','setup'].includes(p);restart.disabled=['coin','acting','ultimate','sing'].includes(p);musicControl();}
+function setPhase(p){phase=p;document.body.dataset.phase=p;document.body.dataset.mode=String(n);restart.hidden=['menu','mode','tutorial','setup'].includes(p);restart.disabled=['coin','acting','power','sing'].includes(p);musicControl();}
 function elementBadge(a){return `<span class="element-tag" style="--element:${a.elementColour}">${a.elementEn} ${ko(a.elementKo)}</span>`;}
 function menu(){
  setPhase('menu');ui.innerHTML=`<section class="pixel-title"><div class="title-art">${art('gorilla','Gorilla','title-animal title-animal-left')}${art('parrot','Parrot','title-animal title-animal-right')}<div class="title-copy"><p>FROM HEAD TO TOE</p><h1>ANIMAL<br>BATTLE</h1><span lang="ko">동물 대결</span></div></div><div class="title-options">${button('tutorial','How to play '+ko('게임 방법'),'','title-choice')}${button('mode','Play → '+ko('시작'),'','primary title-choice')}</div></section>`;
 }
 function modeMenu(){
- setPhase('mode');ui.innerHTML=`<section class="mode-screen"><div class="mode-heading"><h1>Choose your battle</h1><p lang="ko">대결 방식을 선택하세요.</p></div><div class="mode-grid">${[1,3].map(size=>`<button class="mode-card" data-action="set-mode" data-value="${size}"><div class="mode-art"><img class="mode-preview" src="${artPath}${size===1?'pixel-preview.webp':'pixel-formation-preview.webp'}" alt="${size===1?'Two animals facing each other':'Six animals facing each other on one battlefield'}" draggable="false"></div><h2>${size} VS ${size}</h2><strong>${size===1?'2 groups':'6 groups'} ${ko(size===1?'두 팀':'여섯 팀')}</strong><span>${size===1?'One animal each':'Three animals on each side'} ${ko(size===1?'각 팀 한 마리':'각 편 세 마리')}</span></button>`).join('')}</div><div class="mode-back">${button('menu','‹ Menu '+ko('메뉴'))}${button('tutorial','How to play '+ko('게임 방법'))}</div></section>`;
+ setPhase('mode');ui.innerHTML=`<section class="mode-screen"><div class="mode-heading"><h1>Choose your battle</h1><p lang="ko">대결 방식을 선택하세요.</p></div><div class="mode-grid">${[1,3].map(size=>`<button class="mode-card" data-action="set-mode" data-value="${size}"><div class="mode-art"><img class="mode-preview" src="${artPath}${size===1?'pixel-duel-preview-v2.webp':'pixel-formation-preview-v2.webp'}" alt="${size===1?'Two animals facing each other':'Six animals facing each other on one battlefield'}" draggable="false"></div><h2>${size} VS ${size}</h2><strong>${size===1?'2 groups':'6 groups'} ${ko(size===1?'두 팀':'여섯 팀')}</strong><span>${size===1?'One animal each':'Three animals on each side'} ${ko(size===1?'각 팀 한 마리':'각 편 세 마리')}</span></button>`).join('')}</div><div class="mode-back">${button('menu','‹ Menu '+ko('메뉴'))}${button('tutorial','How to play '+ko('게임 방법'))}</div></section>`;
 }
 const demoOption=(n,en,k,cls='')=>`<div class="demo-option ${cls}"><b>${n}</b><strong>${en} ${ko(k)}</strong></div>`;
 const gems=(count,charge,rainbow=true)=>`<span class="charge-diamonds ${rainbow&&charge>=count?'charged':''}" aria-label="${Math.min(count,charge)} of ${count} charge">${Array.from({length:count},(_,i)=>`<i class="${i<charge?'filled':''}" style="--gem:${i}"></i>`).join('')}</span>`;
-const lessonFormation=()=>`<img class="lesson-formation" src="${artPath}pixel-formation-preview.webp" alt="Three blue animals face three orange animals on one field">`;
+const lessonFormation=()=>`<img class="lesson-formation" src="${artPath}pixel-formation-preview-v2.webp" alt="Three blue animals face three orange animals on one field">`;
 const tutorialPair=(left,right)=>`<div class="tutorial-pair"><div class="team-0">${art(left,left)}</div><b>VS</b><div class="team-1">${art(right,right)}</div></div>`;
 const TUTORIAL=[
- ['Make your teams','팀을 나누세요','1v1: two groups. 3v3: six groups, one animal per group.','1대1은 두 팀, 3대3은 여섯 팀이에요. 각 팀은 동물을 한 마리 골라요.',()=>`<div class="lesson-teams"><div class="lesson-mode"><h3>1 VS 1</h3><img class="lesson-formation" src="${artPath}pixel-preview.webp" alt="Two animals face each other"></div><div class="lesson-mode"><h3>3 VS 3</h3>${lessonFormation()}</div></div>`],
+ ['Make your teams','팀을 나누세요','1v1: two groups. 3v3: six groups, one animal per group.','1대1은 두 팀, 3대3은 여섯 팀이에요. 각 팀은 동물을 한 마리 골라요.',()=>`<div class="lesson-teams"><div class="lesson-mode"><h3>1 VS 1</h3><img class="lesson-formation" src="${artPath}pixel-duel-preview-v2.webp" alt="Two animals face each other"></div><div class="lesson-mode"><h3>3 VS 3</h3>${lessonFormation()}</div></div>`],
  ['Pick an animal','동물을 선택하세요','Choose any combination. No two identical animals on the same side. Tap your group to change a pick.','원하는 동물을 고르세요. 같은 편에는 같은 동물이 두 마리 있을 수 없어요. 팀을 눌러 다시 고를 수 있어요.',()=>`<div class="lesson-roles">${[['attacker','gorilla','Attacker','공격'],['tank','elephant','Tank','방어'],['support','parrot','Support','지원']].map(([r,id,en,k])=>`<div class="role-${r}">${art(id,id)}<strong>${en} ${ko(k)}</strong></div>`).join('')}</div>`],
- ['Answer together','함께 정답을 고르세요','Every group writes 1, 2, 3 or 4 on its board. Emma teacher marks the correct groups, then presses Accept.','각 팀이 화이트보드에 정답 번호를 쓰세요. 선생님이 맞힌 팀을 선택하고 확인을 눌러요.',()=>`<div class="demo-quiz"><h3>Which animal can fly? ${ko('어떤 동물이 날 수 있을까요?')}</h3><div class="demo-grid">${demoOption(1,'Buffalo','물소')}${demoOption(2,'Parrot','앵무새','right')}${demoOption(3,'Seal','물범')}${demoOption(4,'Gorilla','고릴라')}</div><div class="lesson-correct"><span class="team-0">Team 1 ✓</span><span class="team-0">Team 2 ✓</span><span class="team-1">Team 4 ✓</span></div></div>`],
+ ['Answer together','함께 정답을 고르세요','Every group writes 1, 2, 3 or 4 on its board. Emma teacher marks the correct groups, or chooses All Correct / All Wrong.','각 팀이 화이트보드에 정답 번호를 쓰세요. 선생님이 맞힌 팀을 선택하거나 모두 정답 또는 모두 오답을 눌러요.',()=>`<div class="demo-quiz"><h3>Which animal can fly? ${ko('어떤 동물이 날 수 있을까요?')}</h3><div class="demo-grid">${demoOption(1,'Buffalo','물소')}${demoOption(2,'Parrot','앵무새','right')}${demoOption(3,'Seal','물범')}${demoOption(4,'Gorilla','고릴라')}</div><div class="lesson-correct"><span class="team-0">Team 1 ✓</span><span class="team-0">Team 2 ✓</span><span class="team-1">Team 4 ✓</span></div></div>`],
  ['Choose your action','기술을 선택하세요','Correct groups send one captain to select an action. Basic: 8 damage. Defence blocks the next hit. Hold a button to learn what it does.','정답을 맞힌 팀의 대표가 기술을 고르세요. 기본 공격은 피해 8, 방어는 다음 공격을 막아요. 버튼을 길게 눌러 기술을 확인해요.',()=>`<div class="tutorial-move-board">${[1,2,3,4].map(i=>`<div class="lesson-move action-${i}"><span>${i}</span><strong>${kinds[i-1]} ${ko(kindsKo[i-1])}</strong>${i===1?'<b>8 HP</b>':i===2?'<b>BLOCK</b>':gems(i===3?2:4,0)}</div>`).join('')}</div>`],
  ['Charge your powers','특수 기술을 충전하세요','Two correct answers charge Special. Four charge Ultimate. Spend the diamonds when using a move. A wrong answer clears them.','두 번 연속 정답이면 특수 기술, 네 번이면 필살기! 기술을 쓰면 충전 칸을 사용하고 틀리면 모두 사라져요.',()=>`<div class="lesson-charges">${[0,1,2,3,4].map(c=>`<div><strong>${c} ✓</strong><div class="lesson-mini special-mini">S ${gems(2,c)}</div><div class="lesson-mini ultimate-mini">U ${gems(4,c)}</div></div>`).join('')}</div>`],
  ['One side attacks together','한 편이 동시에 행동해요','A coin toss decides which side goes first if both sides earned moves. Animals aim at the animal opposite them, unless a power changes their target.','두 편이 모두 맞히면 동전으로 순서를 정해요. 특별한 기술이 없으면 맞은편 동물을 공격해요.',()=>`<div class="lesson-order">${lessonFormation()}<div class="demo-coin">1/2</div></div>`],
@@ -123,17 +123,17 @@ function movePanel(f){
 }
 function fieldUnit(f){
  const x=n===1?(f.side===0?24:76):(f.side===0?8.65+16.5*f.lane:91.35-16.5*f.lane);
- const bottom=n===1?10:[3,26,49][f.lane],height=n===1?81:[57,51,45][f.lane];
+ const bottom=n===1?10:[7,26,49][f.lane],height=n===1?81:[57,51,45][f.lane];
  return `<div class="field-unit team-${f.side}" data-unit="${f.id}" data-lane="${f.lane}" style="--field-x:${x}%;--field-bottom:${bottom}%;--field-height:${height}%;--depth:${3-f.lane}">${fighterHud(f)}<div class="unit-sprite">${fighter(f)}</div></div>`;
 }
 function sharedField(){
  const sides=[BattleCore.sideF(state,0),BattleCore.sideF(state,1).slice().reverse()];
- return `<div class="shared-layout" style="--lanes:${n}"><div class="shared-field" data-arena="${arena[0]}" style="--arena-image:url('${artPath}arena-${arena[0]}.webp')">${sides.flat().map(fieldUnit).join('')}</div><div class="shared-controls">${sides.map((fs,side)=>`<div class="shared-side-controls team-${side}">${fs.map(movePanel).join('')}</div>`).join('')}</div></div>`;
+ return `<div class="shared-layout" style="--lanes:${n}"><div class="shared-field" data-arena="${arena[0]}" style="--arena-image:url('${artPath}field-${arena[0]}.webp')">${sides.flat().map(fieldUnit).join('')}</div><div class="shared-controls">${sides.map((fs,side)=>`<div class="shared-side-controls team-${side}">${fs.map(movePanel).join('')}</div>`).join('')}</div></div>`;
 }
 
 function quiz(){
  const q=state.question,reveal=phase==='mark';
- return `<div class="arena-overlay new-overlay"><section class="battle-quiz new-quiz" aria-label="Question ${state.round}"><header class="quiz-head">${q.image?art(q.image,'Mystery animal','quiz-animal'):''}<div><span class="question-difficulty ${q.difficulty}">${q.difficulty[0].toUpperCase()+q.difficulty.slice(1)} · ${{easy:'쉬움',medium:'보통',hard:'어려움'}[q.difficulty]}</span><h2>${escape(q.q)}</h2><p lang="ko">${escape(q.ko)}</p></div></header><div class="battle-options">${q.options.map((o,i)=>`<div class="battle-option ${reveal?(o.correct?'correct':'incorrect'):''}"><span class="option-number">${i+1}</span><strong>${escape(o.en)} ${ko(o.ko)}</strong>${reveal&&o.correct?'<span class="answer-check">✓</span>':''}</div>`).join('')}</div>${reveal?`<div class="new-mark"><strong>Which groups got it right? ${ko('정답을 맞힌 팀은?')}</strong><div class="group-mark-grid">${[0,1].map(side=>`<div class="mark-side team-${side}">${state.fighters.filter(f=>f.side===side).map(f=>button('correct',`${art(f.animal.id,f.animal.en)}<span>${groupName(f.id)} ${ko(groupKo(f.id))}<small>${f.animal.en}</small></span><span class="mark-check">${correct.has(f.id)?'✓':'+'}</span>`,`data-team="${f.id}" aria-pressed="${correct.has(f.id)}"`,'mark-team team-'+side+(correct.has(f.id)?' marked':''))).join('')}</div>`).join('')}</div><div class="mark-go">${button('all-wrong','All Wrong '+ko('모두 오답'))}${button('qualify','Accept → '+ko('확인'),correct.size?'':'disabled','primary')}</div></div>`:`<div class="quiz-controls"><strong>Write 1, 2, 3 or 4. ${ko('정답 번호를 쓰세요.')}</strong>${button('reveal','Reveal answer → '+ko('정답 공개'),'','primary')}</div>`}</section></div>`;
+ return `<div class="arena-overlay new-overlay"><section class="battle-quiz new-quiz difficulty-${q.difficulty}" aria-label="Question ${state.round}"><header class="quiz-head">${q.image?art(q.image,'Mystery animal','quiz-animal'):''}<div><span class="question-difficulty ${q.difficulty}">${q.difficulty[0].toUpperCase()+q.difficulty.slice(1)} · ${{easy:'쉬움',medium:'보통',hard:'어려움'}[q.difficulty]}</span><h2>${escape(q.q)}</h2><p lang="ko">${escape(q.ko)}</p></div></header><div class="battle-options">${q.options.map((o,i)=>`<div class="battle-option ${reveal?(o.correct?'correct':'incorrect'):''}"><span class="option-number">${i+1}</span><strong>${escape(o.en)} ${ko(o.ko)}</strong>${reveal&&o.correct?'<span class="answer-check">✓</span>':''}</div>`).join('')}</div>${reveal?`<div class="new-mark"><strong>Which groups got it right? ${ko('정답을 맞힌 팀은?')}</strong><div class="group-mark-grid">${[0,1].map(side=>`<div class="mark-side team-${side}">${state.fighters.filter(f=>f.side===side).map(f=>button('correct',`${art(f.animal.id,f.animal.en)}<span>${groupName(f.id)} ${ko(groupKo(f.id))}<small>${f.animal.en}</small></span><span class="mark-check">${correct.has(f.id)?'✓':'+'}</span>`,`data-team="${f.id}" aria-pressed="${correct.has(f.id)}"`,'mark-team team-'+side+(correct.has(f.id)?' marked':''))).join('')}</div>`).join('')}</div><div class="mark-go"><div class="mark-shortcuts">${button('all-wrong','All Wrong '+ko('모두 오답'))}${button('all-correct','All Correct '+ko('모두 정답'))}</div>${button('qualify','Accept → '+ko('확인'),correct.size?'':'disabled','primary')}</div></div>`:`<div class="quiz-controls"><strong>Write 1, 2, 3 or 4. ${ko('정답 번호를 쓰세요.')}</strong>${button('reveal','Reveal answer → '+ko('정답 공개'),'','primary')}</div>`}</section></div>`;
 }
 function coinPanel(result=null){return `<div class="arena-overlay coin-overlay"><div class="coin-panel"><div class="battle-coin ${result===null?'spinning':'landed team-'+result}" aria-hidden="true"><span>${result===null?'?':result+1}</span></div><h2>${result===null?'Who goes first?':sideName(result)+' goes first!'}</h2><p lang="ko">${result===null?'동전 던지기':sideKo(result)+'팀이 먼저 행동해요!'}</p></div></div>`;}
 let singer=null,songTarget=null;
@@ -149,8 +149,11 @@ function infoPanel(){
  const {id,move}=abilityInfo,f=state.fighters[id];
  return `<div class="arena-overlay power-overlay"><section class="power-card ability-info action-${move}" role="dialog" aria-modal="true" aria-label="Ability description"><h2>${kinds[move-1]} ${ko(kindsKo[move-1])}</h2>${moveDescription(f,move)}${button('close-info','Close '+ko('닫기'),'','primary')}</section></div>`;
 }
-function ultimatePanel(){
- return `<div class="arena-overlay power-overlay"><section class="power-card ultimate-card" role="dialog" aria-modal="true" aria-label="Ultimate attacks"><h2>${sideName(activeSide)} · Ultimate! ${ko('필살기!')}</h2><div class="ultimate-grid" style="--ult-count:${ultimateUsers.length}">${ultimateUsers.map(id=>`<article class="ultimate-power">${moveDescription(state.fighters[id],4)}</article>`).join('')}</div>${button('ultimate-next','Next → '+ko('다음'),'','primary')}</section></div>`;
+function powerPanel(){
+ const special=powerUsers.some(p=>p.move===3),ult=powerUsers.some(p=>p.move===4);
+ const title=special&&ult?'Special & Ultimate!':ult?'Ultimate!':'Special!';
+ const titleKo=special&&ult?'특수 기술 · 필살기!':ult?'필살기!':'특수 기술!';
+ return `<div class="arena-overlay power-overlay"><section class="power-card ultimate-card ${!ult?'special-card':''}" role="dialog" aria-modal="true" aria-label="${title}"><h2>${sideName(activeSide)} · ${title} ${ko(titleKo)}</h2><div class="ultimate-grid" style="--ult-count:${powerUsers.length}">${powerUsers.map(({id,move})=>`<article class="ultimate-power action-${move}"><div class="power-kind">${kinds[move-1]} ${ko(kindsKo[move-1])}</div>${moveDescription(state.fighters[id],move)}</article>`).join('')}</div>${button('power-next','Next → '+ko('다음'),'','primary')}</section></div>`;
 }
 
 function winPanel(){
@@ -166,7 +169,7 @@ function footer(){
 }
 function render(coinResult=null){
  if(phase==='menu'){menu();return;}if(phase==='mode'){modeMenu();return;}if(phase==='tutorial'){tutorial();return;}if(phase==='setup'){setup();return;}
- ui.innerHTML=`<div class="new-battle-view"><div class="battle-topline"><div class="side-heading team-0"><span class="side-dot"></span>${sideName(0)} ${ko(sideKo(0))}</div><div class="round-tag">${state.round?'ROUND '+state.round:'READY'} <span>${n}V${n}</span><span class="round-location">· ${arena[1]} ${ko(arena[2])}</span></div><div class="side-heading team-1">${sideName(1)} ${ko(sideKo(1))}<span class="side-dot"></span></div></div><div class="new-battle-board" data-arena="${arena[0]}">${sharedField()}<div class="global-effects" aria-hidden="true"></div>${abilityInfo?infoPanel():phase==='question'||phase==='mark'?quiz():phase==='coin'?coinPanel(coinResult):phase==='ultimate'?ultimatePanel():phase==='sing'?singPanel():phase==='won'?winPanel():''}</div>${footer()}</div>`;
+ ui.innerHTML=`<div class="new-battle-view"><div class="battle-topline"><div class="side-heading team-0"><span class="side-dot"></span>${sideName(0)} ${ko(sideKo(0))}</div><div class="round-tag">${state.round?'ROUND '+state.round:'READY'} <span>${n}V${n}</span><span class="round-location">· ${arena[1]} ${ko(arena[2])}</span></div><div class="side-heading team-1">${sideName(1)} ${ko(sideKo(1))}<span class="side-dot"></span></div></div><div class="new-battle-board" data-arena="${arena[0]}">${sharedField()}<div class="global-effects" aria-hidden="true"></div>${abilityInfo?infoPanel():phase==='question'||phase==='mark'?quiz():phase==='coin'?coinPanel(coinResult):phase==='power'?powerPanel():phase==='sing'?singPanel():phase==='won'?winPanel():''}</div>${footer()}</div>`;
 }
 function finishRound(){state=BattleCore.endRound(state);choices={};castMoves=[];activeSide=null;if(state.finished){setPhase('won');playSound('victory');render();}else{cue='Ready for the next question!';cueKo='다음 문제를 준비하세요!';setPhase('ready');render();}}
 function newQuestion(){if(state.finished||!state.deck.length){manualEnd=true;setPhase('won');render();return;}state=BattleCore.next(state);correct.clear();choices={};cue='';cueKo='';setPhase('question');render();}
@@ -178,29 +181,33 @@ function updateHud(){
   const actor=ui.querySelector(`[data-fighter="${f.id}"]`);if(actor){actor.classList.toggle('guarded',!!(f.guard||f.reflect||state.king[f.side]===f.id));actor.classList.toggle('armoured',!!f.shield);actor.classList.toggle('defeated',f.hp===0);const icons=actor.querySelector('.fighter-icons');if(icons)icons.innerHTML=statusIcons(f);}
  }
 }
-const eventLabels={damage:e=>'−'+e.n,heal:e=>'+'+e.n+' HP',shield:e=>'+'+e.n+' SHIELD',guard:()=> 'GUARD',blocked:()=> 'BLOCKED',absorbed:e=>'−'+e.n+' SHIELD',stun:()=> 'STUN',stunned:()=> 'NO MOVE',locked:()=> 'LOCK',boost:e=>'+'+e.n+' ATK',marked:()=> 'TARGET', 'reflect-ready':()=> 'REFLECT',reflected:()=> 'REFLECT',king:()=> 'KING','king-block':()=> 'BLOCKED',stripped:()=> 'SHIELD OFF'};
+const eventLabels={damage:e=>'−'+e.n,heal:e=>'+'+e.n+' HP',shield:e=>'+'+e.n+' SHIELD',guard:()=> 'GUARD',blocked:()=> 'BLOCKED',absorbed:e=>'−'+e.n+' SHIELD',stun:()=> 'STUN',stunned:()=> 'NO MOVE',locked:()=> 'LOCK',boost:e=>'+'+e.n+' ATK',marked:()=> 'TARGET', 'reflect-ready':()=> 'REFLECT',reflected:()=> 'REFLECT',king:()=> 'KING','king-block':e=>'0 DAMAGE'+(e.count>1?' × '+e.count:''),stripped:()=> 'SHIELD OFF'};
 function floatText(e,index){
  if((e.kind==='heal'||e.kind==='shield')&&!e.n)return;const el=ui.querySelector(`[data-fighter="${e.target}"] .fighter-fx`);if(!el)return;
  const label=eventLabels[e.kind]?.(e);if(!label)return;
  if(e.kind==='heal'&&e.n>0)el.insertAdjacentHTML('beforeend',`<img class="support-fx" src="${artPath}icon-heal.png" alt="">`);
- if(e.kind==='boost')el.insertAdjacentHTML('beforeend',`<img class="support-fx" src="${artPath}icon-song.png" alt="">`);const cls=e.kind==='damage'?'damage':e.kind==='heal'||e.kind==='boost'?'heal':'shield';
+ if(e.kind==='boost')el.insertAdjacentHTML('beforeend',`<img class="support-fx" src="${artPath}icon-song.png" alt="">`);const cls=e.kind==='king-block'?'shield king-zero':e.kind==='damage'?'damage':e.kind==='heal'||e.kind==='boost'?'heal':'shield';
  el.insertAdjacentHTML('beforeend',`<span class="float-value ${cls}" style="--float-offset:${index%3*18}px;animation-delay:${index%3*.1}s">${escape(label)}</span>`);
 }
+function spriteCentre(id,board){
+ const el=ui.querySelector(`[data-fighter="${id}"] .fighter-sprite`),r=board?.getBoundingClientRect();
+ if(!el?.getBoundingClientRect||!r)return null;
+ const b=el.getBoundingClientRect(),h=el.naturalWidth&&el.naturalHeight?Math.min(b.height,b.width*el.naturalHeight/el.naturalWidth):b.height;
+ return {x:b.left+b.width/2-r.left,y:b.bottom-h*.48-r.top};
+}
 function effectHtml(e,board,delay=0){
- const actor=ui.querySelector(`[data-fighter="${e.actor}"] .fighter-body`),target=ui.querySelector(`[data-fighter="${e.target}"] .fighter-body`);
- if(!actor?.getBoundingClientRect||!target?.getBoundingClientRect||!board?.getBoundingClientRect)return '';
- const a=actor.getBoundingClientRect(),b=target.getBoundingClientRect(),r=board.getBoundingClientRect();
- const x0=a.left+a.width/2-r.left,y0=a.top+a.height*.53-r.top,x1=b.left+b.width/2-r.left,y1=b.top+b.height*.53-r.top;
- const element=state.fighters[e.actor].animal.element,dir=x0<x1?1:-1;
- return `<div class="batch-fx fx-${element}" style="--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--dir:${dir};--delay:${delay}s"><div class="batch-travel"></div><div class="batch-burst"></div></div>`;
+ const a=spriteCentre(e.actor,board),b=spriteCentre(e.target,board);if(!a||!b)return '';
+ const element=state.fighters[e.actor].animal.element,dir=a.x<b.x?1:-1;
+ return `<div class="batch-fx fx-${element} ${e.kind==='king-block'?'king-block-fx':''}" data-fx-actor="${e.actor}" data-fx-target="${e.target}" data-fx-kind="${e.kind}" style="--x0:${a.x}px;--y0:${a.y}px;--x1:${b.x}px;--y1:${b.y}px;--dir:${dir};--delay:${delay}s"><div class="batch-travel"></div><div class="batch-burst"></div></div>`;
 }
 const hitKinds=['damage','blocked','reflected','king-block','absorbed'];
 function aimLine(e,board){
- const a=ui.querySelector(`[data-fighter="${e.actor}"] .fighter-body`)?.getBoundingClientRect(),b=ui.querySelector(`[data-fighter="${e.target}"] .fighter-body`)?.getBoundingClientRect(),r=board?.getBoundingClientRect();
- if(!a||!b||!r||e.actor===e.target)return '';
- const x=a.left+a.width/2-r.left,y=a.top+a.height*.53-r.top,dx=b.left+b.width/2-r.left-x,dy=b.top+b.height*.53-r.top-y;
- return `<i class="aim-line team-${state.fighters[e.actor].side}" style="--x:${x}px;--y:${y}px;--length:${Math.hypot(dx,dy)}px;--angle:${Math.atan2(dy,dx)}rad"></i>`;
+ const a=spriteCentre(e.actor,board),b=spriteCentre(e.target,board);
+ if(!a||!b||e.actor===e.target)return '';
+ const dx=b.x-a.x,dy=b.y-a.y;
+ return `<i class="aim-line team-${state.fighters[e.actor].side} ${e.kind==='king-block'?'king-aim':''}" style="--x:${a.x}px;--y:${a.y}px;--length:${Math.hypot(dx,dy)}px;--angle:${Math.atan2(dy,dx)}rad"></i>`;
 }
+
 async function animateBatch(result,token){
  const speed=reduceMotion()?0:1;
  castMoves=result.moves;render();
@@ -209,20 +216,36 @@ async function animateBatch(result,token){
  if(aims.length){
   for(const e of aims){ui.querySelector(`[data-unit="${e.actor}"]`)?.classList.add('aim-attacker');ui.querySelector(`[data-unit="${e.target}"]`)?.classList.add('aim-target');}
   if(fx)fx.innerHTML=aims.map(e=>aimLine(e,board)).join('');
-  await time(speed?480:120);if(token!==epoch)return false;
+  await time(speed?480:600);if(token!==epoch)return false;
   for(const e of aims){ui.querySelector(`[data-unit="${e.actor}"]`)?.classList.remove('aim-attacker');ui.querySelector(`[data-unit="${e.target}"]`)?.classList.remove('aim-target');}
  }
 
  for(const {actor,move} of result.moves){const el=ui.querySelector(`[data-fighter="${actor}"]`);const attacks=result.events.some(e=>e.actor===actor&&['damage','blocked','reflected','king-block'].includes(e.kind));el?.classList.add(move.id===2||!attacks?'defend-pose':'attack-pose');if(move.id===4)el?.classList.add('special-pose');}
- const paths=result.events.filter(e=>['damage','blocked','reflected','king-block'].includes(e.kind));if(fx)fx.innerHTML=paths.map((e,i)=>effectHtml(e,board,i%2*.1)).join('');
+ const paths=result.events.filter(e=>['damage','blocked','reflected','king-block'].includes(e.kind));
+ const kingHits=paths.filter(e=>e.kind==='king-block'),kingCounts=new Map();
+ let stagger=0,lastDelay=0;
+ const effects=paths.map((e,i)=>{
+  // Each deflected attack is a separate visible projectile, even though it deals zero HP damage.
+  const delay=e.kind==='king-block'?stagger++*.23:i%2*.1;lastDelay=Math.max(lastDelay,delay);
+  if(e.kind==='king-block')kingCounts.set(e.target,(kingCounts.get(e.target)||0)+1);
+  return effectHtml(e,board,delay);
+ }).join('');
+ if(fx)fx.innerHTML=(speed?'':aims.map(e=>aimLine(e,board)).join(''))+effects;
+ for(const id of kingCounts.keys())ui.querySelector(`[data-fighter="${id}"]`)?.classList.add('king-catching');
  const first=result.moves[0];if(first)playSound(first.move.id===2?'guard':first.move.effect);
- await time(500*speed);if(token!==epoch)return false;state=result.state;updateHud();
- const counters={};for(const e of result.events){const el=ui.querySelector(`[data-fighter="${e.target}"]`);if(e.kind==='damage'&&e.n)el?.classList.add('hit-pose');else if(['guard','blocked','shield','reflected','king-block'].includes(e.kind))el?.classList.add('block-pose');floatText(e,counters[e.target]||0);counters[e.target]=(counters[e.target]||0)+1;}
- if(result.events.some(e=>e.kind==='damage'&&e.n))playSound('impact');
- await time(1000*speed);if(token!==epoch)return false;return true;
+ // Keep the King aura active until the last projectile reaches him.
+ await time(speed?Math.max(500,550+lastDelay*1000):750);if(token!==epoch)return false;state=result.state;updateHud();
+ const counters={},shownKings=new Set();
+ for(const e of result.events){const el=ui.querySelector(`[data-fighter="${e.target}"]`);
+  if(e.kind==='damage'&&e.n)el?.classList.add('hit-pose');else if(['guard','blocked','shield','reflected','king-block'].includes(e.kind))el?.classList.add('block-pose');
+  if(e.kind==='king-block'){if(shownKings.has(e.target))continue;shownKings.add(e.target);floatText({...e,count:kingCounts.get(e.target)},counters[e.target]||0);}else floatText(e,counters[e.target]||0);
+  counters[e.target]=(counters[e.target]||0)+1;
+ }
+ if(result.events.some(e=>e.kind==='damage'&&e.n))playSound('impact');else if(kingHits.length)playSound('guard');
+ await time(speed?1100:750);if(token!==epoch)return false;return true;
 }
 function askSong(id){singer=id;songTarget=BattleCore.attackTarget(state,id).id;setPhase('sing');render();return new Promise(resolve=>{singResolver=resolve;});}
-function announceUltimates(ids){ultimateUsers=ids;setPhase('ultimate');render();return new Promise(resolve=>{ultimateResolver=resolve;});}
+function announcePowers(powers){powerUsers=powers;setPhase('power');render();return new Promise(resolve=>{powerResolver=resolve;});}
 async function resolve(){
  if(phase!=='choose'||!BattleCore.readyIds(state).every(i=>BattleCore.available(state,i,choices[i])))return;
  const token=++epoch,seq=BattleCore.order(state),speed=reduceMotion()?0:1,moves={...choices};
@@ -231,8 +254,8 @@ async function resolve(){
  setPhase('acting');render();
  for(const side of seq){
   if(token!==epoch||state.finished)break;activeSide=side;castMoves=[];cue=state.stun[side]?'Stunned — no actions':'No moves';
-  const ultimates=BattleCore.sideF(state,side).filter(f=>moves[f.id]===4&&BattleCore.available(state,f.id,4)).map(f=>f.id);
-  if(ultimates.length){await announceUltimates(ultimates);if(token!==epoch)return;ultimateUsers=[];setPhase('acting');}
+  const powers=BattleCore.sideF(state,side).filter(f=>[3,4].includes(moves[f.id])&&BattleCore.available(state,f.id,moves[f.id])).map(f=>({id:f.id,move:moves[f.id]}));
+  if(powers.length){await announcePowers(powers);if(token!==epoch)return;powerUsers=[];setPhase('acting');}
   const singing={};const parrot=state.fighters.find(f=>f.side===side&&f.animal.id==='parrot'&&moves[f.id]===4&&BattleCore.available(state,f.id,4));
   if(parrot){singing[parrot.id]=await askSong(parrot.id);if(token!==epoch)return;setPhase('acting');}
   const result=BattleCore.resolveSide(state,side,moves,singing);
@@ -240,13 +263,13 @@ async function resolve(){
  }
  if(token===epoch)finishRound();
 }
-function reset(){epoch++;abilityInfo=null;cancelHold();ultimateUsers=[];if(ultimateResolver){ultimateResolver();ultimateResolver=null;}if(singResolver){singResolver(false);singResolver=null;}state=null;correct.clear();choices={};cue='';cueKo='';manualEnd=false;preview=null;castMoves=[];activeSide=null;menu();}
+function reset(){epoch++;abilityInfo=null;cancelHold();powerUsers=[];if(powerResolver){powerResolver();powerResolver=null;}if(singResolver){singResolver(false);singResolver=null;}state=null;correct.clear();choices={};cue='';cueKo='';manualEnd=false;preview=null;castMoves=[];activeSide=null;menu();}
 const musicSlider=document.getElementById('music-volume'),effectsSlider=document.getElementById('effects-volume');
 if(musicSlider){musicSlider.value=Math.round(musicVolume*100);musicSlider.addEventListener('input',()=>{musicVolume=Number(musicSlider.value)/100;persist('camp-battle-music',musicVolume);musicControl();});}
 if(effectsSlider){effectsSlider.value=Math.round(effectsVolume*100);effectsSlider.addEventListener('input',()=>{effectsVolume=Number(effectsSlider.value)/100;persist('camp-battle-effects',effectsVolume);});}
 function syncSound(){soundButton.textContent=sound?'Sound on':'Sound off';soundButton.setAttribute('aria-pressed',String(sound));}
 syncSound();soundButton.addEventListener('click',()=>{sound=!sound;persist('camp-battle-sound',sound?1:0);syncSound();musicControl();if(sound)playSound('pick');});
-restart.addEventListener('click',()=>{if(!['coin','acting','ultimate','sing'].includes(phase)&&window.confirm('Restart Animal Battle?'))reset();});
+restart.addEventListener('click',()=>{if(!['coin','acting','power','sing'].includes(phase)&&window.confirm('Restart Animal Battle?'))reset();});
 function openAbility(el){if(!state||!['ready','choose'].includes(phase)||abilityInfo)return;const id=Number(el.dataset.team),move=Number(el.dataset.move);if(!state.fighters[id]||![1,2,3,4].includes(move))return;abilityInfo={id,move};render();ui.querySelector('[data-action="close-info"]')?.focus();}
 function cancelHold(){if(hold){clearTimeout(hold.timer);hold=null;}}
 ui.addEventListener('pointerdown',e=>{
@@ -277,9 +300,9 @@ ui.addEventListener('click',e=>{
  if(phase==='ready'&&a==='question')newQuestion();
  if(phase==='ready'&&a==='end'&&window.confirm('End the battle and show the results?')){manualEnd=true;setPhase('won');render();}
  if(phase==='question'&&a==='reveal'){setPhase('mark');playSound('reveal');render();}
- if(phase==='mark'){if(a==='correct'){const id=Number(el.dataset.team);if(correct.has(id))correct.delete(id);else correct.add(id);render();}if(a==='qualify'&&correct.size)selectTeams();if(a==='all-wrong'){correct.clear();selectTeams();}}
+ if(phase==='mark'){if(a==='correct'){const id=Number(el.dataset.team);if(correct.has(id))correct.delete(id);else correct.add(id);render();}if(a==='qualify'&&correct.size)selectTeams();if(a==='all-wrong'){correct.clear();selectTeams();}if(a==='all-correct'){correct=new Set(state.fighters.filter(f=>f.hp>0).map(f=>f.id));selectTeams();}}
  if(phase==='choose'){if(a==='move'){const id=Number(el.dataset.team),m=Number(el.dataset.move);if(BattleCore.available(state,id,m)){choices[id]=m;playSound('pick');render();}}if(a==='lock')resolve();}
- if(phase==='ultimate'&&a==='ultimate-next'&&ultimateResolver){const res=ultimateResolver;ultimateResolver=null;res();}
+ if(phase==='power'&&a==='power-next'&&powerResolver){const res=powerResolver;powerResolver=null;res();}
  if(phase==='sing'&&['sing-yes','sing-no'].includes(a)&&singResolver){const res=singResolver;singResolver=null;res(a==='sing-yes');}
  if(phase==='won'&&a==='again')reset();
 });

@@ -4,7 +4,7 @@ const A=require(path.join(folder,'battle-animals.js')),Q=require(path.join(folde
 const get=id=>A.find(a=>a.id===id),asset=(f)=>assert.ok(fs.existsSync(path.join(root,'assets/animal-battle',f)),f);
 assert.equal(A.length,9);for(const role of ['attacker','tank','support'])assert.equal(A.filter(a=>a.role===role).length,3);
 for(const a of A){asset('pixel-'+a.id+'.webp');for(const fx of ['flight','burst','shield'])asset('fx-'+a.element+'-'+fx+'.png');assert.deepEqual(a.moves.map(m=>m.kind),['basic','defence','special','ultimate']);assert.ok(a.moves.every(m=>m.en&&m.ko&&m.textKo));}
-for(const id of ['jungle','savanna','tundra','desert','coast'])asset('arena-'+id+'.webp');asset('battle-theme.mp3');asset('pixel-formation-preview.webp');asset('icon-reflect.png');asset('icon-lock.png');
+for(const id of ['jungle','savanna','tundra','desert','coast']){asset('arena-'+id+'.webp');asset('field-'+id+'.webp');}asset('battle-theme.mp3');asset('pixel-formation-preview-v2.webp');asset('pixel-duel-preview-v2.webp');asset('icon-reflect.png');asset('icon-lock.png');
 assert.equal(Q.length,48);assert.equal(new Set(Q.map(q=>q.q)).size,48);assert.deepEqual(Q.reduce((a,q)=>(a[q.difficulty]=(a[q.difficulty]||0)+1,a),{}),{easy:12,medium:24,hard:12});
 for(const q of Q){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o[0])).size,4);assert.ok(q.options.every(o=>/[가-힣]/.test(o[1])));if(q.image)asset('pixel-'+q.image+'.webp');}
 // Random lanes, both sides complete; duplicates prevented within a side,
@@ -61,7 +61,7 @@ s=test('penguin');s.fighters[1].hp=60;s=act(s,0,{0:3}).state;assert.equal(s.figh
 s=test('penguin');const pt=opp(s);s=act(s,0,{0:4}).state;s=act(s,1,{[pt]:1}).state;assert.equal(s.fighters[pt].hp,92);assert.equal(s.fighters[0].hp,100);assert.equal(s.fighters[0].reflect,1);s=qualify(next(s));s=act(s,1,{[pt]:1}).state;assert.equal(s.fighters[pt].hp,84);assert.equal(s.fighters[0].reflect,0);
 // Monkey: +5 first hit per ally; King protects all enemies' targets for one opposing phase.
 s=test('monkey');s=act(s,0,{0:3,1:1,2:1}).state;assert.equal(s.fighters[opp(s,1)].hp,87);assert.equal(s.fighters[opp(s,2)].hp,87);
-s=test('monkey');s=act(s,0,{0:4}).state;assert.equal(s.king[0],0);s=act(s,1,{3:1,4:1,5:1}).state;assert.ok(C.sideF(s,0).every(f=>f.hp===100));assert.equal(s.king[0],null);
+s=test('monkey');s=act(s,0,{0:4}).state;assert.equal(s.king[0],0);r=act(s,1,{3:1,4:1,5:1});s=r.state;assert.ok(C.sideF(s,0).every(f=>f.hp===100));assert.equal(s.king[0],null);assert.equal(r.events.filter(e=>e.kind==='king-block').length,3);assert.deepEqual(r.events.filter(e=>e.kind==='king-block').map(e=>e.actor).sort(),[3,4,5]);assert.ok(r.events.filter(e=>e.kind==='king-block').every(e=>e.target===0&&e.n===0));
 // Seal: weak heal, team heal + remove enemy HP shields without removing guard.
 s=test('seal');s.fighters[1].hp=50;s.fighters[2].hp=60;s=act(s,0,{0:3}).state;assert.equal(s.fighters[1].hp,65);assert.equal(s.fighters[2].hp,60);
 s=test('seal');for(const f of C.sideF(s,0))f.hp=60;for(const f of C.sideF(s,1)){f.shield=15;f.guard=true;}s=act(s,0,{0:4}).state;assert.ok(C.sideF(s,0).every(f=>f.hp===72));assert.ok(C.sideF(s,1).every(f=>f.shield===0&&f.guard));
@@ -97,39 +97,59 @@ for(let k=0;k<900;k++){
 // automatic pick order, no dupes, picks editable, 3v3, 1v1, marks, moves,
 // coin, song challenge, restart and persisted volume controls.
 async function uiTest(){
- const handlers={},store={},timers=new Map();let timerId=0;
- const ui={innerHTML:'',addEventListener(k,f){handlers[k]=f;},querySelector(){return null;}};
+ const handlers={},store={},timers=new Map(),fxFrames=[],floatNodes=[],classOps=[];let timerId=0;
+ const rect=(x,y,w,h)=>({left:x,top:y,width:w,height:h,right:x+w,bottom:y+h});
+ const ui={innerHTML:'',addEventListener(k,f){handlers[k]=f;},querySelector(sel){
+  if(sel==='.new-battle-board')return {getBoundingClientRect:()=>rect(0,0,1100,600)};
+  if(sel==='.global-effects')return {set innerHTML(html){fxFrames.push(html);}};
+  const id=Number(sel.match(/data-fighter="(\d+)"/)?.[1]);
+  if(sel.endsWith('.fighter-sprite'))return {getBoundingClientRect:()=>rect(id*140+20,100,110,135),naturalWidth:110,naturalHeight:135};
+  if(sel.endsWith('.fighter-fx'))return {insertAdjacentHTML(position,html){floatNodes.push({id,html});}};
+  if(sel.startsWith('[data-fighter='))return {classList:{add(c){classOps.push({id,c});},toggle(){}},querySelector(){return null;}};
+  return null;
+ }};
  const control=id=>({hidden:false,disabled:false,textContent:'',value:'',setAttribute(){},addEventListener(k,f){handlers[id+':'+k]=f;}});
  const restart=control('restart'),sound=control('sound'),music=control('music'),effects=control('effects');
  const doc={body:{dataset:{}},getElementById:id=>({'battle-play':ui,'battle-restart':restart,'sound-toggle':sound,'music-volume':music,'effects-volume':effects})[id],addEventListener(k,f){handlers[k]=f;}};
  const FakeAudio=function(){this.paused=true;this.currentTime=0;this.volume=0;this.play=()=>{this.paused=false;return Promise.resolve();};this.pause=()=>{this.paused=true;};};
  let clock=1000;
- const context={BattleQuestions:Q,BattleCore:C,document:doc,window:{confirm:()=>true,matchMedia:()=>({matches:true}),Audio:FakeAudio,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v}},setTimeout:(f,ms)=>{const id=++timerId;if(ms===550)timers.set(id,f);else queueMicrotask(f);return id;},clearTimeout:id=>timers.delete(id),Date:{now:()=>clock}};
+ const context={BattleQuestions:Q,BattleCore:{...C,create:(actors,bank,hp)=>C.create(actors,bank,hp,()=>.1)},document:doc,window:{confirm:()=>true,matchMedia:()=>({matches:true}),Audio:FakeAudio,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v}},setTimeout:(f,ms)=>{const id=++timerId;if(ms===550)timers.set(id,f);else queueMicrotask(f);return id;},clearTimeout:id=>timers.delete(id),Date:{now:()=>clock}};
  vm.runInNewContext(fs.readFileSync(path.join(folder,'battle-animals.js'),'utf8')+'\n'+fs.readFileSync(path.join(folder,'animal-battle.js'),'utf8'),context);
  const click=(a,v={})=>handlers.click({target:{closest:()=>({dataset:{action:a,...v},disabled:false})}});
  const phase=()=>doc.body.dataset.phase;
  const pointer=(action,team,move)=>({pointerId:1,clientX:10,clientY:10,button:0,target:{closest:()=>({dataset:{action,team,move}})}});
  const settle=async()=>{for(let i=0;i<160;i++)await Promise.resolve();};
  assert.equal(phase(),'menu');click('tutorial');for(let i=1;i<=7;i++){assert.equal(phase(),'tutorial');assert.ok(ui.innerHTML.includes(i+' / 7'));if(i<7)click('tutorial-next');}
- click('mode');assert.equal(phase(),'mode');assert.ok(ui.innerHTML.includes('pixel-preview.webp'));assert.ok(ui.innerHTML.includes('pixel-formation-preview.webp'));assert.equal((ui.innerHTML.match(/class="mode-preview"/g)||[]).length,2);assert.ok(!ui.innerHTML.includes('mode-squad'));click('set-mode',{value:'3'});assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/class="new-animal-card /g)||[]).length,9);assert.equal((ui.innerHTML.match(/data-action="pick-team"/g)||[]).length,6);
+ click('mode');assert.equal(phase(),'mode');assert.ok(ui.innerHTML.includes('pixel-duel-preview-v2.webp'));assert.ok(ui.innerHTML.includes('pixel-formation-preview-v2.webp'));assert.equal((ui.innerHTML.match(/class="mode-preview"/g)||[]).length,2);assert.ok(!ui.innerHTML.includes('mode-squad'));click('set-mode',{value:'3'});assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/class="new-animal-card /g)||[]).length,9);assert.equal((ui.innerHTML.match(/data-action="pick-team"/g)||[]).length,6);
  click('inspect',{value:'8'});assert.equal((ui.innerHTML.match(/class="mini-ability /g)||[]).length,4);click('inspect',{value:'8'});
  click('animal',{value:'0'});assert.ok(ui.innerHTML.includes('Team 2'));click('animal',{value:'0'}); // rejected duplicate
  click('animal',{value:'3'});click('animal',{value:'8'});click('animal',{value:'0'});click('animal',{value:'2'});click('animal',{value:'7'});
- click('pick-team',{value:'1'});click('animal',{value:'4'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,6);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,24);
+ click('pick-team',{value:'1'});click('animal',{value:'6'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,6);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,24);
  assert.equal((ui.innerHTML.match(/class="shared-field"/g)||[]).length,1);assert.ok(!ui.innerHTML.includes('class="battle-lane"'));assert.equal((ui.innerHTML.match(/data-unit="/g)||[]).length,6);
  const unitIds=[...ui.innerHTML.matchAll(/data-unit="(\d+)" data-lane="(\d+)"/g)].map(m=>[Number(m[1]),Number(m[2])]);assert.deepEqual(unitIds.map(x=>x[1]),[0,1,2,2,1,0]);assert.ok(unitIds.slice(0,3).every(x=>x[0]<3)&&unitIds.slice(3).every(x=>x[0]>=3));assert.deepEqual([...ui.innerHTML.matchAll(/data-action="move" data-team="(\d+)" data-move="1"/g)].map(m=>Number(m[1])),unitIds.map(x=>x[0]));
  handlers.pointerdown(pointer('move','2','4'));assert.equal(timers.size,1);for(const f of timers.values())f();assert.ok(ui.innerHTML.includes('Ability description'));assert.ok(ui.innerHTML.includes('Sad Song'));handlers.pointerup(pointer('move','2','4'));click('close-info');assert.ok(ui.innerHTML.includes('Ability description'));clock+=300;click('close-info');assert.ok(!ui.innerHTML.includes('Ability description'));
  assert.ok(ui.innerHTML.includes('aria-disabled="true"'));assert.ok(ui.innerHTML.includes('hp-shield'));
- const arena=ui.innerHTML.match(/data-arena="([^"]+)"/)[1];
+ const arena=ui.innerHTML.match(/data-arena="([^"]+)"/)[1];assert.ok(ui.innerHTML.includes('field-'+arena+'.webp'));
  for(let round=1;round<=4;round++){
-  click('question');assert.equal(phase(),'question');assert.ok(ui.innerHTML.includes('data-arena="'+arena+'"'));click('reveal');assert.equal(phase(),'mark');assert.equal((ui.innerHTML.match(/data-action="correct"/g)||[]).length,6);
-  // Blue 3 (parrot) earns four consecutive answers; Orange 1 defends on alternate rounds.
-  click('correct',{team:'0'});click('correct',{team:'2'});if(round===1||round===3)click('correct',{team:'3'});click('qualify');assert.equal(phase(),'choose');
-  click('move',{team:'0',move:round===4?'4':'1'});click('move',{team:'2',move:round===4?'4':'1'});if(round===1||round===3)click('move',{team:'3',move:round===1?'2':'1'});
+  click('question');assert.equal(phase(),'question');assert.ok(ui.innerHTML.includes('data-arena="'+arena+'"'));
+  const tier=['easy','medium','medium','hard'][round-1];assert.ok(ui.innerHTML.includes('difficulty-'+tier));
+  click('reveal');assert.equal(phase(),'mark');assert.ok(ui.innerHTML.includes('difficulty-'+tier));assert.equal((ui.innerHTML.match(/data-action="correct"/g)||[]).length,6);
+  assert.ok(ui.innerHTML.includes('data-action="all-correct"'));assert.ok(ui.innerHTML.includes('data-action="all-wrong"'));
+  // A partial mark is superseded by All Correct; all six can act.
+  click('correct',{team:'0'});click('all-correct');assert.equal(phase(),'choose');assert.ok(ui.innerHTML.includes('0/6 ready'));
+  // Blue Gorilla uses special in rounds 2 and 4; Monkey and Parrot save up.
+  click('move',{team:'0',move:round%2===0?'3':'1'});
+  click('move',{team:'1',move:round===4?'4':'1'});
+  click('move',{team:'2',move:round===4?'4':'1'});
+  for(const team of ['3','4','5'])click('move',{team,move:'1'});
   click('lock');await settle();
-  if(round===4){assert.equal(phase(),'ultimate');assert.equal((ui.innerHTML.match(/class="ultimate-power"/g)||[]).length,2);assert.ok(ui.innerHTML.includes('Sad Song'));assert.ok(ui.innerHTML.includes('Earthquake'));click('ultimate-next');await settle();assert.equal(phase(),'sing');assert.ok(ui.innerHTML.includes('Sad Song'));assert.ok(/song-target team-1[^>]*><strong>Team [456]/.test(ui.innerHTML));assert.ok(ui.innerHTML.includes('Sing: 10 damage'));assert.ok(ui.innerHTML.includes('No song: 30 damage'));click('sing-yes');await settle();}
+  if(round===2){assert.equal(phase(),'power');assert.ok(ui.innerHTML.includes('special-card'));assert.ok(ui.innerHTML.includes('Double Punch'));assert.equal((ui.innerHTML.match(/class="ultimate-power action-3"/g)||[]).length,1);click('power-next');await settle();}
+  if(round===4){
+   assert.equal(phase(),'power');assert.ok(ui.innerHTML.includes('Special & Ultimate!'));assert.equal((ui.innerHTML.match(/class="ultimate-power action-3"/g)||[]).length,1);assert.equal((ui.innerHTML.match(/class="ultimate-power action-4"/g)||[]).length,2);assert.ok(ui.innerHTML.includes('Sad Song'));assert.ok(ui.innerHTML.includes('Monkey King'));assert.ok(ui.innerHTML.includes('Double Punch'));click('power-next');await settle();assert.equal(phase(),'sing');assert.ok(ui.innerHTML.includes('Sad Song'));assert.ok(/song-target team-1[^>]*><strong>Team [456]/.test(ui.innerHTML));assert.ok(ui.innerHTML.includes('Sing: 10 damage'));assert.ok(ui.innerHTML.includes('No song: 30 damage'));click('sing-yes');await settle();
+   const blocked=fxFrames.find(h=>(h.match(/data-fx-kind="king-block"/g)||[]).length===3);assert.ok(blocked,'King receives three distinct projectile effects');assert.equal((blocked.match(/data-fx-target="1" data-fx-kind="king-block"/g)||[]).length,3);for(const id of [3,4,5])assert.ok(blocked.includes(`data-fx-actor="${id}" data-fx-target="1" data-fx-kind="king-block"`));assert.ok(floatNodes.some(x=>x.id===1&&x.html.includes('0 DAMAGE × 3')));assert.ok(classOps.some(x=>x.id===1&&x.c==='king-catching'));
+  }
   assert.equal(phase(),'ready');
  }
- click('question');click('reveal');click('correct',{team:'1'});click('all-wrong');assert.equal(phase(),'ready');assert.ok(ui.innerHTML.includes('No groups earned a move.'));click('end');assert.equal(phase(),'won');click('again');assert.equal(phase(),'menu');click('mode');click('set-mode',{value:'1'});click('animal',{value:'0'});click('animal',{value:'0'});click('hp',{value:'50'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,2);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,8);assert.ok(ui.innerHTML.includes('50/50'));handlers['sound:click']();assert.equal(sound.textContent,'Sound off');music.value='44';handlers['music:input']();effects.value='35';handlers['effects:input']();assert.equal(store['camp-battle-music'],'0.44');assert.equal(store['camp-battle-effects'],'0.35');handlers['restart:click']();assert.equal(phase(),'menu');
+ click('question');click('reveal');click('correct',{team:'1'});click('all-wrong');assert.equal(phase(),'ready');assert.ok(ui.innerHTML.includes('No groups earned a move.'));click('end');assert.equal(phase(),'won');click('again');assert.equal(phase(),'menu');click('mode');click('set-mode',{value:'1'});click('animal',{value:'0'});click('animal',{value:'0'});click('hp',{value:'50'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,2);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,8);assert.ok(ui.innerHTML.includes('50/50'));click('question');click('reveal');click('correct',{team:'0'});click('qualify');assert.equal(phase(),'choose');assert.ok(ui.innerHTML.includes('0/1 ready'));click('move',{team:'0',move:'1'});click('lock');await settle();assert.equal(phase(),'ready');handlers['sound:click']();assert.equal(sound.textContent,'Sound off');music.value='44';handlers['music:input']();effects.value='35';handlers['effects:input']();assert.equal(store['camp-battle-music'],'0.44');assert.equal(store['camp-battle-effects'],'0.35');handlers['restart:click']();assert.equal(phase(),'menu');
 }
 uiTest().then(()=>console.log('PASS: 9 animals, 18 powers, both singing outcomes, lane randomness, streaks, roles, shield/guard/taunt/stun/reflect, 900 complete battles, and both teacher UI modes.')).catch(e=>{console.error(e);process.exitCode=1;});

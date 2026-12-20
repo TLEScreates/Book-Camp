@@ -99,3 +99,31 @@ body[data-mode="1"] .shared-controls .action-button{min-height:clamp(52px,8vh,84
  .lesson-formation{height:100%;width:100%}.lesson-teams{min-height:200px}
 }
 @media(prefers-reduced-motion:reduce){.hp-track.block-active,.hp-shield{animation:none;transition:none}}
+
+/* Difficulty stays clear during the question and answer reveal. */
+.new-quiz.difficulty-easy{border:4px solid #79e49a;box-shadow:0 0 0 2px #213d34,4px 4px #07121c}
+.new-quiz.difficulty-medium{border:4px solid #f8d66b;box-shadow:0 0 0 2px #4a432a,4px 4px #07121c}
+.new-quiz.difficulty-hard{border:4px solid #fa827b;box-shadow:0 0 0 2px #543035,4px 4px #07121c}
+.mark-shortcuts{display:flex;gap:clamp(5px,1vw,14px);flex-wrap:wrap}
+.mark-go [data-action="all-correct"]{border-color:#80e4a6;background:#285f48;color:#e4ffef}
+.mark-go [data-action="all-correct"] .wild-ko{color:#d6f5df}
+.mark-go [data-action="all-correct"]:hover{background:#367b59}
+.ultimate-card.special-card{border-color:#edc774}
+.ultimate-power.action-3{border-color:#f5cc75}
+.ultimate-power.action-4{border-color:#dba8fa}
+.power-kind{font-weight:900;font-size:clamp(13px,2vh,22px);color:#192b39;background:#edc774;padding:4px 11px;line-height:1.2}
+.power-kind .wild-ko{color:inherit}
+.action-4 .power-kind{background:#dba8fa}
+/* King redirects every enemy projectile, with a visible crown and 0 HP result. */
+.king-aim{background:repeating-linear-gradient(90deg,#ffdc83 0 12px,transparent 12px 20px)}
+.king-aim:after{border-left-color:#ffdc83}
+.king-catching .shield-aura{opacity:1!important;filter:drop-shadow(0 0 6px #fbdc86) drop-shadow(0 0 3px #fbdc86)}
+.king-catching .fighter-body:after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:clamp(24px,5vh,52px);aspect-ratio:1;background:url('../../../assets/animal-battle/icon-king.png') center/contain no-repeat;image-rendering:pixelated;z-index:5}
+.new-fighter .float-value.king-zero{color:#ffe29b;background:#142536ef;border:2px solid #ffdc83;font-size:clamp(15px,2.6vh,30px);padding:5px 8px;text-shadow:2px 2px #18263c;z-index:12;top:10%}
+.king-block-fx .batch-burst{filter:drop-shadow(0 0 6px #ffdf82)}
+@media(prefers-reduced-motion:reduce){
+ .batch-fx .batch-travel{display:none}
+ .batch-fx .batch-burst{opacity:1;animation:none!important;background-position:25% center}
+ .new-fighter .float-value.king-zero{opacity:1;animation:none!important}
+}
+@media(max-width:520px){.mark-shortcuts{flex:1;gap:4px}.mark-shortcuts .wild-btn{flex:1;white-space:normal}.mark-go{flex-wrap:wrap}.mark-go>[data-action="qualify"]{margin-left:auto}}
