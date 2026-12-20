@@ -6,11 +6,11 @@ const BattleCore=require(path.join(folder,'battle-core.js'));
 const animal=id=>BattleAnimals.find(a=>a.id===id);
 assert.equal(BattleAnimals.length,8);
 assert.equal(new Set(BattleAnimals.map(a=>a.passive.kind)).size,8);
-for(const a of BattleAnimals){assert.ok(fs.existsSync(path.join(root,'assets/animal-battle',a.id+'.webp')));assert.equal(a.moves.length,4);assert.deepEqual(a.moves.map(m=>m.id),[1,2,3,4]);assert.ok(a.moves.every(m=>m.en&&m.ko));}
+for(const a of BattleAnimals){assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','pixel-'+a.id+'.webp')));assert.equal(a.moves.length,4);assert.ok(a.moves.every(m=>m.effect===(m.id===2?'shield':a.element)));for(const kind of ['flight','burst','shield'])assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','fx-'+a.element+'-'+kind+'.png')));assert.deepEqual(a.moves.map(m=>m.id),[1,2,3,4]);assert.ok(a.moves.every(m=>m.en&&m.ko));}
 assert.equal(BattleQuestions.length,48);
 assert.equal(new Set(BattleQuestions.map(q=>q.q)).size,48);
 assert.deepEqual(BattleQuestions.reduce((a,q)=>(a[q.difficulty]=(a[q.difficulty]||0)+1,a),{}),{easy:12,medium:24,hard:12});
-for(const q of BattleQuestions){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o[0])).size,4);assert.ok(q.options.every(o=>/[가-힣]/.test(o[1])));if(q.image)assert.ok(fs.existsSync(path.join(root,'assets/animal-battle',q.image+'.webp')));}
+for(const q of BattleQuestions){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o[0])).size,4);assert.ok(q.options.every(o=>/[가-힣]/.test(o[1])));if(q.image)assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','pixel-'+q.image+'.webp')));}
 for(let run=0;run<20;run++){
  let s=BattleCore.create([animal('gorilla'),animal('penguin')],BattleQuestions);
  const seen=new Set();
@@ -71,16 +71,22 @@ async function uiTest(){
  const click=(a,vals={})=>handlers.click({target:{closest:()=>({dataset:{action:a,...vals},disabled:false})}});
  const phase=()=>doc.body.dataset.phase;
  const settle=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
+ assert.equal(phase(),'menu');click('tutorial');assert.equal(phase(),'tutorial');
+ for(let i=1;i<=6;i++){assert.ok(ui.innerHTML.includes(i+' / 6'));if(i<6)click('tutorial-next');}
+ click('tutorial-back');assert.ok(ui.innerHTML.includes('5 / 6'));click('setup');
  assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/data-action="animal"/g)||[]).length,8);
- click('animal',{value:'0'});click('animal',{value:'3'});click('start');assert.equal(phase(),'ready');
+ click('animal',{value:'0'});assert.equal((ui.innerHTML.match(/class="ability-bubble /g)||[]).length,5);
+ assert.ok(ui.innerHTML.includes('Strong start'));click('animal',{value:'0'});assert.ok(!ui.innerHTML.includes('ability-bubbles'));
+ click('pick-team',{value:'1'});click('animal',{value:'3'});assert.equal((ui.innerHTML.match(/class="ability-bubble /g)||[]).length,5);
+ click('start');assert.equal(phase(),'ready');const firstArena=ui.innerHTML.match(/data-arena="([^"]+)"/)[1];assert.ok(['jungle','savanna','tundra','desert','coast'].includes(firstArena));
  assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,8);
- click('question');assert.equal(phase(),'question');assert.equal((ui.innerHTML.match(/class="battle-option /g)||[]).length,4);
+ click('question');assert.ok(ui.innerHTML.includes('data-arena="'+firstArena+'"'));assert.equal(phase(),'question');assert.equal((ui.innerHTML.match(/class="battle-option /g)||[]).length,4);
  click('reveal');assert.equal(phase(),'mark');assert.equal((ui.innerHTML.match(/class="battle-option correct/g)||[]).length,1);
  click('correct',{team:'0'});click('correct',{team:'1'});click('qualify');assert.equal(phase(),'choose');
  click('move',{team:'0',move:'2'});click('move',{team:'1',move:'1'});click('lock');assert.equal(phase(),'coin');await settle();assert.equal(phase(),'ready');
  click('question');click('reveal');click('qualify');assert.equal(phase(),'ready');assert.ok(ui.innerHTML.includes('Neither team'));
  click('question');click('reveal');click('correct',{team:'0'});click('qualify');click('move',{team:'0',move:'1'});click('lock');await settle();assert.equal(phase(),'ready');
- click('end');assert.equal(phase(),'won');click('again');assert.equal(phase(),'setup');
- handlers.sound();assert.equal(sound.textContent,'Sound off');
+ click('end');assert.equal(phase(),'won');click('again');assert.equal(phase(),'menu');click('setup');click('start');assert.equal(phase(),'ready');assert.notEqual(ui.innerHTML.match(/data-arena="([^"]+)"/)[1],firstArena);
+ for(const id of ['jungle','savanna','tundra','desert','coast'])assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','arena-'+id+'.webp')));assert.ok(fs.existsSync(path.join(root,'assets/animal-battle','battle-theme.mp3')));handlers.sound();assert.equal(sound.textContent,'Sound off');
 }
 uiTest().then(()=>console.log('PASS: Animal Battle — 48 unique tiered questions, 8 animals, coin ordering, defence, cooldowns, charge, passives, effects state, 600 randomized complete battles and teacher UI.')).catch(e=>{console.error(e);process.exitCode=1;});

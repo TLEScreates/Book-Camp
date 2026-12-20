@@ -2,7 +2,7 @@
    abstractions, not statements about real animals. */
 const BattleAnimals = [
  {id:'gorilla',en:'Gorilla',ko:'고릴라',colour:'#a8be92',role:'Power',roleKo:'힘',passive:{en:'Strong start',ko:'강한 시작',text:'First unblocked hit: +4 damage.',textKo:'첫 번째로 막히지 않은 공격 피해 +4.',kind:'firstHit'},
-  moves:[['Heavy punch','강한 주먹',16,'A strong basic hit.','기본 공격.','impact'],['Arm guard','팔로 방어',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Ground pound','땅 내려치기',25,'Shake the arena.','땅을 흔들어요.','quake'],['Thunder stomp','천둥 발구르기',36,'A powerful shockwave.','강력한 충격파.','thunder']]},
+  moves:[['Heavy punch','강한 주먹',16,'A strong basic hit.','기본 공격.','impact'],['Arm guard','팔로 방어',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Ground pound','땅 내려치기',25,'Shake the arena.','땅을 흔들어요.','quake'],['Earth stomp','대지 발구르기',36,'A powerful shockwave.','강력한 충격파.','thunder']]},
  {id:'elephant',en:'Elephant',ko:'코끼리',colour:'#91b3c7',role:'Tank',roleKo:'튼튼함',passive:{en:'Thick skin',ko:'두꺼운 피부',text:'Take 2 less damage from attacks.',textKo:'받는 공격 피해 -2.',kind:'armor'},
   moves:[['Trunk tap','코 치기',16,'A steady basic hit.','기본 공격.','impact'],['Sturdy stance','튼튼한 자세',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Trunk swing','코 휘두르기',23,'A sweeping hit.','넓게 휘두르는 공격.','wind'],['Water cannon','물 대포',33,'Hit and restore 4 HP.','공격하고 체력 4 회복.','water','heal4']]},
  {id:'crocodile',en:'Crocodile',ko:'악어',colour:'#88cf8c',role:'Ambush',roleKo:'기습',passive:{en:'Ambush',ko:'기습',text:'Attack first: +2 damage.',textKo:'먼저 공격하면 피해 +2.',kind:'first'},
@@ -17,5 +17,9 @@ const BattleAnimals = [
   moves:[['Palm strike','손바닥 치기',16,'A quick basic hit.','빠른 기본 공격.','impact'],['Dodge stance','회피 자세',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Vine swing','덩굴 타기',24,'A swinging strike.','덩굴을 타며 공격.','leaf'],['Canopy combo','나무 연속 공격',32,'Boost your next attack by 4.','다음 공격 피해 +4.','leaf','boost4']]},
  {id:'seal',en:'Seal',ko:'물범',colour:'#a4c7e7',role:'Recovery',roleKo:'회복',passive:{en:'Rest and recover',ko:'휴식과 회복',text:'Restore 5 HP when using defence.',textKo:'방어할 때 체력 5 회복.',kind:'defenceHeal'},
   moves:[['Flipper hit','지느러미 치기',16,'A steady basic hit.','기본 공격.','impact'],['Curl up','몸 웅크리기',0,'Block the next hit.','다음 공격을 막아요.','shield'],['Wave slap','파도 치기',25,'A splashing hit.','물결을 일으켜 공격.','water'],['Tidal wave','큰 파도',33,'Hit and restore 6 HP.','공격하고 체력 6 회복.','water','heal6']]}
-].map(a=>({...a,moves:a.moves.map(([en,ko,power,text,textKo,effect,extra],i)=>({id:i+1,en,ko,power,text,textKo,effect,extra,kind:['basic','defence','unique','special'][i]}))}));
+].map(a=>{
+ const element={gorilla:'earth',elephant:'water',crocodile:'water',penguin:'ice',giraffe:'wind',buffalo:'earth',monkey:'nature',seal:'water'}[a.id];
+ const [elementEn,elementKo,elementColour]={earth:['Earth','땅','#eab46c'],water:['Water','물','#74c9ff'],ice:['Ice','얼음','#b8edff'],wind:['Wind','바람','#8de8d0'],nature:['Nature','자연','#a6e17d']}[element];
+ return {...a,element,elementEn,elementKo,elementColour,moves:a.moves.map(([en,ko,power,text,textKo,effect,extra],i)=>({id:i+1,en,ko,power,text,textKo,effect:i===1?'shield':element,extra,kind:['basic','defence','unique','special'][i]}))};
+});
 if(typeof module!=='undefined')module.exports=BattleAnimals;

@@ -1,0 +1,157 @@
+/* Original 16-bit wildlife tournament. Solid colours, crisp pixel sprites, large bilingual controls. */
+@font-face{font-family:PixelCamp;src:url('../../../assets/animal-battle/pixel-camp.woff') format('woff');font-display:swap}
+body.wild-game,body.wild-hub{--wild-bg:#131d2c;--wild-panel:#203044;--wild-panel2:#283d4c;--wild-ink:#fff3d9;--wild-muted:#c9d8de;--wild-gold:#ffd66f;--wild-line:#607d91;--t1:#7bdcff;--t2:#ffaf78;background:#131d2c;color:var(--wild-ink)}
+.wild-game img,.wild-hub img,.fighter[data-fighter] .fighter-sprite{image-rendering:pixelated;filter:none}
+.wild-game .brand-mark,.wild-hub .brand-mark{border-radius:0;background:#e6bd65;color:#182b35;border:2px solid #ffe5a1;box-shadow:3px 3px #080f19}
+.wild-game .topbar,.wild-hub .topbar{border-color:#577080}
+.wild-game .toplink,.wild-hub .toplink,.wild-btn,.wild-start{background:#294053;color:#fff5dd;border:2px solid #7595a4;border-radius:3px;box-shadow:2px 3px #080f19}
+.wild-game .toplink:hover,.wild-hub .toplink:hover,.wild-btn:hover:not(:disabled){background:#3b576a}
+.wild-btn.primary,.wild-btn.chosen,.wild-start{background:#f6c965;border:2px solid #fff1b4;color:#172632;box-shadow:3px 4px #90602e}
+.wild-btn.primary:hover:not(:disabled),.wild-btn.chosen:hover:not(:disabled){background:#ffe6a0}
+.wild-btn.primary .wild-ko,.wild-btn.chosen .wild-ko{color:#493e30}
+.wild-game .wild-ko,.wild-hub .wild-ko{color:#d9e8e9}
+.wild-btn.primary .wild-ko,.wild-btn.chosen .wild-ko{color:#4f402a}
+.wild-game .team-label .wild-ko,.wild-game .element-tag .wild-ko,.wild-game .mark-team .wild-ko{color:inherit}
+.wild-game h1,.wild-hub h1,.battle-round,.battle-coin,.demo-coin,.tutorial-count,.picker-number,.move-number,.option-number,.hp-number,.float-value,.demo-vs{font-family:PixelCamp,'Courier New',monospace;letter-spacing:.015em}
+.wild-book-hero{border:3px solid #7796a0;border-radius:3px;background:#203044;box-shadow:6px 6px #070e19}
+.wild-hero-copy h1{font-size:clamp(29px,4vw,51px);line-height:1.2}
+.wild-book-hero img{object-fit:cover}
+.wild-note{background:#203044;border:2px solid #607d91;border-radius:3px}
+.pixel-title{display:flex;flex-direction:column;flex:1;min-height:0;gap:clamp(10px,2vh,22px);padding:clamp(8px,1.5vh,18px) 0}
+.title-art{flex:1;min-height:240px;position:relative;display:grid;place-items:center;isolation:isolate;background:#274a3e url('../../../assets/animal-battle/pixel-preview.webp') center/cover no-repeat;image-rendering:pixelated;border:4px solid #87a89e;box-shadow:inset 0 0 0 3px #162a35,5px 5px #070f19}
+.title-art::after{content:"";position:absolute;inset:0;background:#09192233;z-index:-1}
+.title-copy{background:#122536e8;border:3px solid #ffe09a;box-shadow:6px 6px #0c1724;max-width:92%;text-align:center;padding:clamp(14px,2.8vh,32px) clamp(22px,5vw,78px)}
+.title-copy p{font-family:PixelCamp,monospace;font-size:clamp(12px,2.3vh,25px);color:#b8e2c2;margin:0 0 10px;line-height:1.3}
+.title-copy h1{font-size:clamp(54px,min(10vw,15vh),155px);line-height:1.02;color:#ffd66f;text-shadow:4px 4px #a35a36,7px 7px #09141f;margin:0}
+.title-copy>span{font-size:clamp(20px,4vh,40px);font-weight:800;display:block;margin-top:10px;color:#fff5d9}
+.title-options{display:flex;justify-content:center;gap:clamp(8px,2vw,24px);flex:none}
+.title-options .title-choice{flex:1;max-width:500px;min-height:clamp(55px,11vh,108px);font-size:clamp(21px,4vh,40px);flex-wrap:wrap}
+.tutorial{display:flex;flex-direction:column;gap:clamp(8px,1.8vh,18px);flex:1;min-height:0;padding:clamp(7px,1vh,14px) 0}
+.tutorial-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:none}
+.tutorial-heading h1{font-size:clamp(24px,4.8vh,51px);line-height:1.1;color:#ffd66f}
+.tutorial-heading p{font-size:clamp(18px,2.9vh,30px);color:#d8e9df;margin-top:5px}
+.tutorial-count{font-size:clamp(18px,3vh,30px);white-space:nowrap;color:#ffd66f}
+.tutorial-visual{display:flex;align-items:center;justify-content:center;min-height:180px;flex:1;overflow:auto;background:#233f43 url('../../../assets/animal-battle/arena-jungle.webp') center/100% 100%;image-rendering:pixelated;border:3px solid #7796a0;padding:clamp(10px,2vh,23px)}
+.demo-fighters{display:flex;align-items:center;justify-content:center;width:min(1050px,100%);height:100%;gap:clamp(8px,3vw,52px)}
+.demo-fighters>div:not(.demo-vs):not(.demo-coin){flex:1;min-width:0;height:100%;max-width:420px;background:#15283be8;border:3px solid var(--team);color:var(--team);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;font-size:clamp(18px,3.5vh,34px);gap:6px;line-height:1.1}
+.demo-fighters img{width:100%;height:0;flex:1;min-height:0;object-fit:contain}
+.demo-fighters .team-1 img{transform:scaleX(-1)}
+.demo-fighters .defeated img{opacity:.3}
+.demo-fighters b,.demo-fighters strong{text-align:center;flex:none}
+.demo-vs,.demo-coin{font-size:clamp(26px,6vh,65px);color:#ffdc75;text-shadow:3px 3px #172836}
+.demo-coin{display:grid;place-items:center;background:#e6aa43;border:5px double #ffe7a5;color:#172c3a;aspect-ratio:1;width:clamp(55px,13vh,145px);clip-path:polygon(20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%)}
+.demo-hp{width:90%;height:16px;background:#081724;border:2px solid #d4e2d3}.demo-hp i{height:100%;display:block;background:#7bdf85}
+.demo-quiz,.demo-moves{width:min(1220px,100%);background:#15283bf5;border:3px solid #a8c6ca;padding:clamp(10px,2vh,22px)}
+.demo-quiz h3{font-size:clamp(20px,3.8vh,40px);margin:0 0 12px;color:#ffc961}
+.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.2vh,15px)}
+.demo-option{display:flex;align-items:center;gap:10px;background:#fff1d4;border:2px solid #c7a975;color:#203044;min-height:clamp(46px,8vh,95px);padding:8px 11px;font-size:clamp(18px,3vh,33px);line-height:1.1}
+.demo-option b{background:#25465a;color:#fff3d9;padding:7px 11px;font-family:PixelCamp,monospace}
+.demo-option .wild-ko{color:#435c69}
+.demo-option.right{background:#bbefb5;border-color:#60b776}
+.demo-mark{display:flex;justify-content:center;gap:12px;margin-top:12px}.demo-mark b{background:var(--team);color:#142737;padding:8px 18px;font-size:clamp(17px,3vh,29px)}
+.tutorial-text{padding:clamp(9px,1.5vh,16px);border:2px solid #7595a4;background:#203044;font-size:clamp(17px,2.8vh,28px);line-height:1.22}
+.tutorial-text p{font-size:.8em;color:#d1e2e1;margin:5px 0 0}
+.tutorial-nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex:none}.tutorial-nav .wild-btn{font-size:clamp(14px,2.5vh,25px);min-height:clamp(42px,6vh,68px)}
+.tutorial-dots{display:flex;gap:7px;flex:1;justify-content:center}.tutorial-dots i{width:clamp(8px,1.5vh,16px);aspect-ratio:1;background:#547182;border:1px solid #8aa9ad}.tutorial-dots .current{background:#ffd66f;border-color:#fff1b4}
+.team-picker{background:#203044;border:2px solid #607d91;border-radius:3px}.team-picker.active{background:var(--team-deep);border-color:var(--team);box-shadow:3px 3px var(--team)}
+.roster-grid{gap:clamp(7px,1.2vh,14px)}
+.animal-pick{background:#263c4a;border:2px solid #638393;border-radius:3px;box-shadow:3px 3px #080f19;justify-content:center;padding:clamp(6px,1vh,12px);gap:5px}
+.animal-pick:hover,.animal-pick.chosen{background:#304a57;border-color:var(--animal);box-shadow:inset 0 0 0 2px var(--animal),3px 3px #080f19}
+.roster-art::before,.roster-art::after{display:none}
+.roster-art img{height:100%;width:100%;object-fit:contain;filter:none}
+.roster-art{background:#192e3a;border:2px solid #3e5c67;padding:5px}
+.element-tag{display:inline-flex;align-items:center;gap:4px;font-size:clamp(11px,1.75vh,19px);font-weight:900;color:var(--element);white-space:nowrap}
+.element-tag::before{content:"";display:inline-block;width:.72em;height:.72em;background:var(--element);box-shadow:2px 2px #10212e}
+.roster-tags{top:8px;right:8px}.team-tag{border-radius:1px;padding:3px 5px}
+.animal-pick.expanded{justify-content:flex-start;gap:4px;padding:6px}
+.animal-pick.expanded .roster-tags{top:auto;bottom:5px;right:4px;pointer-events:none;display:none}
+.expanded-name{display:flex;align-items:baseline;justify-content:center;gap:6px;flex-wrap:wrap;line-height:1.05;font-size:clamp(14px,2.35vh,25px);flex:none}
+.ability-bubbles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr 1fr;gap:4px;min-height:0;flex:1;width:100%}
+.ability-bubble{background:#1b3042;color:#fff3d9;border:1px solid #8ca4a9;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px;line-height:1.08;min-width:0;min-height:0;font-size:clamp(10px,1.45vh,16px);overflow-wrap:anywhere}
+.ability-bubble b{color:#ffde85;font-size:.9em}.ability-bubble strong{font-size:1.05em}.ability-bubble small{font-weight:900;color:#a9e6ec;font-size:.89em}.ability-bubble .wild-ko{font-size:.83em;color:#dbe8df}
+.passive-bubble{grid-column:1/-1;background:#3d392a;border-color:#e2bc6e;padding:4px 6px}.passive-bubble span{font-size:.93em}
+.bubble-defence{border-color:#72d4f3}.bubble-unique{border-color:#e7ba76}.bubble-special{border-color:#db9cec}
+.setup-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center}.setup-start p{color:#d0dfe1}
+.battle-stage{border:3px solid #839d9d;border-radius:3px;box-shadow:3px 3px #070f19;background:#223e49}
+.arena-scene{background:#284b49 var(--arena-image) center/100% 100% no-repeat;image-rendering:pixelated;--art-w:100cqw;--art-h:100cqh}
+.arena-scene::before{background:none}
+.fighter{bottom:26%;height:max(44px,calc(74% - clamp(65px,10vh,110px)));width:30%}
+.fighter-0{left:24%}.fighter-1{left:76%}
+.fighter-shadow{height:5%;background:#162b3690;filter:none;border-radius:0;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%)}
+.fighter[data-fighter] .fighter-sprite{image-rendering:pixelated;filter:none;animation:pixel-idle 1.6s steps(1,end) infinite}
+@keyframes pixel-idle{0%,100%{transform:scaleX(var(--mirror)) translateY(0)}50%{transform:scaleX(var(--mirror)) translateY(-2px)}}
+.fighter-hud,.move-panel,.battle-quiz,.coin-panel,.battle-win,.battle-announcer{background:#192c3df5;border:2px solid #93aab1;border-radius:3px;box-shadow:3px 3px #07121c}
+.fighter-hud{border-left:5px solid var(--team)}.fighter-hud.team-1{border-right:5px solid var(--team);border-left:2px solid #93aab1}
+.hud-name{font-size:clamp(15px,2.15vh,25px)}.hud-name .element-tag{font-size:.6em;margin-left:4px}
+.hp-track{background:#091927;border:2px solid #849ea5;border-radius:0;box-shadow:none}
+.hp-fill{border-radius:0;background:repeating-linear-gradient(90deg,transparent 0 15px,#142c3c33 15px 17px),var(--hp-color);box-shadow:none;transition:width .45s steps(12,end)}
+.charge-gem{border-radius:0;background:#24303d;border:2px solid #bfa56a;box-shadow:none;transform:none}.charge-gem.lit{background:#ffcf62;border-color:#fff0ad;box-shadow:2px 2px #9e6a34}
+.battle-round{background:#182c3e;color:#ffda78;border:2px solid #e1c77e;box-shadow:3px 3px #07121c;border-radius:0;line-height:1.2}.battle-round small{font-family:Nunito,'Camp Korean',sans-serif;font-size:.68em}
+.move-panel{border-top:4px solid var(--team);background:#203044}
+.move-card,.move-card.move-defence,.move-card.move-unique,.move-card.move-special,.move-card:disabled.unavailable{border-radius:2px;box-shadow:none;background:#2d4353;border:2px solid #637e8c}
+.move-card.move-defence{background:#25465c;--move:#93ddf7;border-color:#6893a8}
+.move-card.move-unique{background:#51422e;--move:#ffcf87;border-color:#a78c61}
+.move-card.move-special{background:#493956;--move:#edbffc;border-color:#9c84b1}
+.move-card:disabled.unavailable{background:#263748;border-color:#566b7b}
+.move-card.selected{background:var(--team-deep);border:2px solid var(--team);box-shadow:inset 0 0 0 2px var(--team);padding:clamp(5px,.7vh,10px)}
+.move-number{border-radius:1px}.move-copy>strong .wild-ko{color:#dbe6df}
+.battle-quiz{background:#192c3dfc}.quiz-animal{background:#2c4759;border-radius:2px;border:2px solid #7094a0}
+.battle-option{background:#fff0d1;border:2px solid #c5a875;color:#172b3b;border-radius:2px;box-shadow:2px 2px #07121c}
+.battle-option .wild-ko{color:#3e5461}.option-number{background:#31536a;color:#fff1d6;border-radius:1px}
+.battle-option.correct{background:#b9efb7;border-color:#60be77;box-shadow:2px 2px #07121c}.battle-option.correct .option-number{background:#28774e;color:white}.battle-option.correct .answer-check{color:#247044}
+.battle-option.incorrect{background:#ccd4ce;border-color:#80968e}.battle-option.incorrect strong{color:#3d5156}
+.question-difficulty{border-radius:1px}.coin-panel,.battle-win{background:#20364a;border-color:#e7c675}
+.battle-coin,.battle-coin.landed{background:#e6af45;border:6px double #ffedb5;border-radius:0;clip-path:polygon(19% 0,81% 0,100% 19%,100% 81%,81% 100%,19% 100%,0 81%,0 19%);box-shadow:none;text-shadow:2px 2px #ffdd83;color:#26333d}.battle-coin.landed{background:var(--team)}
+.battle-coin.spinning{animation:coin-spin .4s steps(5,end) infinite}
+.win-health span{border-radius:0;background:#152638}.win-animal img{filter:none}.battle-win h2{font-family:PixelCamp,monospace;font-size:clamp(25px,5vh,52px);line-height:1.2;text-shadow:3px 3px #08121c}
+.battle-announcer{border-color:#e5cf91;background:#142536f5}.special-cast::after{background:#0b122845;animation:special-stage 1.4s steps(4,end) both}
+.special-cast .battle-announcer{box-shadow:3px 3px #070f19;border-color:#ffd66f}
+.attack-pose .fighter-body{animation-timing-function:steps(5,end)}.special-pose .fighter-body{animation-timing-function:steps(6,end)}.hit-pose:not(.defeated) .fighter-body{animation-timing-function:steps(4,end)}
+.float-value{text-shadow:2px 2px #142536;-webkit-text-stroke:0;animation-timing-function:steps(8,end)}
+.shield-aura,.armoured:not(.guarded) .shield-aura{inset:0;border:0;border-radius:0;box-shadow:none;background:var(--shield) center/contain no-repeat;image-rendering:pixelated}
+.block-pose .shield-aura{animation:pixel-shield .65s steps(4,end) both}
+@keyframes pixel-shield{0%,40%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
+.fx-travel,.fx-water .fx-travel,.fx-ice .fx-travel,.fx-wind .fx-travel,.fx-earth .fx-travel,.fx-nature .fx-travel{top:49%;width:clamp(70px,16cqw,250px);height:clamp(55px,28cqh,170px);background:var(--flight) center/contain no-repeat;image-rendering:pixelated;border:0;border-radius:0;box-shadow:none;clip-path:none;animation:travel-fx .65s steps(9,end) both}
+.fx-burst{top:49%;width:clamp(80px,16cqw,250px);height:auto;aspect-ratio:1}
+.fx-burst>span{inset:0;background:var(--burst) left center/500% 100% no-repeat;border:0;border-radius:0;box-shadow:none;image-rendering:pixelated;animation:pixel-burst .65s .39s steps(4,end) both}
+.fx-burst>i{display:none}
+@keyframes pixel-burst{0%{opacity:1;background-position:0% center}99%{opacity:1;background-position:100% center}100%{opacity:0;background-position:100% center}}
+.special-cast .fx-travel,.special-cast .fx-burst{width:clamp(110px,21cqw,320px)}
+.fx-water{--flight:url('../../../assets/animal-battle/fx-water-flight.png');--burst:url('../../../assets/animal-battle/fx-water-burst.png')}
+.fighter[data-element="water"]{--shield:url('../../../assets/animal-battle/fx-water-shield.png')}
+.fx-ice{--flight:url('../../../assets/animal-battle/fx-ice-flight.png');--burst:url('../../../assets/animal-battle/fx-ice-burst.png')}
+.fighter[data-element="ice"]{--shield:url('../../../assets/animal-battle/fx-ice-shield.png')}
+.fx-earth{--flight:url('../../../assets/animal-battle/fx-earth-flight.png');--burst:url('../../../assets/animal-battle/fx-earth-burst.png')}
+.fighter[data-element="earth"]{--shield:url('../../../assets/animal-battle/fx-earth-shield.png')}
+.fx-wind{--flight:url('../../../assets/animal-battle/fx-wind-flight.png');--burst:url('../../../assets/animal-battle/fx-wind-burst.png')}
+.fighter[data-element="wind"]{--shield:url('../../../assets/animal-battle/fx-wind-shield.png')}
+.fx-nature{--flight:url('../../../assets/animal-battle/fx-nature-flight.png');--burst:url('../../../assets/animal-battle/fx-nature-burst.png')}
+.fighter[data-element="nature"]{--shield:url('../../../assets/animal-battle/fx-nature-shield.png')}
+@media(orientation:landscape) and (max-height:650px){
+ .ability-bubble{font-size:clamp(9px,1.95vh,12px);padding:2px;gap:1px}.expanded-name{font-size:14px}.animal-pick.expanded{padding:4px;gap:3px}.ability-bubbles{gap:3px}
+ .fighter{height:max(38px,calc(74% - 70px))}.title-copy h1{font-size:clamp(44px,13vh,85px)}
+ .tutorial-text{font-size:clamp(14px,2.7vh,19px)}.tutorial-heading h1{font-size:clamp(22px,4.8vh,33px)}
+ .move-card.selected{padding:4px}
+}
+@media(orientation:portrait),(max-width:639px){
+ .pixel-title{min-height:70dvh}.title-art{background-size:auto 100%;min-height:360px}.title-options{flex-direction:column}.title-options .title-choice{max-width:none}
+ .tutorial-visual{min-height:245px}.demo-fighters{height:220px;gap:5px}.tutorial-nav{flex-wrap:wrap;gap:6px}.tutorial-dots{order:3;flex-basis:100%}
+ .demo-option{padding:5px;font-size:clamp(14px,3.5vw,20px);gap:5px}.demo-option b{padding:5px 7px}.demo-fighters>div:not(.demo-vs):not(.demo-coin){font-size:16px;padding:5px}
+ .animal-pick{height:225px}.animal-pick.expanded{height:225px}.ability-bubble{font-size:11px}.expanded-name{font-size:15px}
+ .setup-actions{justify-content:center;flex-wrap:wrap}.fighter{bottom:26%;height:48%;width:42%}.hud-name .element-tag{display:none}.arena-scene{background-size:100% 100%}
+}
+@media(prefers-reduced-motion:reduce){.fighter[data-fighter] .fighter-sprite,.fx-burst>span{animation:none!important}.fx-burst>span{opacity:1}}
+
+html.pixel-battle-page{background:#131d2c}
+.title-art{background-image:url('../../../assets/animal-battle/arena-jungle.webp');background-size:100% 100%;overflow:hidden}
+.title-art .title-animal{position:absolute;bottom:25%;width:29%;height:54%;object-fit:contain;object-position:center bottom;z-index:0}
+.title-animal-left{left:4.5%}.title-animal-right{right:4.5%;transform:scaleX(-1)}
+.title-copy{position:relative;z-index:1;max-width:48%;padding-inline:clamp(12px,2.7vw,48px)}
+.title-copy h1{font-size:clamp(48px,min(8.8vw,13vh),132px)}
+.wild-book-hero img{object-fit:contain;background:#1c303a;padding:8px}
+@media(orientation:portrait),(max-width:639px){
+ .title-art{align-items:start;padding-top:16px;background-size:auto 100%}
+ .title-copy{max-width:94%;padding:12px 18px}.title-copy h1{font-size:clamp(42px,12vw,64px)}
+ .title-art .title-animal{bottom:11%;height:38%;width:44%}
+ .title-animal-left{left:2%}.title-animal-right{right:2%}
+}
