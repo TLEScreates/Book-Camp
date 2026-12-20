@@ -104,8 +104,9 @@ html.pixel-battle-page{background:#131d2c}
 .new-fighter .fighter-body{height:100%}.new-fighter .fighter-sprite{height:100%;width:100%;object-fit:contain;object-position:center bottom}
 .new-fighter .float-value{font-size:clamp(18px,3vh,32px);top:calc(4% + var(--float-offset,0px));z-index:10;text-shadow:2px 2px #152537,-1px -1px #152537}
 .new-fighter .float-value.heal,.new-fighter .float-value.shield{font-size:clamp(13px,2.1vh,24px)}
-body[data-mode="1"] .new-fighter{height:71%;width:33%;bottom:23%;left:24%}
-body[data-mode="1"] .new-fighter.fighter-1{left:76%}
+/* Legacy duel geometry only applies inside the old lane arena. */
+body[data-mode="1"] .lane-arena .new-fighter{height:71%;width:33%;bottom:23%;left:24%}
+body[data-mode="1"] .lane-arena .new-fighter.fighter-1{left:76%}
 body[data-mode="1"] .lane-arena{background-size:100% 100%}
 body[data-mode="1"] .battle-lane{padding:7px;gap:6px}
 body[data-mode="1"] .lane-huds,body[data-mode="1"] .lane-controls{gap:12px}
