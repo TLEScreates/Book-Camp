@@ -1,0 +1,72 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const folder=path.join(__dirname,'../grades/3-4/petes-a-pizza');
+const PizzaCore=require(path.join(folder,'pizza-core.js')),TouchCore=require(path.join(folder,'touch-core.js'));
+for(let n=0;n<300;n++){
+ const b=TouchCore.board();
+ assert.equal(b.length,20);
+ for(const id of TouchCore.ids){
+  const pair=b.filter(p=>p.id===id);assert.equal(pair.length,2);
+  assert.ok(Math.abs(pair[0].x+pair[1].x-100)<1e-9);
+  assert.ok(Math.abs(pair[0].y+pair[1].y-100)<1e-9);
+ }
+ for(const p of b){
+  assert.ok(Math.hypot(p.x-50,p.y-50)+TouchCore.hitSize/2<=41);
+  for(const q of b.filter(q=>q.key!==p.key))assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>TouchCore.hitSize,'Hit targets must not overlap');
+ }
+ for(const count of TouchCore.roundCounts){
+  const q=TouchCore.queue(count);assert.equal(q.length,count);
+  assert.equal(new Set(q.slice(0,10)).size,Math.min(10,count));
+  if(count===20){assert.equal(new Set(q.slice(10)).size,10);assert.notEqual(q[9],q[10]);}
+ }
+}
+async function ui(count){
+ let now=0,interval=null,winEvents={};
+ const makeEl=()=>({textContent:'',hidden:false,classList:{add(){},remove(){}},addEventListener(name,fn){this[name]=fn;},setAttribute(){}});
+ const play=makeEl(),restart=makeEl(),counter=makeEl(),feedback=makeEl();
+ play.querySelectorAll=()=>[];
+ const document={body:{dataset:{}},getElementById:id=>({'touch-play':play,'touch-restart':restart,'touch-count':counter,'touch-feedback':feedback})[id]};
+ class FakeImage{set src(s){this.onload();}}
+ const context={PizzaCore,TouchCore,document,window:{addEventListener(n,f){winEvents[n]=f;}},Date:{now:()=>now},setInterval:fn=>{interval=fn;return 1},clearInterval:()=>{interval=null},Image:FakeImage,confirm:()=>true};
+ vm.runInNewContext(fs.readFileSync(path.join(folder,'touch-the-topping.js'),'utf8'),context);
+ const phase=()=>document.body.dataset.touchPhase;
+ const tick=ms=>{now+=ms;if(interval)interval()};
+ const trigger=(dataset,type='click')=>play[type]({target:{closest:()=>({dataset,disabled:false,classList:{add(){},remove(){}},offsetWidth:50})},pointerType:'touch',button:0,preventDefault(){}});
+ const action=(a,value)=>trigger({action:a,value});
+ const hit=(key,type='pointerdown')=>trigger({hit:key},type);
+ const keys=()=>[...play.innerHTML.matchAll(/data-hit="([^"]+)"/g)].map(m=>m[1]);
+ const targets=()=>[...play.innerHTML.matchAll(/data-hit="([^"]+)"[^>]*style="([^"]+)"/g)].map(m=>m[1]+':'+m[2]);
+ await new Promise(r=>setImmediate(r));
+ assert.equal(phase(),'setup');
+ assert.ok(play.innerHTML.includes('data-value="'+count+'"'));
+ action('round-count',String(count));action('start');
+ for(let i=0;i<count;i++){
+  assert.equal(phase(),'countdown');
+  assert.equal(counter.textContent,'3');
+  assert.equal(keys().length,20);
+  const arranged=targets();
+  assert.equal(play.innerHTML.includes('touch-target-name'),false,'Target hidden until go');
+  hit(keys()[0]);assert.equal(phase(),'countdown');
+  tick(1000);assert.equal(counter.textContent,'2');
+  tick(1000);assert.equal(counter.textContent,'1');
+  tick(999);assert.equal(phase(),'countdown');tick(1);
+  assert.equal(phase(),'active');assert.equal(interval,null);
+  assert.deepEqual(targets(),arranged);
+  const text=play.innerHTML.match(/class="touch-target-name">([^<]+) </)[1];
+  const item=PizzaCore.ingredients.find(i=>i.en===text);assert.ok(item);
+  const correct=keys().find(k=>k.startsWith(item.id+'-'));
+  const wrong=keys().find(k=>!k.startsWith(item.id+'-'));
+  hit(wrong);assert.equal(phase(),'active');assert.equal(feedback.textContent,'Try again!');
+  hit(correct,i%2?'click':'pointerdown');assert.equal(phase(),'won');
+  assert.equal((play.innerHTML.match(/--fall-x:/g)||[]).length,36);
+  assert.ok(play.innerHTML.includes('We have a winner!'));
+  assert.ok(play.innerHTML.includes('Emma decides who touched first.'));
+  hit(correct);assert.equal(phase(),'won','Double touch cannot progress');
+  action('next');assert.equal(phase(),'won','Immediate click cannot progress');
+  tick(400);action('next');
+ }
+ assert.equal(phase(),'done');assert.ok(play.innerHTML.includes(count+' of '+count+' rounds completed.'));
+ action('setup');assert.equal(phase(),'setup');action('start');tick(1000);action('skip');assert.equal(phase(),'countdown');assert.equal(counter.textContent,'3');
+ tick(3000);assert.equal(phase(),'active');action('skip');assert.equal(phase(),'countdown');
+ restart.click();assert.equal(phase(),'setup');assert.equal(interval,null);
+}
+(async()=>{for(const n of TouchCore.roundCounts)await ui(n);console.log('PASS: 300 mirrored boards, no overlapping hits, 5/10/20 round queues, countdown lock, incorrect and correct touches, confetti, double-touch guard, skip and restart.');})().catch(e=>{console.error(e);process.exit(1)});

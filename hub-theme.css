@@ -1,0 +1,32 @@
+/* Calm, optional dark palette for the main and grade hubs. */
+html[data-hub-theme] .site-shell{padding-bottom:90px}
+.hub-theme-toggle{
+ position:fixed;z-index:10;bottom:max(18px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left));
+ display:flex;align-items:center;gap:10px;padding:10px 17px;
+ border:1px solid #ded8df;border-radius:50px;background:#fff;color:#493d5b;font-weight:800;
+ box-shadow:0 4px 14px #3026421a;min-height:46px;font-size:16px;
+}
+.hub-theme-toggle:hover{background:#f2ebfa}
+.theme-icon{font-size:25px;line-height:1;font-family:Arial,sans-serif}
+html[data-hub-theme="dark"]{
+ color-scheme:dark;--cream:#181d29;--paper:#252c3a;--ink:#f2f2f8;--muted:#c2c6d5;
+ --purple:#c8b8ed;--lavender:#39334d;--green:#a8d9c3;--mint:#263e3c;
+ --line:#434b5d;--shadow:0 12px 35px #080b1555;
+}
+html[data-hub-theme="dark"] body{background:radial-gradient(ellipse at 90% 5%,#37334e80,transparent 48%),#181d29;color:var(--ink)}
+html[data-hub-theme="dark"] .topbar{border-bottom-color:#424a5a}
+html[data-hub-theme="dark"] .toplink{background:#292f40;border-color:#495268;color:#edf0fa}
+html[data-hub-theme="dark"] .toplink:hover{background:#3b3c52}
+html[data-hub-theme="dark"] .hero{background:#252c3a;border-color:#424b5e}
+html[data-hub-theme="dark"] .hero img{border-radius:20px;filter:brightness(.82)}
+html[data-hub-theme="dark"] .grade-card{background:#273f3e;border-color:#486c62;box-shadow:0 5px 18px #131b2355}
+html[data-hub-theme="dark"] .grade-card:nth-child(2){background:#3b3451;border-color:#60547b}
+html[data-hub-theme="dark"] .grade-number{color:#b4e6d0}
+html[data-hub-theme="dark"] .grade-card:nth-child(2) .grade-number{color:#d5c1fa}
+html[data-hub-theme="dark"] .book-card{background:#283040;border-color:#4b566a;color:#f1f0f9}
+html[data-hub-theme="dark"] .book-card.ready{border-color:#6ea58c}
+html[data-hub-theme="dark"] .book-card.pending{background:#262b36;color:#cfd1de}
+html[data-hub-theme="dark"] .book-card.pending p{color:#b9becd}
+html[data-hub-theme="dark"] .hub-theme-toggle{background:#30364a;color:#f2eadc;border-color:#59627c;box-shadow:0 4px 14px #090d1960}
+html[data-hub-theme="dark"] .hub-theme-toggle:hover{background:#42475b}
+@media(max-width:600px){.hub-theme-toggle{bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));min-height:43px;font-size:15px;padding:9px 14px}}

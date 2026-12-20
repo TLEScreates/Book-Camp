@@ -1,0 +1,149 @@
+/* Touch the Topping: large, separated physical targets and a shared
+   pizzeria-themed celebration. All image dimensions are contained. */
+.touch-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:12px 0 8px;flex:none
+}
+.touch-heading h1{font-size:clamp(28px,3vw,48px);line-height:1.06;letter-spacing:-.025em;color:#8c291d}
+.touch-play{min-height:0}
+.touch-arena{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.touch-target{
+ align-self:center;display:flex;align-items:center;justify-content:center;
+ gap:16px;padding:7px 22px;min-height:80px;max-width:100%;flex:none;
+ border:2px solid #d49d7c;background:#fffaf0;border-radius:18px;
+ box-shadow:0 3px 0 #9e492219;color:#8f3025;
+}
+.touch-target.waiting{width:min(620px,100%);text-align:center}
+.touch-target.waiting strong{font-size:clamp(25px,2.8vw,39px)}
+.touch-target.waiting .korean{font-size:clamp(18px,1.8vw,26px);color:#68483a;margin-left:8px}
+.touch-target.active{border-color:#72a675;background:#f3fae8}
+.touch-target img{width:clamp(54px,6vw,82px);height:clamp(54px,6vw,82px);object-fit:contain;object-position:center;flex:none}
+.touch-target-text{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.touch-target-label{font-size:clamp(14px,1.5vw,19px);font-weight:800;color:#336c45;text-transform:uppercase;letter-spacing:.04em;line-height:1.05}
+.touch-target-name{font-size:clamp(29px,3.7vw,55px);font-weight:800;line-height:1.12;color:#2b6341;display:flex;align-items:baseline;gap:9px 16px;flex-wrap:wrap}
+.touch-target-name .korean{font-size:.64em;color:#3b6347}
+.touch-board-stage{
+ position:relative;flex:1 1 auto;min-width:0;min-height:0;container-type:size;
+ overflow:visible;margin:4px 0;
+}
+.touch-board-stage .touch-pizza{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(calc(100svh - 245px),92vw);width:min(calc(100cqh - 8px),calc(100cqw - 10px));
+}
+.touch-pizza{position:relative;aspect-ratio:1;max-width:100%;user-select:none;-webkit-user-select:none;isolation:isolate}
+.touch-base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 9px 10px #6c31194a)}
+.touch-piece{
+ position:absolute;left:var(--px);top:var(--py);width:var(--hit-size);height:var(--hit-size);
+ transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:transparent;
+ display:grid;place-items:center;cursor:pointer;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+}
+.touch-piece img{width:89%;height:89%;object-fit:contain;object-position:center;transform:rotate(var(--turn));pointer-events:none;filter:drop-shadow(0 2px 1.5px #4d280a4a)}
+.touch-piece:disabled{cursor:default}
+.touch-piece:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 5px #2d7049}
+.touch-piece.wrong-touch{animation:wrong-touch .38s ease-out}
+@keyframes wrong-touch{0%,45%{box-shadow:0 0 0 5px #bd342b,inset 0 0 0 4px #fff6}100%{box-shadow:0 0 0 0 #bd342b00}}
+.touch-piece.won-piece{box-shadow:0 0 0 4px #fff,0 0 0 8px #32834b}
+.touch-countdown{
+ position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:clamp(112px,16vw,210px);aspect-ratio:1;border-radius:50%;
+ display:grid;place-items:center;border:6px solid #fff8e3;
+ color:#fff6dd;background:#a93628f5;box-shadow:0 10px 30px #52210d66,0 0 0 5px #87302250;
+ font-size:clamp(80px,12vw,158px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;
+ pointer-events:none;
+}
+.touch-bottom{
+ flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:5px 12px;border-radius:13px;background:#fff9edf2;border:1px solid #e4b59b;
+ font-size:clamp(16px,1.6vw,21px);font-weight:700;color:#65453b;
+}
+.touch-bottom .secondary{font-size:clamp(15px,1.45vw,19px);min-height:38px;padding:7px 14px}
+.touch-setup{
+ margin:auto;width:min(1070px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+ align-items:center;gap:clamp(20px,3vw,44px);padding:clamp(22px,3.6vw,44px);
+ border:2px solid #db9c80;border-radius:25px;background:#fffaf0;box-shadow:0 12px 30px #8a322729
+}
+.touch-setup-art{display:grid;place-items:center;min-width:0;padding:18px;border-radius:22px;background:#f7e4ce}
+.touch-setup-art .touch-pizza{width:min(100%,390px)}
+.touch-setup-copy h1{font-size:clamp(35px,4vw,55px);line-height:1.08;letter-spacing:-.03em;color:#8d3023;margin-bottom:12px}
+.touch-instructions{font-size:clamp(18px,1.8vw,25px);line-height:1.4;color:#584438}
+.touch-korean-instructions{margin:9px 0 18px;font-size:clamp(16px,1.45vw,20px);color:#735345;line-height:1.5}
+.touch-round-label{font-size:19px;font-weight:800;color:#6c3e2e}
+.touch-setup .time-settings{margin:9px 0 20px}
+.touch-setup .time-setting strong{font-size:clamp(28px,3.4vw,42px)}
+.touch-setup .primary{font-size:clamp(20px,2vw,26px);min-width:180px}
+.touch-load{font-size:16px;color:#795345;margin:9px 0}
+.touch-victory-stage .touch-pizza{opacity:.56;filter:saturate(.8)}
+.touch-winner{
+ position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ width:min(630px,95%);padding:clamp(18px,3vw,35px);border:3px solid #9bbc87;
+ background:#fffaf0f7;border-radius:25px;box-shadow:0 12px 35px #54281755;
+}
+.winner-check{background:#307e48;color:white;width:clamp(47px,5vw,75px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(30px,4vw,49px);font-weight:900;margin-bottom:8px}
+.touch-winner h2{font-size:clamp(29px,4vw,54px);line-height:1.08;letter-spacing:-.025em;color:#24663c}
+.touch-winner p{font-size:clamp(16px,1.7vw,21px);color:#6b4b35;margin:8px 0}
+.touch-winner .winner-name{font-size:clamp(23px,2.5vw,34px);font-weight:800;color:#9b3325}
+.touch-winner .winner-name .korean{font-size:.74em}
+.touch-winner .primary{margin-top:10px;font-size:clamp(19px,2vw,27px);min-width:160px}
+.pepperoni-confetti{position:fixed;inset:0;z-index:11;overflow:hidden;pointer-events:none}
+.pepperoni-confetti img{
+ position:absolute;left:var(--fall-x);top:-110px;width:var(--fall-size);height:var(--fall-size);
+ object-fit:contain;opacity:0;animation:pepperoni-rain var(--fall-duration) var(--fall-delay) linear 1 both;
+ filter:drop-shadow(0 2px 2px #733f2640);
+}
+@keyframes pepperoni-rain{
+ 0%{opacity:1;transform:translate(0,-15px) rotate(0deg)}
+ 90%{opacity:1}
+ 100%{opacity:0;transform:translate(var(--fall-drift),calc(100vh + 150px)) rotate(var(--fall-spin))}
+}
+@media(max-height:780px) and (min-width:801px){
+ .touch-heading{margin:7px 0 5px}
+ .touch-target{min-height:61px;padding:5px 18px;border-radius:15px}
+ .touch-target img{width:58px;height:58px}
+ .touch-target-name{font-size:clamp(29px,3.4vw,44px)}
+ .touch-target-label{font-size:15px}
+ .touch-bottom{padding:4px 10px}
+ .touch-winner{padding:22px 26px}
+}
+@media(max-width:800px){
+ .touch-heading{margin:9px 0 7px}
+ .touch-heading h1{font-size:clamp(24px,5vw,34px)}
+ .touch-target{gap:9px;padding:7px 13px;min-height:64px;border-radius:14px}
+ .touch-target img{width:53px;height:53px}
+ .touch-target-name{font-size:clamp(24px,5vw,34px);gap:2px 8px}
+ .touch-target-name .korean{font-size:.7em}
+ .touch-setup{margin:20px auto;grid-template-columns:1fr;padding:18px;gap:18px}
+ .touch-setup-art{padding:10px}
+ .touch-setup-art .touch-pizza{width:min(100%,230px)}
+ .touch-winner .winner-check{margin-bottom:6px}
+ .touch-bottom .secondary{min-height:34px;padding:6px 10px}
+}
+@media(max-aspect-ratio:1/1){
+ .touch-shell{height:auto;min-height:100svh}
+ .touch-setup{margin-top:18px}
+ .touch-board-stage{height:min(calc(100vw - 26px),calc(100svh - 255px));min-height:230px;flex:none;margin:8px 0}
+ .touch-board-stage .touch-pizza{width:min(calc(100cqh - 6px),calc(100cqw - 6px))}
+ .touch-winner{padding:14px 15px;width:96%}
+ .touch-winner h2{font-size:29px}
+ .touch-winner p{margin:5px 0;font-size:15px}
+ .touch-winner .winner-name{font-size:24px}
+ .touch-winner .primary{margin-top:5px;min-height:42px;font-size:18px;padding:9px 15px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .touch-shell .touch-play{min-height:470px}
+ .touch-board-stage{min-height:315px}
+}
+@media(prefers-reduced-motion:reduce){.pepperoni-confetti{display:none}.touch-piece.wrong-touch{animation:none;box-shadow:0 0 0 3px #bd342b}}
+/* Reserve the same space for the waiting and target cards so the pizza
+   never shifts underneath a pupil's finger when the countdown ends. */
+.touch-target{height:100px;min-height:100px}
+.touch-bottom{min-height:50px}
+@media(max-height:780px) and (min-width:801px){
+ .touch-target{height:74px;min-height:74px}
+ .touch-bottom{min-height:46px}
+}
+@media(max-width:800px){
+ .touch-target{height:84px;min-height:84px}
+ .touch-bottom{min-height:45px}
+}
