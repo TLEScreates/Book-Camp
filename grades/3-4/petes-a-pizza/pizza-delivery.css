@@ -1,0 +1,137 @@
+/* Pizza Delivery — widescreen arcade classroom race. */
+body[data-delivery-phase]{--delivery-red:#a53728;--delivery-ink:#382a20;--delivery-green:#276c4e;--delivery-cream:#fff8e9}
+.delivery-shell{color:var(--delivery-ink);width:100%;max-width:none;min-height:100dvh;height:100dvh;padding:12px clamp(12px,2vw,32px);overflow:auto}
+.delivery-play{min-height:0;gap:0}
+.delivery-btn{border:1px solid #d9c4a5;border-radius:12px;background:#fffcf4;color:#422f25;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer;min-height:44px;padding:9px 16px;touch-action:manipulation;line-height:1.2}
+.delivery-btn:hover{background:#f6e7d0}
+.delivery-btn:focus-visible{outline:3px solid #2c85b8;outline-offset:3px}
+.delivery-btn.primary{color:white;background:var(--delivery-green);border-color:#225c42;box-shadow:0 3px 0 #194a35;font-size:clamp(17px,2.5vh,27px);padding:10px 23px}
+.delivery-btn.primary:hover{background:#1e5c41}
+.delivery-ko{font-family:'Camp Korean','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:500;color:#624e40;font-size:.74em;line-height:1.35}
+.delivery-setup{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(16px,3vw,44px);margin:auto;width:min(1260px,100%);align-items:center;padding:14px 0;min-height:0}
+.delivery-setup-art{background:#fff9e8;border:1px solid #dcc6a7;border-radius:24px;overflow:hidden;text-align:center;box-shadow:0 8px 26px #72302313;padding-bottom:18px}
+.delivery-setup-art img{display:block;width:100%;max-height:43vh;object-fit:contain;background:#dfe9ce}
+.delivery-setup-art h1{font-size:clamp(32px,5vh,56px);color:#a53728;margin:10px 10px 5px;line-height:1.08}
+.delivery-setup-art p{font-size:clamp(17px,2.5vh,24px);margin:5px 10px}
+.delivery-setup-art p[lang=ko]{font-size:clamp(15px,2vh,20px);color:#675641}
+.delivery-setup-controls{background:#fff8e9;border:1px solid #dcc6a7;border-radius:22px;box-shadow:0 8px 22px #72302313;padding:clamp(15px,2.5vh,30px)}
+.delivery-setup h2{font-size:clamp(23px,3.7vh,38px);color:#a53728;margin:0 0 12px;line-height:1.15}
+.delivery-field{margin:clamp(10px,2vh,24px) 0}
+.delivery-field h3{font-size:clamp(19px,2.8vh,28px);margin:0 0 8px}
+.delivery-field p,.delivery-teacher-note{font-size:clamp(13px,1.9vh,18px);line-height:1.35;margin:8px 0 0;color:#655444}
+.team-count-grid,.distance-grid{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.team-count-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.delivery-setup .delivery-btn{font-size:clamp(17px,2.5vh,25px);padding:9px 6px;flex-wrap:wrap;gap:3px;min-width:0;min-height:clamp(42px,6.4vh,70px)}
+.delivery-setup .distance-grid .delivery-btn{flex-direction:column}
+.delivery-setup .chosen{color:#fff;background:#a53728;border-color:#a53728;box-shadow:0 3px 0 #76261b}
+.delivery-setup .chosen .delivery-ko{color:#ffe9c8}
+.delivery-setup .start-race{width:100%;margin-top:8px}
+.delivery-race{display:flex;flex-direction:column;min-height:0;flex:1;gap:clamp(6px,1.3vh,15px);padding-top:clamp(6px,1.1vh,14px)}
+.delivery-heading{display:flex;align-items:center;gap:14px;flex:none}
+.delivery-heading h1{margin:0;color:#a53728;font-size:clamp(24px,min(4.6vw,5vh),53px);line-height:1.1}
+.race-round,.race-goal{border:1px solid #e1c9aa;background:#fff8e9;border-radius:30px;white-space:nowrap;font-size:clamp(13px,2.15vh,22px);font-weight:800;padding:5px 12px}
+.race-round{margin-left:auto;color:#a53728}
+.delivery-stage{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #c1c7ae;border-radius:20px;background:linear-gradient(180deg,#d6e8c9,#e4edd7 35%,#c5d7ad);box-shadow:0 4px 14px #5c392012}
+.delivery-track{width:100%;height:100%;display:grid;grid-template-columns:minmax(75px,13.5%) minmax(0,1fr) minmax(75px,13.5%);align-items:center;padding:clamp(7px,1.4vh,16px);gap:clamp(5px,1.1vw,18px)}
+.delivery-destination{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;color:#3a442d;font-size:clamp(12px,2vh,23px);line-height:1.2;min-width:0}
+.delivery-destination img{width:100%;max-height:40vh;object-fit:contain;filter:drop-shadow(0 6px 4px #33492833)}
+.delivery-destination .delivery-ko{color:#3a442d;font-size:.82em}
+.delivery-lanes{display:grid;grid-template-rows:repeat(var(--team-count),minmax(0,1fr));width:100%;height:min(100%,calc(var(--team-count)*160px));min-height:0;gap:3px;background:#535a59;border:4px solid #e6d4ad;border-radius:14px;overflow:hidden;box-shadow:0 5px 0 #85946f}
+.delivery-lane{display:grid;grid-template-columns:clamp(65px,8.2vw,132px) minmax(0,1fr);align-items:stretch;min-height:0;gap:0;background:#5a6262;border-bottom:2px dashed #e6d5a6}
+.delivery-lane:last-child{border-bottom:0}
+.lane-label{background:var(--team);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px;color:#fff;font-size:clamp(13px,min(2.6vh,1.8vw),25px);line-height:1.15}
+.lane-score{font-size:.84em;font-weight:800;color:#fff}
+.lane-road{position:relative;container-type:size;min-height:0;min-width:0;overflow:hidden;background:linear-gradient(180deg,#50595c,#626a69 50%,#515a5d)}
+.lane-grid{position:absolute;inset:0 3% 0 0;opacity:.22;background:repeating-linear-gradient(to right,transparent 0,transparent calc(100% / var(--steps) - 1px),#f7ecd3 calc(100% / var(--steps) - 1px),#f7ecd3 calc(100% / var(--steps)))}
+.lane-finish{position:absolute;right:0;top:0;height:100%;width:clamp(9px,1.2vw,18px);background:repeating-conic-gradient(#eee9dd 0% 25%,#363735 0% 50%) 0 0/16px 16px;opacity:.92}
+.lane-scooter{--scooter-width:min(23%,calc(100cqh * 1.18),176px);width:var(--scooter-width);height:calc(100% - 5px);position:absolute;bottom:2px;left:calc(var(--progress) * (100% - var(--scooter-width)));display:flex;align-items:center;justify-content:center;transition:left 1.22s cubic-bezier(.25,.8,.3,1);z-index:1}
+.lane-scooter img{display:block;max-height:100%;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #0005)}
+.delivery-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:49px;flex:none}
+.delivery-footer p{font-size:clamp(15px,2.4vh,23px);font-weight:800;color:#61482e;margin:0;line-height:1.2}
+.delivery-footer-controls{display:flex;gap:8px;flex:none;align-items:center}
+.moving-label{font-weight:800;color:#276c4e}
+.delivery-overlay{position:absolute;inset:0;background:#202c27b0;display:flex;align-items:center;justify-content:center;padding:clamp(6px,1.2vh,16px);z-index:2;overflow:auto;overscroll-behavior:contain}
+.delivery-quiz,.delivery-winner{width:min(1430px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:clamp(8px,1.55vh,18px);background:#fff8e9;border:2px solid #d7b78a;border-radius:20px;box-shadow:0 10px 30px #0005;padding:clamp(12px,2.1vh,26px)}
+.delivery-question{display:flex;align-items:center;gap:clamp(10px,1.6vw,23px);flex:none}
+.delivery-question h2{font-size:clamp(22px,min(3.7vw,5.1vh),53px);line-height:1.12;margin:0;color:#8c2e22;overflow-wrap:break-word}
+.delivery-question p{font-size:clamp(15px,min(2.5vw,2.9vh),30px);line-height:1.25;font-weight:500;margin:4px 0 0;color:#654a36}
+.quiz-ingredient{flex:none;width:clamp(78px,12vh,140px);height:clamp(70px,12vh,140px);object-fit:contain;background:#fff;border:1px solid #ead3b0;border-radius:12px;padding:5px}
+.delivery-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.4vh,14px);flex:none}
+.delivery-option{display:flex;align-items:center;gap:clamp(8px,1.3vw,20px);padding:clamp(8px,1.4vh,17px);background:#fff;border:2px solid #e3cda9;border-radius:13px;min-height:clamp(50px,9vh,100px);min-width:0}
+.option-no{flex:none;display:grid;place-items:center;background:#f6e4c6;border-radius:10px;width:clamp(30px,5.5vh,60px);height:clamp(30px,5.5vh,60px);font-size:clamp(20px,3.6vh,39px);font-weight:900;color:#9b3727}
+.option-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;line-height:1.15;min-width:0;font-size:clamp(20px,min(3.1vw,4.5vh),46px);overflow-wrap:anywhere}
+.option-text .delivery-ko{font-size:.74em;color:#534232}
+.delivery-option.correct{background:#e2f1df;border-color:#26834f}
+.delivery-option.correct .option-no{background:#276c4e;color:white}
+.delivery-option.incorrect{background:#f7efe3;border-color:#e3d4bd}
+.delivery-option.incorrect .option-text{color:#6a5c50}
+.answer-tick{font-size:clamp(21px,4vh,40px);font-weight:900;color:#236b46;margin-left:auto}
+.quiz-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;font-size:clamp(14px,2.4vh,24px);font-weight:800}
+.quiz-actions .delivery-ko{font-size:.82em}
+.delivery-award{display:flex;flex-direction:column;gap:clamp(5px,1vh,11px);flex:none}
+.award-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.award-heading h3{font-size:clamp(16px,2.6vh,26px);line-height:1.2;margin:0}
+.award-shortcuts{display:flex;gap:6px;flex:none}
+.award-shortcuts .delivery-btn{min-height:36px;font-size:clamp(13px,1.8vh,18px);padding:5px 10px}
+.delivery-team-grid{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:clamp(4px,.7vw,12px)}
+.delivery-team{border:2px solid var(--team);color:var(--team);background:#fff;text-align:center;padding:8px 5px;min-height:clamp(42px,6.8vh,72px);font-size:clamp(13px,min(2.6vh,1.75vw),25px);gap:5px}
+.team-dot{flex:none;background:var(--team);width:clamp(10px,1.4vw,19px);height:clamp(10px,1.4vw,19px);border:2px solid #ffffffb0;border-radius:50%}
+.delivery-team .delivery-ko{display:block;color:inherit;font-size:.76em}
+.delivery-team.selected{background:var(--team);color:white}
+.selection-mark{font-size:1em;font-weight:900;opacity:.88}
+.delivery-winner{width:min(740px,100%);text-align:center;gap:9px}
+.winner-vehicles{display:flex;justify-content:center;gap:8px;min-height:0}
+.winner-vehicles img{min-width:0;width:min(22%,130px);height:clamp(58px,13vh,130px);object-fit:contain}
+.delivery-winner h2{margin:0;font-size:clamp(30px,6vh,67px);line-height:1.1;color:#276c4e}
+.winner-subtitle,.winner-teams{margin:0;font-size:clamp(16px,2.5vh,25px);font-weight:800}
+.final-standings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.final-score{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:clamp(14px,2.5vh,24px);background:#fff;border:1px solid #d8c5a9;border-radius:10px;color:var(--team);text-align:left}
+.final-score span:last-child{margin-left:auto;white-space:nowrap;font-weight:800}
+.final-winner{border:2px solid var(--team);background:#f4f8e9}
+.winner-actions{display:flex;justify-content:center;gap:10px}
+.delivery-pizza-preview{background:#dfe9ce!important}
+@media(orientation:landscape) and (max-height:650px){
+ .delivery-setup{gap:16px;padding:7px 0}
+ .delivery-setup-controls{padding:12px}
+ .delivery-setup h2{margin-bottom:6px}
+ .delivery-field{margin:7px 0}
+ .delivery-field h3{margin-bottom:5px}
+ .delivery-setup-art{padding-bottom:9px}
+ .delivery-setup-art img{max-height:37vh}
+ .delivery-heading{gap:8px}
+ .delivery-footer{min-height:40px}
+ .delivery-quiz{gap:6px;padding:9px 12px;border-radius:13px}
+ .delivery-question h2{font-size:clamp(20px,4.5vh,30px)}
+ .delivery-question p{font-size:clamp(15px,2.8vh,20px)}
+ .quiz-ingredient{width:60px;height:60px}
+ .delivery-option{min-height:43px;padding:6px;gap:8px}
+ .option-text{font-size:clamp(17px,4vh,27px);gap:2px 7px}
+ .option-no{width:29px;height:29px;font-size:20px}
+ .delivery-btn.primary{padding:7px 13px;min-height:38px}
+ .delivery-team{padding:4px 3px;min-height:38px;gap:3px}
+ .award-shortcuts .delivery-btn{min-height:30px;padding:4px 8px}
+ .delivery-winner{padding:10px;gap:5px}
+ .final-score{padding:5px 8px}
+ .winner-vehicles img{height:55px}
+}
+@media(orientation:portrait),(max-width:639px){
+ .delivery-shell{height:auto;min-height:100dvh;overflow:visible}
+ .delivery-setup{grid-template-columns:1fr;max-width:640px;gap:12px}
+ .delivery-setup-art img{max-height:29vh}
+ .team-count-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .delivery-track{grid-template-columns:minmax(48px,14%) minmax(0,1fr) minmax(48px,14%);height:440px;padding:5px;gap:4px}
+ .delivery-lanes{height:100%;border-width:2px}
+ .delivery-lane{grid-template-columns:50px minmax(0,1fr)}
+ .delivery-heading{flex-wrap:wrap;gap:6px}
+ .delivery-heading h1{width:100%}
+ .race-round{margin-left:0}
+ .delivery-stage{display:block;overflow:visible;flex:auto}
+ .delivery-overlay{position:relative;inset:auto;padding:9px;overflow:visible}
+ .delivery-quiz,.delivery-winner{max-height:none}
+ .delivery-options{grid-template-columns:1fr}
+ .delivery-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quiz-actions,.award-heading,.delivery-footer{flex-wrap:wrap}
+ .delivery-footer-controls{margin-left:auto}
+ .final-standings{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.lane-scooter{transition:none}}
