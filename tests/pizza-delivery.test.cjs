@@ -1,7 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..'),folder=path.join(root,'grades/3-4/petes-a-pizza');
 const DeliveryCore=require(path.join(folder,'delivery-core.js')),DeliveryQuestions=require(path.join(folder,'delivery-questions.js'));
-assert.equal(DeliveryQuestions.length,54);
+assert.equal(DeliveryQuestions.length,40);
+assert.equal(new Set(DeliveryQuestions.map(q=>q.q)).size,40,'Every prompt is unique');
+assert.deepEqual(DeliveryQuestions.reduce((a,q)=>(a[q.difficulty]=(a[q.difficulty]||0)+1,a),{}),{easy:10,medium:20,hard:10});
 for(const q of DeliveryQuestions){
  assert.ok(q.q&&q.ko);assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o[0])).size,4);
  q.options.forEach(o=>assert.ok(o[0]&&/[가-힣]/.test(o[1])));
@@ -11,9 +13,9 @@ for(let run=0;run<20;run++){
  let r=DeliveryCore.createRace(6,8,DeliveryQuestions);
  const seen=new Set();
  for(let i=0;i<DeliveryQuestions.length;i++){
-  r=DeliveryCore.nextQuestion(r);assert.ok(!seen.has(r.question.source));seen.add(r.question.source);assert.equal(r.question.options.filter(o=>o.correct).length,1);assert.equal(r.question.options.find(o=>o.correct).en,r.question.source.options[0][0]);
+  r=DeliveryCore.nextQuestion(r);assert.equal(r.question.difficulty,["easy","medium","medium","hard"][i%4]);assert.ok(!seen.has(r.question.source));seen.add(r.question.source);assert.equal(r.question.options.filter(o=>o.correct).length,1);assert.equal(r.question.options.find(o=>o.correct).en,r.question.source.options[0][0]);
  }
- let last=r.question.source;r=DeliveryCore.nextQuestion(r);assert.notEqual(r.question.source,last);
+ assert.equal(r.deck.length,0);assert.equal(DeliveryCore.nextQuestion(r),r);
 }
 for(let count=1;count<=6;count++)for(const dist of [4,6,8]){
  let r=DeliveryCore.createRace(count,dist,DeliveryQuestions);
@@ -45,6 +47,13 @@ function runUI(count,dist){
  assert.ok(play.innerHTML.includes(count===1?'Team 1 wins!':'It’s a tie!'));
  click('again');assert.equal(phase(),'setup');click('start');click('next');click('reveal');click('team',{team:'0'});click('move');tick();tick();assert.deepEqual(scores(),[1,...Array(count-1).fill(0)]);
  click('end');assert.equal(phase(),'won');assert.ok(play.innerHTML.includes('Team 1 wins!'));handlers.restart();assert.equal(phase(),'setup');
+ click('start');
+ for(let i=0;i<40;i++){
+  click('next');assert.equal(phase(),'question');click('reveal');click('move');
+  assert.equal(phase(),i===39?'won':'ready');
+ }
+ assert.ok(play.innerHTML.includes('All 40 questions answered.'));
+ assert.ok(play.innerHTML.includes('Race complete!'));
 }
 for(const n of [1,2,6])runUI(n,4);
-console.log('Pizza Delivery: 54 bilingual questions; all counts, race lengths, reveals, scoring, ties, no-score rounds, end and restart passed.');
+console.log('Pizza Delivery: 40 distinct bilingual questions (10/20/10); all counts, race lengths, reveals, scoring, ties, no-score rounds, end and restart passed.');

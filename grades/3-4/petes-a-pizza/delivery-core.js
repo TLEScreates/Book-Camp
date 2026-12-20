@@ -10,14 +10,22 @@ const DeliveryCore = (() => {
     }
     return arr;
   }
+  function mixedDeck(bank, rng = Math.random) {
+    // One easy, two medium and one hard in every four questions. Each pool
+    // is shuffled separately, so brief races still encounter all levels.
+    const pools = Object.fromEntries(['easy','medium','hard'].map(k=>[k,shuffle(bank.filter(q=>q.difficulty===k),rng)]));
+    if (pools.easy.length*2!==pools.medium.length || pools.easy.length!==pools.hard.length || pools.easy.length+pools.medium.length+pools.hard.length!==bank.length) return shuffle(bank,rng);
+    const deck=[];
+    while(pools.easy.length) deck.push(pools.easy.pop(),pools.medium.pop(),pools.medium.pop(),pools.hard.pop());
+    return deck;
+  }
   function createRace(count, distance, bank, rng = Math.random) {
     if (!Number.isInteger(count)||count<1||count>6||![4,6,8].includes(distance)||!bank.length) throw new Error('Invalid race setup');
-    return {teams:colours.slice(0,count).map((colour,i)=>({id:i,colour,score:0})), distance,bank,rng,deck:[],round:0,question:null,winners:[],finished:false};
+    return {teams:colours.slice(0,count).map((colour,i)=>({id:i,colour,score:0})), distance,bank,rng,deck:mixedDeck(bank,rng),round:0,question:null,winners:[],finished:false};
   }
   function nextQuestion(race) {
-    if (race.finished) return race;
-    let deck=race.deck.length?[...race.deck]:shuffle(race.bank,race.rng);
-    if (deck.length>1&&deck[0]===race.question?.source) [deck[0],deck[1]]=[deck[1],deck[0]];
+    if (race.finished||!race.deck.length) return race;
+    const deck=[...race.deck];
     const source=deck.shift();
     const options=shuffle(source.options.map((pair,i)=>({en:pair[0],ko:pair[1],correct:i===0})),race.rng);
     return {...race,deck,round:race.round+1,question:{...source,options,source}};
@@ -33,6 +41,6 @@ const DeliveryCore = (() => {
     const best=Math.max(...race.teams.map(t=>t.score));
     return best>0?race.teams.filter(t=>t.score===best).map(t=>t.id):[];
   }
-  return {colours,shuffle,createRace,nextQuestion,award,leaders};
+  return {colours,shuffle,mixedDeck,createRace,nextQuestion,award,leaders};
 })();
 if(typeof module!=='undefined')module.exports=DeliveryCore;
