@@ -108,3 +108,12 @@ body[data-book="skeleton"][data-game="bone-trouble"] .toolbar .primary{box-shado
   body[data-book="skeleton"][data-game="bone-trouble"] .topbar{min-height:44px;margin-top:0}
   body[data-book="skeleton"][data-game="bone-trouble"] .game-head{margin-top:7px}
 }
+
+/* Keep the hub header's breathing room inside the painted night
+   background. A first-child top margin can otherwise collapse out of
+   the site shell and expose the cream-coloured document root. */
+body[data-book="skeleton"] .site-shell{min-height:100vh;padding-top:13px}
+body[data-book="skeleton"] .site-shell .topbar{margin-top:0}
+@media(max-width:800px){
+  body[data-book="skeleton"] .site-shell{padding-top:8px}
+}
