@@ -20,6 +20,14 @@ function create(animals,bank,maxHp=100,rng=Math.random){
 const clone=s=>({...s,fighters:s.fighters.map(f=>({...f})),eligible:[...s.eligible],actedSides:[...s.actedSides],sideTurns:[...s.sideTurns],stun:[...s.stun],focus:s.focus.map(x=>x?{...x}:null),king:[...s.king],winners:[...s.winners]});
 const sideF=(s,side)=>s.fighters.filter(f=>f.side===side).sort((a,b)=>a.lane-b.lane);
 const opponent=(s,i)=>s.fighters.find(f=>f.side!==s.fighters[i].side&&f.lane===s.fighters[i].lane);
+// Same redirection rule for the singing challenge and actual attacks.
+function attackTarget(s,i,t=opponent(s,i),turn=s.sideTurns[s.fighters[i].side]+1){
+ const side=s.fighters[i].side,enemy=1-side;
+ if(t.side===side)return t;
+ if(s.king[enemy]!==null)return s.fighters[s.king[enemy]];
+ const focus=s.focus[side];
+ return focus&&focus.at===turn?s.fighters[focus.target]:t;
+}
 const weakest=(s,i)=>{let f=s.fighters[i],others=sideF(s,f.side).filter(t=>t.id!==i&&t.hp>0);if(!others.length)return f;return others.sort((a,b)=>a.hp-b.hp||a.lane-b.lane)[0];};
 function next(s){
  if(s.finished||!s.deck.length)return s;
@@ -113,12 +121,7 @@ function resolveSide(s,side,choices,singing={}){
   // one target, never multiplying it. Friendly Whip damage stays friendly.
   for(const plan of attacks){
    const {f,power,after,hits}=plan;let hitCount=0;const hitTargets=[];
-   let targets=plan.targets.map(t=>{
-    if(t.side===side)return t;
-    if(out.king[enemy]!==null)return out.fighters[out.king[enemy]];
-    const focus=out.focus[side];if(focus&&focus.at===actionCount)return out.fighters[focus.target];
-    return t;
-   });
+   let targets=plan.targets.map(t=>attackTarget(out,f.id,t,actionCount));
    targets=[...new Map(targets.map(t=>[t.id,t])).values()];
    for(const t of targets)for(let h=0;h<hits;h++){
     let value=power;
@@ -163,6 +166,6 @@ function endRound(s){
  out=clone(out);out.eligible=[];
  if(!out.finished&&!out.deck.length){out.finished=true;out.winners=leaders(out);out.reason='deck';}return out;
 }
-return {BASIC,shuffle,deckFor,create,next,qualify,available,legal,readyIds,order,resolveSide,leaders,endRound,sideF,opponent,weakest};
+return {BASIC,shuffle,deckFor,create,next,qualify,available,legal,readyIds,order,resolveSide,leaders,endRound,sideF,opponent,weakest,attackTarget};
 })();
 if(typeof module!=='undefined')module.exports=BattleCore;

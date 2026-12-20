@@ -4,7 +4,7 @@ const A=require(path.join(folder,'battle-animals.js')),Q=require(path.join(folde
 const get=id=>A.find(a=>a.id===id),asset=(f)=>assert.ok(fs.existsSync(path.join(root,'assets/animal-battle',f)),f);
 assert.equal(A.length,9);for(const role of ['attacker','tank','support'])assert.equal(A.filter(a=>a.role===role).length,3);
 for(const a of A){asset('pixel-'+a.id+'.webp');for(const fx of ['flight','burst','shield'])asset('fx-'+a.element+'-'+fx+'.png');assert.deepEqual(a.moves.map(m=>m.kind),['basic','defence','special','ultimate']);assert.ok(a.moves.every(m=>m.en&&m.ko&&m.textKo));}
-for(const id of ['jungle','savanna','tundra','desert','coast'])asset('arena-'+id+'.webp');asset('battle-theme.mp3');
+for(const id of ['jungle','savanna','tundra','desert','coast'])asset('arena-'+id+'.webp');asset('battle-theme.mp3');asset('pixel-formation-preview.webp');asset('icon-reflect.png');asset('icon-lock.png');
 assert.equal(Q.length,48);assert.equal(new Set(Q.map(q=>q.q)).size,48);assert.deepEqual(Q.reduce((a,q)=>(a[q.difficulty]=(a[q.difficulty]||0)+1,a),{}),{easy:12,medium:24,hard:12});
 for(const q of Q){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o[0])).size,4);assert.ok(q.options.every(o=>/[가-힣]/.test(o[1])));if(q.image)asset('pixel-'+q.image+'.webp');}
 // Random lanes, both sides complete; duplicates prevented within a side,
@@ -68,6 +68,9 @@ s=test('seal');for(const f of C.sideF(s,0))f.hp=60;for(const f of C.sideF(s,1)){
 // Parrot: happy song, both outcomes of the singer challenge.
 s=test('parrot');for(const f of C.sideF(s,0))f.hp=60;s=act(s,0,{0:3}).state;assert.ok(C.sideF(s,0).every(f=>f.hp===65));
 for(const yes of [true,false]){s=test('parrot');s=act(s,0,{0:4},{0:yes}).state;assert.equal(s.fighters[opp(s)].hp,yes?90:70);assert.ok(C.sideF(s,0).every(f=>f.shield===5));}
+// Song target previews use the same priority as the core attack resolver.
+s=test('parrot');s.focus[0]={target:5,at:s.sideTurns[0]+1};assert.equal(C.attackTarget(s,0).id,5);r=act(s,0,{0:4},{0:false});assert.equal(r.events.find(e=>e.kind==='damage').target,5);
+s=test('parrot');s.focus[0]={target:5,at:s.sideTurns[0]+1};s.king[1]=4;assert.equal(C.attackTarget(s,0).id,4);r=act(s,0,{0:4},{0:false});assert.equal(r.events.find(e=>e.kind==='king-block').target,4);
 // First knockout, all simultaneous actions resolve; double KO is a tie.
 s=test('gorilla');s.fighters[opp(s)].hp=5;r=act(s,0,{0:1,1:1,2:1});assert.ok(r.state.finished);assert.deepEqual(r.state.winners,[0]);assert.equal(r.moves.length,3);assert.equal(act(r.state,1,{3:1}).moves.length,0);
 s=test('giraffe');s.fighters[0].hp=8;s.fighters[opp(s)].hp=8;s=act(s,0,{0:4}).state;assert.deepEqual(s.winners,[0,1]);
@@ -94,33 +97,39 @@ for(let k=0;k<900;k++){
 // automatic pick order, no dupes, picks editable, 3v3, 1v1, marks, moves,
 // coin, song challenge, restart and persisted volume controls.
 async function uiTest(){
- const handlers={},store={};
+ const handlers={},store={},timers=new Map();let timerId=0;
  const ui={innerHTML:'',addEventListener(k,f){handlers[k]=f;},querySelector(){return null;}};
  const control=id=>({hidden:false,disabled:false,textContent:'',value:'',setAttribute(){},addEventListener(k,f){handlers[id+':'+k]=f;}});
  const restart=control('restart'),sound=control('sound'),music=control('music'),effects=control('effects');
  const doc={body:{dataset:{}},getElementById:id=>({'battle-play':ui,'battle-restart':restart,'sound-toggle':sound,'music-volume':music,'effects-volume':effects})[id],addEventListener(k,f){handlers[k]=f;}};
  const FakeAudio=function(){this.paused=true;this.currentTime=0;this.volume=0;this.play=()=>{this.paused=false;return Promise.resolve();};this.pause=()=>{this.paused=true;};};
- const context={BattleQuestions:Q,BattleCore:C,document:doc,window:{confirm:()=>true,matchMedia:()=>({matches:true}),Audio:FakeAudio,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v}},setTimeout:f=>{queueMicrotask(f);return 1;}};
+ let clock=1000;
+ const context={BattleQuestions:Q,BattleCore:C,document:doc,window:{confirm:()=>true,matchMedia:()=>({matches:true}),Audio:FakeAudio,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v}},setTimeout:(f,ms)=>{const id=++timerId;if(ms===550)timers.set(id,f);else queueMicrotask(f);return id;},clearTimeout:id=>timers.delete(id),Date:{now:()=>clock}};
  vm.runInNewContext(fs.readFileSync(path.join(folder,'battle-animals.js'),'utf8')+'\n'+fs.readFileSync(path.join(folder,'animal-battle.js'),'utf8'),context);
  const click=(a,v={})=>handlers.click({target:{closest:()=>({dataset:{action:a,...v},disabled:false})}});
  const phase=()=>doc.body.dataset.phase;
+ const pointer=(action,team,move)=>({pointerId:1,clientX:10,clientY:10,button:0,target:{closest:()=>({dataset:{action,team,move}})}});
  const settle=async()=>{for(let i=0;i<160;i++)await Promise.resolve();};
  assert.equal(phase(),'menu');click('tutorial');for(let i=1;i<=7;i++){assert.equal(phase(),'tutorial');assert.ok(ui.innerHTML.includes(i+' / 7'));if(i<7)click('tutorial-next');}
- click('mode');assert.equal(phase(),'mode');assert.ok(ui.innerHTML.includes('pixel-preview.webp'));assert.ok(ui.innerHTML.includes('pixel-squad-preview.webp'));assert.equal((ui.innerHTML.match(/class="mode-preview"/g)||[]).length,2);assert.ok(!ui.innerHTML.includes('mode-squad'));click('set-mode',{value:'3'});assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/class="new-animal-card /g)||[]).length,9);assert.equal((ui.innerHTML.match(/data-action="pick-team"/g)||[]).length,6);
+ click('mode');assert.equal(phase(),'mode');assert.ok(ui.innerHTML.includes('pixel-preview.webp'));assert.ok(ui.innerHTML.includes('pixel-formation-preview.webp'));assert.equal((ui.innerHTML.match(/class="mode-preview"/g)||[]).length,2);assert.ok(!ui.innerHTML.includes('mode-squad'));click('set-mode',{value:'3'});assert.equal(phase(),'setup');assert.equal((ui.innerHTML.match(/class="new-animal-card /g)||[]).length,9);assert.equal((ui.innerHTML.match(/data-action="pick-team"/g)||[]).length,6);
  click('inspect',{value:'8'});assert.equal((ui.innerHTML.match(/class="mini-ability /g)||[]).length,4);click('inspect',{value:'8'});
- click('animal',{value:'0'});assert.ok(ui.innerHTML.includes('Blue 2'));click('animal',{value:'0'}); // rejected duplicate
+ click('animal',{value:'0'});assert.ok(ui.innerHTML.includes('Team 2'));click('animal',{value:'0'}); // rejected duplicate
  click('animal',{value:'3'});click('animal',{value:'8'});click('animal',{value:'0'});click('animal',{value:'2'});click('animal',{value:'7'});
- click('pick-team',{value:'1'});click('animal',{value:'4'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,3);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,24);
+ click('pick-team',{value:'1'});click('animal',{value:'4'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,6);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,24);
+ assert.equal((ui.innerHTML.match(/class="shared-field"/g)||[]).length,1);assert.ok(!ui.innerHTML.includes('class="battle-lane"'));assert.equal((ui.innerHTML.match(/data-unit="/g)||[]).length,6);
+ const unitIds=[...ui.innerHTML.matchAll(/data-unit="(\d+)" data-lane="(\d+)"/g)].map(m=>[Number(m[1]),Number(m[2])]);assert.deepEqual(unitIds.map(x=>x[1]),[0,1,2,2,1,0]);assert.ok(unitIds.slice(0,3).every(x=>x[0]<3)&&unitIds.slice(3).every(x=>x[0]>=3));assert.deepEqual([...ui.innerHTML.matchAll(/data-action="move" data-team="(\d+)" data-move="1"/g)].map(m=>Number(m[1])),unitIds.map(x=>x[0]));
+ handlers.pointerdown(pointer('move','2','4'));assert.equal(timers.size,1);for(const f of timers.values())f();assert.ok(ui.innerHTML.includes('Ability description'));assert.ok(ui.innerHTML.includes('Sad Song'));handlers.pointerup(pointer('move','2','4'));click('close-info');assert.ok(ui.innerHTML.includes('Ability description'));clock+=300;click('close-info');assert.ok(!ui.innerHTML.includes('Ability description'));
+ assert.ok(ui.innerHTML.includes('aria-disabled="true"'));assert.ok(ui.innerHTML.includes('hp-shield'));
  const arena=ui.innerHTML.match(/data-arena="([^"]+)"/)[1];
  for(let round=1;round<=4;round++){
   click('question');assert.equal(phase(),'question');assert.ok(ui.innerHTML.includes('data-arena="'+arena+'"'));click('reveal');assert.equal(phase(),'mark');assert.equal((ui.innerHTML.match(/data-action="correct"/g)||[]).length,6);
   // Blue 3 (parrot) earns four consecutive answers; Orange 1 defends on alternate rounds.
-  click('correct',{team:'2'});if(round===1||round===3)click('correct',{team:'3'});click('qualify');assert.equal(phase(),'choose');
-  click('move',{team:'2',move:round===4?'4':'1'});if(round===1||round===3)click('move',{team:'3',move:round===1?'2':'1'});
+  click('correct',{team:'0'});click('correct',{team:'2'});if(round===1||round===3)click('correct',{team:'3'});click('qualify');assert.equal(phase(),'choose');
+  click('move',{team:'0',move:round===4?'4':'1'});click('move',{team:'2',move:round===4?'4':'1'});if(round===1||round===3)click('move',{team:'3',move:round===1?'2':'1'});
   click('lock');await settle();
-  if(round===4){assert.equal(phase(),'sing');assert.ok(ui.innerHTML.includes('Sad Song'));click('sing-yes');await settle();}
+  if(round===4){assert.equal(phase(),'ultimate');assert.equal((ui.innerHTML.match(/class="ultimate-power"/g)||[]).length,2);assert.ok(ui.innerHTML.includes('Sad Song'));assert.ok(ui.innerHTML.includes('Earthquake'));click('ultimate-next');await settle();assert.equal(phase(),'sing');assert.ok(ui.innerHTML.includes('Sad Song'));assert.ok(/song-target team-1[^>]*><strong>Team [456]/.test(ui.innerHTML));assert.ok(ui.innerHTML.includes('Sing: 10 damage'));assert.ok(ui.innerHTML.includes('No song: 30 damage'));click('sing-yes');await settle();}
   assert.equal(phase(),'ready');
  }
- click('end');assert.equal(phase(),'won');click('again');assert.equal(phase(),'menu');click('mode');click('set-mode',{value:'1'});click('animal',{value:'0'});click('animal',{value:'0'});click('hp',{value:'50'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,1);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,8);assert.ok(ui.innerHTML.includes('50/50'));handlers['sound:click']();assert.equal(sound.textContent,'Sound off');music.value='44';handlers['music:input']();effects.value='35';handlers['effects:input']();assert.equal(store['camp-battle-music'],'0.44');assert.equal(store['camp-battle-effects'],'0.35');handlers['restart:click']();assert.equal(phase(),'menu');
+ click('question');click('reveal');click('correct',{team:'1'});click('all-wrong');assert.equal(phase(),'ready');assert.ok(ui.innerHTML.includes('No groups earned a move.'));click('end');assert.equal(phase(),'won');click('again');assert.equal(phase(),'menu');click('mode');click('set-mode',{value:'1'});click('animal',{value:'0'});click('animal',{value:'0'});click('hp',{value:'50'});click('start');assert.equal(phase(),'ready');assert.equal((ui.innerHTML.match(/data-lane="/g)||[]).length,2);assert.equal((ui.innerHTML.match(/data-action="move"/g)||[]).length,8);assert.ok(ui.innerHTML.includes('50/50'));handlers['sound:click']();assert.equal(sound.textContent,'Sound off');music.value='44';handlers['music:input']();effects.value='35';handlers['effects:input']();assert.equal(store['camp-battle-music'],'0.44');assert.equal(store['camp-battle-effects'],'0.35');handlers['restart:click']();assert.equal(phase(),'menu');
 }
 uiTest().then(()=>console.log('PASS: 9 animals, 18 powers, both singing outcomes, lane randomness, streaks, roles, shield/guard/taunt/stun/reflect, 900 complete battles, and both teacher UI modes.')).catch(e=>{console.error(e);process.exitCode=1;});
