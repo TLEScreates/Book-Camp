@@ -1,5 +1,5 @@
 @font-face{font-family:PixelCamp;src:url('../../../assets/animal-battle/pixel-camp.woff') format('woff');font-display:swap}
-@font-face{font-family:Snow Korean;src:url('../../../assets/snowball/korean.woff') format('woff');font-weight:400 900;font-display:swap}
+@font-face{font-family:Snow Korean;src:url('../../../assets/snowball/korean.woff?v=20261222-2') format('woff');font-weight:400 900;font-display:swap}
 :root{--snow-bg:#162c44;--snow-panel:#213c56;--snow-panel-light:#2d4e68;--snow-line:#7098b6;--snow-ice:#d8f4ff;--snow-muted:#b9d8e9;--snow-gold:#ffda83;--snow-ink:#ebf9fd}
 html:has(.snow-game),html:has(.snow-hub){background:var(--snow-bg)}
 body.snow-game,body.snow-hub{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#294f70,#162c44 65%);color:var(--snow-ink);font-family:Nunito,'Snow Korean','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
@@ -200,3 +200,95 @@ body.snow-game,body.snow-hub{margin:0;min-height:100vh;min-height:100dvh;backgro
  .snow-tutorial-visual{padding:5px}.tutorial-power{padding:4px;gap:6px}.tutorial-power canvas{width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Full-bleed classroom field. The only controls live above the playing area. */
+.snow-shell:has(.snow-battle){padding:0;gap:0}
+.snow-shell:has(.snow-battle)>.snow-top{padding:7px clamp(9px,1.2vw,24px);background:#1a354d;border-bottom-color:#658aa6}
+.snow-battle{gap:5px}
+.snow-round-line{padding:2px clamp(9px,1.2vw,24px);justify-content:flex-start;min-height:clamp(30px,4.3vh,44px)}
+.snow-round-line .round-name{font-size:clamp(17px,2.7vh,28px)}
+.snow-round-line .round-place{font-size:clamp(12px,1.85vh,18px)}
+.snow-turn-status{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;text-align:right}
+.snow-turn-status .snow-status{font-size:clamp(12px,min(1.15vw,1.9vh),18px);line-height:1.2}
+.snow-turn-status .snow-status:empty,.snow-turn-status .snow-footer-actions:empty{display:none}
+.snow-turn-status .snow-button.small{min-height:clamp(31px,4.2vh,43px);padding:6px 12px}
+.snow-scoreboard{padding:0 clamp(7px,1vw,20px) 4px;gap:clamp(4px,.65vw,12px)}
+.score-tile{padding:clamp(4px,.65vh,8px) clamp(7px,.85vw,15px);gap:3px}
+.score-title{font-size:clamp(14px,min(1.45vw,2.45vh),24px)}
+.score-main strong{font-size:clamp(21px,min(2.15vw,3.4vh),33px)}
+.score-power{font-size:clamp(11px,min(1.1vw,1.7vh),16px)}
+.snow-field{border:0;border-top:2px solid #8fbcd4;flex:1 1 0}
+.snow-field canvas{width:100%;height:100%;object-fit:fill}
+@media(orientation:portrait),(max-width:700px){
+ .snow-battle{min-height:0}
+ .snow-round-line{flex-wrap:wrap;gap:5px}
+ .snow-turn-status{flex-basis:100%;justify-content:space-between;text-align:left;margin-left:0}
+ .snow-field{flex:none;aspect-ratio:8/3}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .snow-shell:has(.snow-battle)>.snow-top{padding:4px 7px}
+ .snow-round-line{padding:0 7px;min-height:26px;gap:5px}
+ .snow-turn-status .snow-status{font-size:12px}
+ .snow-turn-status .snow-button.small{min-height:25px;padding:4px 6px}
+ .snow-scoreboard{padding:0 5px 2px}
+ .score-tile{padding:3px 5px}
+}
+
+/* Festive storybook hub: evergreen, cranberry, warm cream and snow. */
+body.snow-hub{
+ --snow-muted:#e1ebdf;--snow-ink:#fff5df;
+ background:radial-gradient(circle at 12% 12%,#fff8e925 0 2px,transparent 3px) 0 0/110px 110px,
+ radial-gradient(circle at 75% 40%,#fff8e91a 0 1.5px,transparent 3px) 24px 18px/79px 91px,
+ radial-gradient(ellipse at 90% 5%,#356255,#193d38 50%,#102e2c);color:#fff5df
+}
+html:has(.snow-hub){background:#102e2c}
+.snow-hub .snow-hub-shell{width:min(1680px,100%);height:100vh;height:100dvh;min-height:0;padding:clamp(12px,2vh,22px) clamp(18px,3vw,46px);gap:clamp(9px,1.5vh,17px)}
+.snow-hub .snow-top{border-bottom:1px solid #b4c8ac70}
+.snow-hub .snow-brand{color:#fff6df}
+.snow-hub .snow-logo{background:#fff1d5;color:#8b3c42;border:1px solid #dfc198;border-radius:50%;box-shadow:0 2px 0 #0d2523}
+.snow-hub .snow-button{background:#294e43;border:1px solid #a6b69a;color:#fff4dc;border-radius:9px;box-shadow:none}
+.snow-hub .snow-button:hover:not(:disabled){background:#3a6252}
+.snow-hub .snow-crumb{color:#d3e2d3}
+.snow-hub .snow-book-head{flex:none;position:relative;padding:clamp(4px,.7vh,10px) 0 clamp(8px,1vh,12px)}
+.snow-hub .snow-book-head h1{font:900 clamp(34px,min(5.6vw,8vh),76px)/1.04 Nunito,'Snow Korean',sans-serif;letter-spacing:-.04em;color:#fff1d3;text-shadow:0 3px #102e2c}
+.snow-hub .snow-book-head p{font-weight:700;color:#d6e6da;font-size:clamp(17px,2.65vh,25px)}
+.snowflake-decoration{color:#e4f3ea;opacity:.32;font-size:clamp(40px,10vh,100px);line-height:1;transform:rotate(15deg);margin-right:14px;flex:none}
+.snow-hub .snow-book-grid{display:flex;flex-direction:column;justify-content:center;min-height:0;max-height:none;flex:1;gap:clamp(12px,2vh,20px)}
+.snow-hub .snow-book-card.ready{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);border:2px solid #dfc394;border-top:7px solid #b74850;border-radius:16px;background:#faf0db;color:#25463e;box-shadow:0 7px 0 #0e2825;flex:none}
+.snow-hub .snow-book-card.ready:hover{border-color:#f5d69b;border-top-color:#d05d5d;background:#fff7e4}
+.snow-card-art{display:flex;align-items:center;justify-content:center;min-width:0;background:#293e50}
+.snow-hub .snow-card-art img{display:block;width:100%;height:auto;flex:none;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.snow-hub .snow-card-copy{justify-content:center;padding:clamp(15px,2.6vw,42px);gap:clamp(5px,.85vh,11px)}
+.snow-hub .snow-book-card h2{font-weight:900;line-height:1.1;font-size:clamp(25px,min(3.35vw,5.2vh),44px);color:#25483e}
+.snow-hub .snow-book-card h2 [lang=ko]{color:#657d69;font-size:.63em;white-space:nowrap}
+.snow-hub .snow-book-card p{color:#4a665d;font-size:clamp(16px,min(1.65vw,2.5vh),23px);line-height:1.35}
+.snow-hub .snow-book-card p[lang=ko]{font-size:clamp(15px,min(1.4vw,2.25vh),21px)}
+.snow-hub .snow-card-copy strong{display:flex;align-items:center;justify-content:space-between;color:#fff9e5;background:#ab4149;border-radius:9px;padding:clamp(8px,1.1vh,14px) clamp(13px,1.45vw,24px);font-size:clamp(20px,2.7vh,27px);box-shadow:0 3px 0 #78323b;margin-top:clamp(7px,1.25vh,17px)}
+.snow-hub .snow-book-card.pending{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(12px,1.6vw,26px);min-height:0;flex:none;opacity:1;border:1px solid #c3cdb062;border-radius:13px;background:#2b5147;box-shadow:none;padding:clamp(10px,1.6vh,18px) clamp(16px,2vw,32px)}
+.snow-hub .snow-book-card.pending .snow-card-copy{padding:0;gap:3px}
+.snow-hub .snow-book-card.pending h2{font-size:clamp(19px,min(2.2vw,3.5vh),31px);color:#fff2d6}
+.snow-hub .snow-book-card.pending p{font-size:clamp(14px,1.8vh,18px);color:#bed4c2}
+.festive-present{width:clamp(35px,6vh,63px);height:clamp(32px,5vh,53px);position:relative;flex:none;border-radius:4px;background:linear-gradient(90deg,#a23945 0 42%,#f6d191 42% 58%,#a23945 58%);box-shadow:inset 0 -6px #672b3340,0 3px #132f2a}
+.festive-present::before{content:"";position:absolute;left:-5%;top:0;width:110%;height:22%;border-radius:3px;background:linear-gradient(90deg,#c45858 0 43%,#ffe1a3 43% 57%,#c45858 57%)}
+.festive-present::after{content:"";position:absolute;left:28%;top:-23%;width:44%;height:27%;border:3px solid #f8d698;border-radius:70% 70% 30% 30%;transform:rotate(-10deg)}
+@media(orientation:portrait),(max-width:740px){
+ .snow-hub .snow-hub-shell{min-height:100dvh;height:auto}
+ .snow-hub .snow-book-grid{justify-content:flex-start}
+ .snow-hub .snow-book-card.ready{grid-template-columns:1fr}
+ .snow-hub .snow-card-copy{padding:18px}
+ .snow-hub .snowflake-decoration{display:none}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .snow-hub .snow-hub-shell{padding:8px 16px;gap:7px}
+ .snow-hub .snow-book-head h1{font-size:clamp(27px,7.3vh,45px)}
+ .snow-hub .snow-book-head p{font-size:16px;margin-top:3px}
+ .snow-hub .snow-book-grid{gap:9px}
+ .snow-hub .snow-book-card.ready{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);flex:1 1 0;min-height:0}
+ .snow-hub .snow-card-art{min-height:0}
+ .snow-hub .snow-card-art img{max-height:100%;width:100%;height:100%;object-fit:contain}
+ .snow-hub .snow-card-copy{padding:10px 15px}
+ .snow-hub .snow-book-card h2{font-size:clamp(19px,4.3vh,28px)}
+ .snow-hub .snow-book-card p,.snow-hub .snow-book-card p[lang=ko]{font-size:clamp(13px,2.6vh,17px)}
+ .snow-hub .snow-card-copy strong{font-size:17px;margin-top:3px;padding:7px 12px}
+ .snow-hub .snow-book-card.pending{padding:7px 14px}
+}
