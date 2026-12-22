@@ -1,0 +1,55 @@
+/* Jungle-themed book entrance only. The combat screens use their existing styles. */
+html.pixel-battle-page.forest-book-page{background:#142b21}
+body.wild-hub.forest-book{
+ --forest-ink:#fff2d3;--forest-gold:#f6d284;--forest-line:#587754;--forest-muted:#c7d9bc;
+ background:radial-gradient(ellipse at 50% 5%,#35543a 0%,#1c3527 48%,#142b21 100%);color:var(--forest-ink)
+}
+.forest-book .site-shell{
+ width:min(1760px,100%);max-width:none;padding:clamp(10px,1.6vh,22px) clamp(18px,3vw,48px) clamp(18px,2.4vh,30px);
+ min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(9px,1.5vh,20px)
+}
+.forest-book .site-shell .topbar{padding-inline:0;border-color:var(--forest-line);flex:none}
+.forest-book .brand-mark{background:var(--forest-gold);border-color:#fff0b6;color:#2b502d;box-shadow:3px 3px #102119}
+.forest-book .toplink{background:#284633;border-color:#74946b;color:var(--forest-ink);min-height:42px;box-shadow:2px 3px #102119}
+.forest-book .toplink:hover{background:#3c6144}
+.forest-book .breadcrumb{color:var(--forest-muted);margin:0;flex:none}
+.forest-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:none}
+.forest-heading h1{font-size:clamp(29px,min(4.8vw,7.2vh),66px);line-height:1.15;color:var(--forest-gold);text-shadow:3px 3px #0f2117;overflow-wrap:break-word}
+.forest-heading p{font-size:clamp(21px,min(2.4vw,3.4vh),32px);font-weight:800;margin-top:clamp(5px,1vh,12px)}
+.forest-heading p [lang=ko]{font-size:.75em;color:var(--forest-muted)}
+.forest-book .forest-play{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:clamp(51px,8vh,80px);padding:clamp(11px,1.7vh,20px) clamp(17px,2vw,32px);font-size:clamp(19px,min(2.1vw,3.3vh),31px);white-space:nowrap;border-color:#fff0b0;background:#f6cd76;color:#263826;box-shadow:4px 5px #77582d;border-radius:3px}
+.forest-book .forest-play:hover{background:#ffe4a2}
+.forest-book .forest-play:active{transform:translate(2px,2px);box-shadow:2px 3px #77582d}
+/* Keep the entire 3:1 landscape and all six animals visible. */
+.forest-panorama{margin:0;display:flex;flex-direction:column;justify-content:center;flex:1 1 auto;min-height:0;min-width:0}
+.forest-panorama img{width:100%;height:auto;object-fit:contain;aspect-ratio:3 / 1;image-rendering:pixelated;border:3px solid #91a276;border-bottom:0;box-shadow:4px 0 #0f2117}
+.forest-panorama figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#284632;border:3px solid #91a276;border-top:1px solid #91a276;padding:clamp(8px,1.35vh,16px) clamp(13px,2vw,25px);font-size:clamp(16px,min(1.8vw,2.6vh),23px);box-shadow:4px 5px #0f2117;color:var(--forest-ink)}
+.forest-panorama figcaption span:first-child{color:#f6d284;font-weight:800;white-space:nowrap}
+.forest-note{margin:0;padding:clamp(10px,1.4vh,18px) 0;color:var(--forest-muted);font-size:clamp(15px,min(1.5vw,2.3vh),20px);line-height:1.4;flex:none;border-top:1px solid var(--forest-line)}
+.forest-note strong{color:var(--forest-ink)}
+/* On a classroom display, limit the entire composition to the usable
+   height. A 3:1 image still gets its full aspect ratio at lower heights. */
+@media(orientation:landscape) and (min-width:640px) and (min-height:480px){
+ .forest-book .site-shell{width:min(1760px,100%);height:100vh;height:100dvh}
+ .forest-panorama{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;align-content:stretch}
+ .forest-panorama img{height:100%;width:auto;max-width:100%;max-height:100%;border:0;box-shadow:none;aspect-ratio:3 / 1;object-fit:contain}
+ .forest-panorama figcaption{width:100%;border-top:3px solid #91a276}
+ .forest-panorama{flex:1 1 auto}
+}
+@media(orientation:landscape) and (min-width:640px) and (max-height:780px){
+ .forest-book .site-shell{gap:8px}
+ .forest-heading h1{font-size:clamp(24px,min(4.2vw,6.8vh),46px)}
+ .forest-heading p{font-size:clamp(16px,3.4vh,22px);margin-top:4px}
+ .forest-note{font-size:clamp(13px,2.5vh,16px);padding:7px 0}
+ .forest-panorama figcaption{padding:7px 12px;font-size:clamp(14px,2.6vh,18px)}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .forest-intro{flex-direction:column;align-items:stretch;gap:16px}
+ .forest-book .forest-play{justify-content:space-between;white-space:normal}
+ .forest-panorama{flex:none}
+ .forest-panorama figcaption{align-items:flex-start;flex-direction:column;gap:3px}
+ .forest-book .site-shell .topbar{flex-wrap:wrap;gap:8px}
+ .forest-book .brand{font-size:17px}
+ .forest-book .top-actions{gap:6px}
+ .forest-book .toplink{font-size:14px}
+}
