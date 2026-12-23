@@ -147,7 +147,7 @@ body[data-delivery-phase] .delivery-shell{--cabinet-red:#743328;--brass:#e3b46e;
 .race-round{color:#ffdd98}
 .delivery-stage{border:clamp(4px,.55vw,9px) solid #773a2a;border-radius:clamp(14px,1.6vw,26px);background:#ca9864;box-shadow:0 7px 0 #4d2a21,0 14px 24px #633e2c32,inset 0 0 0 2px #f5d69e;isolation:isolate}
 .delivery-track{position:relative;isolation:isolate;grid-template-columns:minmax(64px,11%) minmax(0,1fr) minmax(64px,11%);padding:clamp(8px,1.35vh,18px);padding-top:clamp(26px,calc(18vh - 20px),165px);align-items:stretch;gap:clamp(4px,.6vw,12px);overflow:hidden;background:#d4a16d}
-.arcade-scenery{position:absolute;inset:0;z-index:-2;background:#d8b782 url('../../../assets/delivery/arcade-mural.webp?v=20261220-2') center 43%/cover no-repeat}
+.arcade-scenery{position:absolute;inset:0;z-index:-2;background:#d8b782 url('../../../assets/kawaii/delivery/arcade-mural.webp?v=20261220-2') center 43%/cover no-repeat}
 .arcade-scenery::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#a16e3c26 70%,#9b5b3547 100%);box-shadow:inset 0 0 45px #472b254a}
 .arcade-course{display:flex;flex-direction:column;min-width:0;min-height:0;width:100%;height:min(100%,calc(var(--team-count)*150px + 68px));align-self:end;position:relative;filter:drop-shadow(0 8px 6px #3c211f60)}
 .course-marquee{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#ffdf9e,#be8141 13%,#7e422a 16%,#572a22 77%,#d79859 81%,#ffda8b 94%,#966138);color:#fff6db;border:1px solid #754323;border-radius:12px 12px 2px 2px;padding:clamp(4px,.75vh,9px) clamp(9px,1vw,17px);flex:none;font-size:clamp(11px,1.9vh,21px);font-weight:900;letter-spacing:.065em;text-shadow:0 2px 0 #492617}
@@ -231,3 +231,16 @@ body[data-delivery-phase="question"] .delivery-footer,body[data-delivery-phase="
 body[data-delivery-phase="moving"] .marquee-lights i:nth-child(3n){animation:arcade-lamp 1s ease-in-out infinite alternate}
 @keyframes arcade-lamp{from{box-shadow:0 0 2px #faca82;background:#f6c67c}to{box-shadow:0 0 10px #ffe6ae;background:#fff3c7}}
 @media(prefers-reduced-motion:reduce){body[data-delivery-phase="moving"] .marquee-lights i{animation:none}}
+
+/* A colourful miniature Italian arcade, with the same animated race lanes. */
+body[data-book="pizza"] .delivery-stage{border-color:#ad5945;background:#e6c995}
+body[data-book="pizza"] .delivery-setup-art{background:#f4dfbb}
+body[data-book="pizza"] .delivery-setup-art img{filter:none}
+body[data-book="pizza"] .course-marquee{background:#a74c3a;border-color:#80392d}
+body[data-book="pizza"] .lane-road{background:#f5d7a0;border-bottom:5px solid #c0925c;box-shadow:inset 0 3px 0 #fff2d3}
+body[data-book="pizza"] .delivery-lane:nth-child(even) .lane-road{background:#f0cca0}
+body[data-book="pizza"] .lane-road::after{background:#c0925c;box-shadow:none}
+body[data-book="pizza"] .arcade-base{background:#ab5d46;border-color:#884631}
+body[data-book="pizza"] .destination-plaque{background:#fff0d1;border-color:#b27d53;box-shadow:0 3px 0 #b27d53}
+body[data-book="pizza"] .lane-scooter img{filter:drop-shadow(0 3px 0 #8c5a3444)}
+body[data-book="pizza"] .delivery-destination{filter:none}

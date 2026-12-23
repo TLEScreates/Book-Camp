@@ -3,7 +3,7 @@
 'use strict';
 const ui=document.getElementById('delivery-play');
 const restart=document.getElementById('delivery-restart');
-const path='../../../assets/delivery/';
+const path='../../../assets/kawaii/delivery/';
 const teamColors=['#2479bd','#ce3e32','#287f53','#b47b08','#8644b7','#cc601e'];
 let count=6,distance=6,race=null,phase='setup',selected=new Set(),message='',timer=null,manualEnd=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40,7 +40,7 @@ function track(){
 }
 function quiz(){
  const q=race.question, revealed=phase==='select';
- const image=q.image?`<img class="quiz-ingredient" src="../../../assets/pizza/${q.image}.webp" alt="Mystery pizza topping">`:'';
+ const image=q.image?`<img class="quiz-ingredient" src="../../../assets/kawaii/pizza/${q.image}.webp" alt="Mystery pizza topping">`:'';
  return `<div class="delivery-overlay"><section class="delivery-quiz" aria-label="Question ${race.round}"><div class="delivery-question">${image}<div><span class="difficulty-label ${q.difficulty}">${esc(q.difficulty[0].toUpperCase()+q.difficulty.slice(1))} ${ko(({easy:"쉬움",medium:"보통",hard:"어려움"})[q.difficulty])}</span><h2>${esc(q.q)}</h2><p lang="ko">${esc(q.ko)}</p></div></div>
  <div class="delivery-options">${q.options.map((o,i)=>`<div class="delivery-option ${revealed?(o.correct?'correct':'incorrect'):''}"><span class="option-no">${i+1}</span><span class="option-text"><strong>${esc(o.en)}</strong>${ko(o.ko)}</span>${revealed&&o.correct?'<span class="answer-tick" aria-label="Correct">✓</span>':''}</div>`).join('')}</div>
  ${revealed?`<div class="delivery-award"><div class="award-heading"><h3>Which teams got it right? ${ko('어떤 팀이 맞혔나요?')}</h3><div class="award-shortcuts">${btn('all','All correct')}${btn('clear','Clear')}</div></div><div class="delivery-team-grid" style="--count:${race.teams.length}">${race.teams.map(t=>chip(t,selected.has(t.id))).join('')}</div><div class="quiz-actions"><span id="selection-count" aria-live="polite">${selected.size} selected</span>${btn('move',selected.size?'Move scooters →':'Continue — no points','id="move-scooters"','primary')}</div></div>`:`<div class="quiz-actions"><span>Write 1, 2, 3 or 4. ${ko('정답 번호를 쓰세요.')}</span>${btn('reveal','Reveal answer →','','primary')}</div>`}

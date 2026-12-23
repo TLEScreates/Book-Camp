@@ -3,7 +3,7 @@
 (()=>{
  'use strict';
  const play=document.getElementById('touch-play'),restart=document.getElementById('touch-restart');
- const core=TouchCore,ingredients=PizzaCore.ingredients,byId=PizzaCore.byId,A='../../../assets/pizza/';
+ const core=TouchCore,ingredients=PizzaCore.ingredients,byId=PizzaCore.byId,A='../../../assets/kawaii/pizza/';
  const COUNTDOWN_MS=3000,BASE='pan-pizza';
  let phase='setup',ready=false,failed=false,roundCount=10,order=[],roundIndex=0,pieces=[],target=null,timer=null,deadline=0,winnerKey=null,wonAt=-Infinity,scores=[0,0],winningTeam=null;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -2,9 +2,9 @@
 .pizza-hub .game-card .pizza-preview{background:#f8e6d3}
 .pizza-hub .pizza-preview img{inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);filter:drop-shadow(0 4px 4px #7e4a223d)}
 .preview-topping{position:absolute;z-index:2;width:24px;height:24px;background-repeat:no-repeat;background-position:center;background-size:contain}
-.preview-pepperoni{left:44%;top:27%;background-image:url('../../../assets/pizza/pepperoni.webp')}
-.preview-olive{left:53%;top:56%;background-image:url('../../../assets/pizza/olives.webp')}
-.preview-pepper{left:42%;top:57%;background-image:url('../../../assets/pizza/green-peppers.webp')}
+.preview-pepperoni{left:44%;top:27%;background-image:url('../../../assets/kawaii/pizza/pepperoni.webp')}
+.preview-olive{left:53%;top:56%;background-image:url('../../../assets/kawaii/pizza/olives.webp')}
+.preview-pepper{left:42%;top:57%;background-image:url('../../../assets/kawaii/pizza/green-peppers.webp')}
 body[data-pizza-phase]{
  --pizza-red:#ab472f;--pizza-dark:#703420;--pizza-gold:#e6b362;--pizza-warm:#f5e5ce;
  background:#fcfaf5;
@@ -232,7 +232,7 @@ body[data-book="pizza"][data-pizza-phase="memory"] .topbar{
 }
 body[data-book="pizza"] .brand-mark{flex:none;background:#fff1d5}
 body[data-book="pizza"] .brand-mark::before{
- content:"";width:100%;height:100%;background:url('../../../assets/pizza/cheese-pizza.webp') center / contain no-repeat;transform:scale(.83)
+ content:"";width:100%;height:100%;background:url('../../../assets/kawaii/pizza/cheese-pizza.webp') center / contain no-repeat;transform:scale(.83)
 }
 body[data-book="pizza"] .toplink{background:#fff9ec;color:#713025;border-color:#f3cbaa}
 body[data-book="pizza"] .toplink:hover{background:#ffe9cf}
@@ -348,3 +348,27 @@ body[data-book="pizza"] .pizza-finish h2{color:#993227}
  body[data-book="pizza"] .pizza-question .toolbar .secondary{font-size:15px;min-height:43px;padding:8px 12px}
  body[data-book="pizza"] .pizza-question .toolbar .primary{font-size:18px;min-height:43px;padding:9px 12px;min-width:135px}
 }
+
+/* Kawaii pizzeria: warm paper, tomato red and soft basil green. */
+body[data-book="pizza"]{
+ --ink:#3e302b;--muted:#685043;--paper:#fff5e7;--line:#e0aa93;
+ background-color:#fff5e7;
+ background-image:repeating-linear-gradient(0deg,#cf645321 0 44px,transparent 44px 88px),
+ repeating-linear-gradient(90deg,#cf645321 0 44px,transparent 44px 88px);
+}
+body[data-book="pizza"] .topbar,
+body[data-book="pizza"][data-pizza-phase="memory"] .topbar{background:#b74b3d;border-color:#a33c32;box-shadow:none}
+body[data-book="pizza"] .book-intro{background:#fff5e7;box-shadow:none}
+body[data-book="pizza"] .pizza-hub .game-card{background:#fff8ed;border-color:#dfa88d;box-shadow:0 4px 0 #e2b79d}
+body[data-book="pizza"] .pizza-hub .game-card:nth-child(1) .pizza-preview{background:#f6d7ac}
+body[data-book="pizza"] .pizza-hub .game-card:nth-child(2) .pizza-preview{background:#f5ccb7}
+body[data-book="pizza"] .pizza-hub .game-card:nth-child(3) .pizza-preview{background:#dce7cb!important}
+body[data-book="pizza"] .pizza-hub .pizza-preview img{filter:none}
+body[data-book="pizza"] .ingredient-art{background:#f7e2c8}
+body[data-book="pizza"] .ingredient-card{box-shadow:0 3px 0 #e6bb9e}
+body[data-book="pizza"] .ingredient-art img{object-fit:contain}
+body[data-book="pizza"] .question-pizza-area{background:#fae4ca;background-image:none;box-shadow:none}
+body[data-book="pizza"] .pizza-canvas .pizza-base{filter:drop-shadow(0 5px 0 #bd88572e)}
+body[data-book="pizza"] .pizza-canvas .topping-sprite:not(.restored){filter:none}
+body[data-book="pizza"] .time-setup-art{background:#f8dfc4}
+body[data-book="pizza"] .time-setup-art img{filter:none}

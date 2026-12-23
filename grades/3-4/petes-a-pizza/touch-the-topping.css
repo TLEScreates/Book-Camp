@@ -225,3 +225,9 @@
  .touch-final-scores .score-total{font-size:42px}
 }
 @media(prefers-reduced-motion:reduce){.score-pop{animation:none}}
+
+/* Match the illustrated pizza and toppings while retaining touch targets. */
+body[data-book="pizza"] .touch-setup-art{background:#f6dfc6}
+body[data-book="pizza"] .touch-base{filter:drop-shadow(0 5px 0 #bd885740)}
+body[data-book="pizza"] .touch-piece img{filter:none}
+body[data-book="pizza"] .touch-setup{background:#fff6e8}

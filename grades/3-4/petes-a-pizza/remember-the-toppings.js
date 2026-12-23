@@ -1,7 +1,7 @@
 /* A teacher-led memory game. All media files are bundled and work offline. */
 (() => {
  'use strict';
- const A='../../../assets/pizza/';
+ const A='../../../assets/kawaii/pizza/';
  const core=PizzaCore, ingredients=core.ingredients, byId=core.byId;
  const play=document.getElementById('pizza-play'), restart=document.getElementById('pizza-restart');
  const MEMORY_DURATION=10000, ANSWER_TIMES=[20,30,40];

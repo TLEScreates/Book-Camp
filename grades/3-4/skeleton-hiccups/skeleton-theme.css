@@ -1,5 +1,4 @@
-/* Skeleton Hiccups: a friendly moonlit museum. The actual dig-site art is
-   preserved for Bone Trouble; only its interface uses the book palette. */
+/* Skeleton Hiccups: a whimsical moonlit storybook museum. */
 body[data-book="skeleton"]{
   --ink:#faf6ff;--muted:#d2c9e5;--purple:#f5ba65;--lavender:#393052;
   --green:#a8e7c2;--mint:#253e3d;--line:#54466e;--paper:#302744;
@@ -24,7 +23,7 @@ body[data-book="skeleton"] .brand-mark{
   flex:none;background:#4f4169;color:#f8d087;
 }
 body[data-book="skeleton"] .brand-mark::before{
-  content:"";width:100%;height:100%;background:url('../../../assets/bones/skull.webp') center / 75% 75% no-repeat;
+  content:"";width:100%;height:100%;background:url('../../../assets/kawaii/bones/skull.webp') center / 75% 75% no-repeat;
   background-size:contain;transform:scale(.76);
 }
 body[data-book="skeleton"] .toplink,
@@ -91,7 +90,7 @@ body[data-book="skeleton"] .setting-button{color:#fff7ff;background:#443657;bord
 body[data-book="skeleton"] .setting-button[aria-pressed=true]{background:#f6ce95;color:#3c2a43;border-color:#eeb968}
 body[data-book="skeleton"] .end-screen .end-mark{color:#ffcf84}
 body[data-book="skeleton"][data-game="bone-trouble"]{
-  background:#8c562f url('../../../assets/dig-site.webp') center center / cover no-repeat fixed;
+  background:#8c562f url('../../../assets/kawaii/dig-site.webp') center center / cover no-repeat fixed;
 }
 body[data-book="skeleton"][data-game="bone-trouble"] .topbar{margin-top:0}
 body[data-book="skeleton"][data-game="bone-trouble"] .round-prompt,
@@ -116,4 +115,39 @@ body[data-book="skeleton"] .site-shell{min-height:100vh;padding-top:13px}
 body[data-book="skeleton"] .site-shell .topbar{margin-top:0}
 @media(max-width:800px){
   body[data-book="skeleton"] .site-shell{padding-top:8px}
+}
+
+/* Soft, flat storybook surfaces; all quiz and archaeological layouts stay intact. */
+body[data-book="skeleton"]{
+ --ink:#fff5ef;--muted:#ded0e7;--paper:#392e4b;--line:#6c597e;
+ background-color:#292138;
+ background-image:radial-gradient(circle at 12% 20%,#eac78c70 0 1.5px,transparent 2px),
+ radial-gradient(circle at 83% 66%,#cab4e97a 0 1.5px,transparent 2px);
+ background-size:173px 159px,219px 197px;
+ color:var(--ink);
+}
+body[data-book="skeleton"] .book-intro{background:#493857;border-color:#7c6490;box-shadow:none}
+body[data-book="skeleton"] .book-intro .mini{filter:none}
+body[data-book="skeleton"] .game-card{background:#3b304e;border-color:#766186;box-shadow:0 4px 0 #20192e}
+body[data-book="skeleton"] .game-card:nth-child(1) .preview{background:#e5d5ed}
+body[data-book="skeleton"] .game-card:nth-child(2) .preview{background:#f3dfb8}
+body[data-book="skeleton"] .game-card:nth-child(3) .preview{background:#cde4d5}
+body[data-book="skeleton"] .image-panel,body[data-book="skeleton"] .pair-card{background:#e9daed;border-color:#aa94c1}
+body[data-book="skeleton"] .setup-art{background:#e5d5ed}
+body[data-book="skeleton"] .setup-art img{filter:none}
+body[data-book="skeleton"] .progress-fill{background:#e7b774}
+body[data-book="skeleton"] .choice{background:#483854;border-color:#79648b;box-shadow:none}
+body[data-book="skeleton"] .choice.correct{background:#28594a;border-color:#9addb0}
+body[data-book="skeleton"] .topbar{box-shadow:none;background:#382b47}
+body[data-book="skeleton"][data-game="bone-trouble"]{background:#cda47c url('../../../assets/kawaii/dig-site.webp') center / cover no-repeat fixed}
+body[data-book="skeleton"][data-game="bone-trouble"] .fossil-object img{filter:drop-shadow(0 3px 0 #8b60383b)}
+body[data-book="skeleton"] .image-panel img,
+body[data-book="skeleton"] .pair-card img{object-fit:contain}
+body[data-book="skeleton"][data-game="bone-trouble"] .game-head h1{
+ color:#352943;text-shadow:none;background:#fff1d7;border:1px solid #a97852;
+ border-radius:12px;padding:4px 14px
+}
+body[data-book="skeleton"][data-game="bone-trouble"] .fossil .tag{background:#fff0d1}
+body[data-book="skeleton"][data-game="bone-trouble"] .fossil-object img{
+ filter:drop-shadow(0 1px 1px #67401d80) drop-shadow(0 3px 0 #8b603850)
 }

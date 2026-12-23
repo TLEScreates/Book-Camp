@@ -82,3 +82,17 @@ html[data-hub-theme="dark"] .story-snowman{--tile-paper:#263c50;--tile-ink:#e5f4
 @media(max-width:760px){.story-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.shelf-heading h1 [lang=ko]{display:block;margin:6px 0 0}.shelf-heading p [lang=ko]{display:block;margin:4px 0}.story-art{height:clamp(125px,24vw,195px)}}
 @media(max-width:490px){.story-shelf{grid-template-columns:1fr;gap:12px}.story-card{display:grid;grid-template-columns:41% 59%;min-height:166px}.story-art{height:100%;min-height:166px;border-bottom:0;border-right:1px solid var(--tile-line)}.story-day{top:7px;left:7px;padding:4px 8px;font-size:12px}.story-copy{gap:7px;padding:12px}.story-copy h2{font-size:20px}.story-copy p{font-size:14px}.story-link{font-size:16px;padding-top:6px}}
 @media(orientation:landscape) and (max-height:570px) and (min-width:900px){.story-shelf{grid-template-columns:repeat(5,minmax(0,1fr))}.camp-grade-hub .site-shell{gap:8px;padding-top:5px;padding-bottom:55px}.shelf-heading{padding-top:0}.shelf-heading h1{font-size:clamp(28px,6.5vh,38px)}.shelf-heading p{font-size:15px;margin-top:4px}.story-art{height:clamp(82px,24vh,145px)}.story-copy{padding:8px;gap:4px}.story-copy h2{font-size:clamp(15px,3.5vh,20px);min-height:2.2em}.story-copy p{font-size:12px}.story-link{font-size:13px;padding-top:5px}.story-day{font-size:11px;top:7px;left:7px}}
+
+/* Junior shelf only; senior shelf and its published artwork are unchanged. */
+body.junior-grade-hub{--shelf-background:#fbf5e9;--shelf-ink:#353b42;--shelf-muted:#52685e;background:var(--shelf-background)}
+html[data-hub-theme="dark"] body.junior-grade-hub{--shelf-background:#202431;--shelf-ink:#fff4e4;--shelf-muted:#c4cec5;background:var(--shelf-background)}
+.junior-grade-hub .story-card .story-art{background:var(--storybook-bg);background-image:none}
+.junior-grade-hub .story-card .story-art::before{display:none}
+.junior-grade-hub .story-skeleton{--storybook-bg:#e5d5ed}
+.junior-grade-hub .story-pizza{--storybook-bg:#f5d0b9}
+.junior-grade-hub .story-animals{--storybook-bg:#d5e6c5}
+.junior-grade-hub .story-cookie{--storybook-bg:#f5e0b3}
+.junior-grade-hub .story-snowman{--storybook-bg:#c6e4ec}
+.junior-story-cover{position:absolute;inset:9% 4% 3%;width:92%;height:88%;display:block;object-fit:contain;object-position:center;image-rendering:auto}
+.junior-grade-hub .story-day{box-shadow:none}
+@media(max-width:490px){.junior-story-cover{inset:12% 4% 3%;height:85%}}

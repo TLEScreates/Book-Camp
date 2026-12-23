@@ -1,7 +1,7 @@
 /* Classroom games: no network calls; all assets and question banks are local. */
 (() => {
 'use strict';
-const ASSET = '../../../assets/';
+const ASSET = '../../../assets/kawaii/';
 const bones = [
  ['skull','Skull','머리뼈'],
  ['ribs','Ribs','갈비뼈'],
@@ -23,8 +23,8 @@ const creatures = [
  ['turtle','Turtle','거북이'],['trex','T. rex','티라노사우루스']
 ].map(([id,en,ko])=>({id,en,ko,src:ASSET+'creatures/'+id+'-skeleton.webp',real:ASSET+'creatures/'+id+'-living.webp'}));
 const fossils = [
- ['skull',382,292],['ribs',377,358],['thigh',384,390],['claw',371,277],['footprint',373,377],
- ['plate',382,347],['vertebra',366,357],['tail',398,193],['horn',344,362],['hand',326,366]
+ ['skull',340,265],['ribs',333,323],['thigh',350,333],['claw',342,241],['footprint',340,334],
+ ['plate',340,300],['vertebra',344,336],['tail',364,171],['horn',313,328],['hand',313,336]
 ].map(([id,width,height])=>({id,width,height,src:ASSET+'fossils/'+id+'.webp'}));
 const modes = {
  'guess-the-bone':{title:'Guess the Bone',pool:bones,preview:bones[1].src,prompt:'What bone is it?',kprompt:'무슨 뼈일까요?',instructions:'Watch the image slowly become clear. Write the number of the answer on your whiteboard.',kinstructions:'그림을 보고 정답 번호를 화이트보드에 쓰세요.',rounds:[6,10,12],def:10},
