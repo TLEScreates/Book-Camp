@@ -38,7 +38,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function shuffle(list,rng=Math.random){let a=[...list];for(let i=a.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
 function pick(list,rng=Math.random){return list[Math.floor(rng()*list.length)]}
 function terrainAt(round,x){return round.terrain[clamp(Math.round(x),0,mapOf(round).width-1)]}
-function createRound(number,rng=Math.random,previous=null,keepLocation=null,oldRound=null,mapId=oldRound?.map?.id||'small'){
+function createRound(number,rng=Math.random,previous=null,keepLocation=null,oldRound=null,mapId=oldRound?.map?.id||'small',teamCount=oldRound?.snowmen?.length||6){
+ teamCount=clamp(Math.round(Number(teamCount)||6),2,6);
  const map=mapConfig(mapId),scale=map.scale;
  const locations=LOCATIONS.filter(x=>x.id!==previous);
  const loc=keepLocation||pick(locations.length?locations:LOCATIONS,rng);
@@ -57,14 +58,15 @@ function createRound(number,rng=Math.random,previous=null,keepLocation=null,oldR
  points.push({x:W-1,y:clamp(slots[5].y+Math.round((rng()-.5)*86),175,420)});
  const terrain=[];let j=0;
  for(let x=0;x<W;x++){while(j<points.length-2&&x>points[j+1].x)j++;const a=points[j],b=points[j+1],t=clamp((x-a.x)/(b.x-a.x),0,1),smooth=t*t*(3-2*t);terrain[x]=Math.round((a.y+(b.y-a.y)*smooth)/2)*2;}
- let order=shuffle([0,1,2,3,4,5],rng);
+ const occupied=Array.from({length:teamCount},(_,i)=>slots[Math.round(i*(slots.length-1)/(teamCount-1))]);
+ let order=shuffle(Array.from({length:teamCount},(_,i)=>i),rng);
  if(oldRound){const old=oldRound.snowmen.slice().sort((a,b)=>a.x-b.x).map(s=>s.id);
   // No group remains in its old lane when the field changes.
   for(let i=0;i<16&&order.some((id,j)=>id===old[j]);i++)order=shuffle(order,rng);
   if(order.some((id,j)=>id===old[j]))order=old.slice(1).concat(old[0]);
  }
  const profile=scale===1?terrain:Array.from({length:map.width},(_,x)=>Math.round(terrain[Math.min(W-1,Math.round(x/scale))]*scale));
- const snowmen=slots.map((s,i)=>{const prev=oldRound&&oldRound.snowmen.find(a=>a.id===order[i]),x=Math.round(s.x*scale);return {id:order[i],x,y:profile[x],hp:prev?prev.hp:HP,shield:prev?prev.shield:false,powers:prev?[...prev.powers]:[]};});
+ const snowmen=occupied.map((s,i)=>{const prev=oldRound&&oldRound.snowmen.find(a=>a.id===order[i]),x=Math.round(s.x*scale);return {id:order[i],x,y:profile[x],hp:prev?prev.hp:HP,shield:prev?prev.shield:false,powers:prev?[...prev.powers]:[]};});
  return {number,loc,map,seed:Math.round(rng()*1000000),terrain:profile,snowmen,gifts:[],giftOwner:null,bonusGranted:false,shot:null,ended:false,melted:null,scorer:null};
 }
 function shuffleField(match,rng=Math.random){
@@ -73,8 +75,9 @@ function shuffleField(match,rng=Math.random){
  match.round=createRound(old.number,rng,old.changeLocation?old.loc.id:null,old.changeLocation?null:old.loc,old);
  return match.round;
 }
-function createMatch(questions,rng=Math.random,mapId='small'){
- return {scores:Array(6).fill(0),round:createRound(1,rng,null,null,null,mapId),deck:makeDeck(questions,rng),questionIndex:0,question:null,queue:[],winner:null,shots:0};
+function createMatch(questions,rng=Math.random,mapId='small',teamCount=6){
+ teamCount=clamp(Math.round(Number(teamCount)||6),2,6);
+ return {scores:Array(teamCount).fill(0),round:createRound(1,rng,null,null,null,mapId,teamCount),deck:makeDeck(questions,rng),questionIndex:0,question:null,queue:[],winner:null,shots:0};
 }
 function makeDeck(questions,rng=Math.random){
  // A mixed deck, with a gentle progression. All 120 appear exactly once.
@@ -144,12 +147,31 @@ function spawnTurnGifts(round,id,rng=Math.random){
    if(candidates.length>=2)break;
   }
  }
- // The five spaced gaps guarantee at least two distant locations. The
+ // Sparse team layouts need additional candidate positions across the open sky.
+ if(candidates.length<2){
+  for(let x=Math.round(60*scale);x<map.width-60*scale;x+=Math.round(25*scale)){
+   if(Math.abs(x-shooter.x)<map.width*.25||candidates.some(g=>Math.abs(g.x-x)<90*scale))continue;
+   for(let y=Math.round(60*scale);y<Math.min(230*scale,terrainAt(round,x)-42*scale);y+=Math.round(15*scale)){
+    if(slots.some(s=>Math.abs(s.x-x)<60*scale&&Math.abs(s.y-65-y)<65*scale))continue;
+    if(canReachGift(round,shooter,x,y)){candidates.push({x,y});break;}
+   }
+   if(candidates.length>=2)break;
+  }
+ }
+ // The spaced gaps provide distant locations. The
  // geometric fallback keeps two visible targets if all sampled arcs fail.
  for(const x of shuffle(gaps,rng)){
   if(candidates.length>=2)break;
   if(Math.abs(x-shooter.x)>=map.width*.25&&!candidates.some(g=>Math.abs(g.x-x)<90*scale)){
    candidates.push({x,y:Math.round(Math.min(120*scale,terrainAt(round,x)-42*scale))});
+  }
+ }
+ if(candidates.length<2){
+  for(let x=Math.round(65*scale);x<map.width-65*scale;x+=Math.round(100*scale)){
+   if(Math.abs(x-shooter.x)>=map.width*.25&&!candidates.some(g=>Math.abs(g.x-x)<90*scale)){
+    candidates.push({x,y:Math.round(Math.min(95*scale,terrainAt(round,x)-70*scale))});
+   }
+   if(candidates.length>=2)break;
   }
  }
  const powers=shuffle(Object.keys(POWERS),rng);
