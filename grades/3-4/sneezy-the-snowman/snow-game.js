@@ -36,15 +36,23 @@ function setPhase(p){phase=p;restart.hidden=!match;ui.dataset.phase=p;}
 function clearBoard(){pointer=null;aim=null;canvas=null;ctx=null;bg=null;active=null;effects=[];deadline=0;acc=0;collectedPower=null;lastSecond=-1;}
 function menu(){
  match=null;clearBoard();setPhase('menu');
- ui.innerHTML='<section class="snow-menu"><div class="snow-menu-heading"><h1>Snowball Fight</h1><p>'+ko('눈싸움')+' · 6 teams · First to 3 points</p></div><div class="snow-menu-preview"><img src="'+artPath+'winter-field.webp?v=20261222-2" alt="Pixel-art snowmen and presents on snowy hills" width="1200" height="450"></div><div class="snow-menu-buttons">'+button('tutorial','How to play','게임 방법')+button('play','Play','시작','gold')+'</div></section>';
+ ui.innerHTML='<section class="snow-menu"><div class="snow-menu-heading"><h1>Snowball Fight</h1><p>'+ko('눈싸움')+' · 6 teams · First to 3 points</p></div><div class="snow-menu-preview"><img src="'+artPath+'winter-field.webp?v=20261223-1" alt="Pixel-art snowmen and presents on snowy hills" width="1200" height="450"></div><div class="snow-menu-buttons">'+button('tutorial','How to play','게임 방법')+button('play','Play','시작','gold')+'</div></section>';
+}
+function mapMenu(){
+ match=null;clearBoard();setPhase('map');
+ ui.innerHTML='<section class="snow-map-menu"><header class="snow-menu-heading"><h1>Choose your map</h1><p>'+ko('맵 크기를 선택하세요')+'</p></header><div class="snow-map-grid">'+Object.values(C.MAPS).map(m=>'<button class="snow-map-card" data-act="choose-map" data-map="'+m.id+'"><canvas id="map-preview-'+m.id+'" width="600" height="225" aria-hidden="true"></canvas><div class="snow-map-copy"><h2>'+m.en+' '+ko(m.ko)+'</h2><p>'+esc(m.description)+' '+ko(m.descriptionKo)+'</p></div></button>').join('')+'</div><div class="snow-map-foot">'+button('menu','‹ Back','뒤로')+'</div></section>';
+ for(const m of Object.values(C.MAPS)){
+  let z=321;const rng=()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296);
+  const r=C.createRound(1,rng,null,C.LOCATIONS[0],null,m.id),c=$('#map-preview-'+m.id).getContext('2d');c.save();c.scale(600/r.map.width,225/r.map.height);A.scene(c,r,{labels:false});c.restore();
+ }
 }
 const tutorialSlides=[
  ['Six teams','여섯 팀','Each team has one snowman with 5 HP. You cannot move your snowman. Team colours stay the same, but positions change after every question.','각 팀의 눈사람은 체력 5로 시작해요. 눈사람은 움직일 수 없어요. 팀 색은 같고 문제마다 위치가 바뀌어요.','field'],
  ['Answer the question','문제를 풀어요','Write 1, 2, 3 or 4 on your whiteboard. Emma teacher reveals the answer and selects the correct teams. Correct teams shoot in random order.','화이트보드에 1, 2, 3, 4 중 하나를 쓰세요. Emma teacher가 정답을 공개해요. 맞힌 팀은 무작위 순서로 눈덩이를 던져요.','quiz'],
  ['Pull, aim, release','당기고 조준하고 놓아요','When your team is called, tap Ready. Drag backwards from your snowman to aim and choose power. Release within 10 seconds. The dots show only the start of the path.','내 팀 차례에 준비 버튼을 누르세요. 눈사람을 뒤로 당겨 방향과 힘을 정해요. 10초 안에 손을 놓으세요. 점선은 시작 방향만 보여 줘요.','aim'],
  ['Melt a snowman','눈사람을 녹여요','A normal direct hit removes 1 HP. At 0 HP the round ends. The team that melts an opponent gets 1 point. Melting your own snowman earns no point.','맞으면 체력이 1 줄어요. 체력이 0이면 라운드가 끝나요. 상대 눈사람을 녹인 팀은 1점을 얻어요. 자기 눈사람을 녹이면 점수가 없어요.','melt'],
- ['Collect presents','선물을 모아요','Hit a present to end your shot and earn an immediate bonus shot with its power. Heal and Shield work right away.','선물을 맞히면 발사가 끝나고 능력이 있는 추가 발사를 바로 얻어요. 회복과 보호막은 바로 사용돼요.','powers'],
- ['First to three','먼저 3점','After a snowman melts, everyone gets 5 HP again and a new battlefield. Points stay. The first team to earn 3 points wins!','눈사람이 녹으면 모두 체력 5로 돌아오고 새 경기장이 나와요. 점수는 그대로예요. 먼저 3점을 얻는 팀이 이겨요!','win']
+ ['Collect presents','선물을 모아요','Two presents appear far away on your turn. Hit one to make the other disappear and earn ONE bonus shot. Heal and Shield work right away.','내 차례에 멀리 선물 두 개가 나타나요. 하나를 맞히면 다른 선물은 사라지고 추가 발사를 한 번 얻어요. 회복과 보호막은 바로 사용돼요.','powers'],
+ ['First to three','먼저 3점','After a snowman melts, everyone gets 5 HP again. The next question changes the battlefield. Points stay. First to 3 wins!','눈사람이 녹으면 모두 체력 5로 돌아와요. 다음 문제에서 경기장이 바뀌어요. 점수는 그대로예요. 먼저 3점을 얻는 팀이 이겨요!','win']
 ];
 function tutorialView(){
  clearBoard();setPhase('tutorial');
@@ -59,24 +67,24 @@ function tutorialView(){
  if(visual==='powers')v='<div class="tutorial-power-grid">'+Object.entries(C.POWERS).map(([key,p])=>'<div class="tutorial-power"><canvas class="tut-gift" data-type="'+key+'" width="48" height="48"></canvas><div><strong>'+esc(p.en)+'</strong>'+ko(p.ko)+'<p>'+esc(p.desc)+ko(p.descKo)+'</p></div></div>').join('')+'</div>';
  if(visual==='win')v='<div class="tutorial-demo"><h3 class="snow-title" style="text-align:center;color:'+C.TEAMS[1].color+'">Team 2 wins!</h3><div class="snow-winner-scores">'+[0,1,2,3,4,5].map(id=>'<div class="snow-winner-score" style="'+tStyle(id)+'">Team '+(id+1)+' · '+[1,3,0,2,0,1][id]+' / 3</div>').join('')+'</div><h3 style="text-align:center">3 / 3 '+ko('3점')+'</h3></div>';
  ui.innerHTML='<section class="snow-tutorial"><header class="tutorial-heading"><div><h1 class="snow-title">'+esc(title)+'</h1><p>'+ko(kt)+'</p></div><span class="snow-tutorial-count">'+(tutorial+1)+' / '+tutorialSlides.length+'</span></header><div class="snow-tutorial-visual">'+v+'</div><div class="snow-tutorial-caption">'+esc(caption)+ko(kcap)+'</div><footer class="tutorial-foot">'+button('tut-back','‹ Back','뒤로')+'<div class="tutorial-dots">'+tutorialSlides.map((_,i)=>'<i class="'+(i===tutorial?'current':'')+'"></i>').join('')+'</div><div>'+button('play','Skip','건너뛰기')+button(tutorial===tutorialSlides.length-1?'play':'tut-next',tutorial===tutorialSlides.length-1?'Play →':'Next →',tutorial===tutorialSlides.length-1?'시작':'다음','gold')+'</div></footer></section>';
- if(visual==='field'||visual==='aim'){let z=31;const r=C.createRound(1,()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296));r.loc=C.LOCATIONS[0];C.addGift(r,()=>.42);const s=r.snowmen[2],p=C.muzzle(s);A.scene($('#tutorial-field').getContext('2d'),r,{active:visual==='aim'?s.id:null,aim:visual==='aim'?{x:p.x-75,y:p.y+65}:null,seconds:visual==='aim'?8:null});}
+ if(visual==='field'||visual==='aim'){let z=31;const r=C.createRound(1,()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296));r.loc=C.LOCATIONS[0];const s=r.snowmen[2],p=C.muzzle(s);C.spawnTurnGifts(r,s.id);A.scene($('#tutorial-field').getContext('2d'),r,{active:visual==='aim'?s.id:null,aim:visual==='aim'?{x:p.x-75,y:p.y+65}:null,seconds:visual==='aim'?8:null});}
  document.querySelectorAll('.tut-snowman').forEach(el=>paintSnowman(el,1,Number(el.dataset.hp)));
  document.querySelectorAll('.tut-gift').forEach(el=>{const c=el.getContext('2d');c.scale(1.3,1.3);A.gift(c,{x:18,y:20,type:el.dataset.type},{label:false});});
 }
 function paintSnowman(el,id,hp=5){const c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);c.save();c.scale(1.26,1.26);A.drawSnowman(c,{id,x:el.width/2.52,y:el.height/1.26-5,hp,shield:false},{labels:false});c.restore();}
-function start(){
- clearBoard();match=C.createMatch(Q);setPhase('ready');mount();renderReady(true);sfx('correct');
+function start(mapId){
+ clearBoard();match=C.createMatch(Q,Math.random,mapId);setPhase('ready');mount();renderReady(true);sfx('correct');
 }
 function mount(){
- ui.innerHTML='<section class="snow-battle"><div class="snow-round-line"><div class="round-name" id="round-name"></div><div class="round-place" id="round-place"></div><div class="snow-turn-status" id="snow-footer"></div></div><div id="scores" class="snow-scoreboard" aria-label="Team scores and life"></div><div class="snow-field" id="snow-field"><canvas id="arena" width="1200" height="450" aria-label="Snowball battlefield. Pull back from the active snowman and release to fire."></canvas><div id="snow-toast" class="snow-toast" role="status" hidden></div></div><div class="snow-overlay" id="snow-overlay" hidden></div></section>';
+ ui.innerHTML='<section class="snow-battle"><div class="snow-round-line"><div class="round-name" id="round-name"></div><div class="round-place" id="round-place"></div><div class="snow-turn-status" id="snow-footer"></div></div><div id="scores" class="snow-scoreboard" aria-label="Team scores and life"></div><div class="snow-field" id="snow-field"><canvas id="arena" width="'+match.round.map.width+'" height="'+match.round.map.height+'" aria-label="Snowball battlefield. Pull back from the active snowman and release to fire."></canvas><div id="snow-toast" class="snow-toast" role="status" hidden></div></div><div class="snow-overlay" id="snow-overlay" hidden></div></section>';
  canvas=$('#arena');ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerCancel);canvas.addEventListener('lostpointercapture',pointerCancel);
  makeBackground();updateScores();updateRoundLine();
 }
-function makeBackground(){bg=document.createElement('canvas');bg.width=C.W;bg.height=C.H;A.backdrop(bg.getContext('2d'),match.round);}
+function makeBackground(){bg=document.createElement('canvas');bg.width=match.round.map.width;bg.height=match.round.map.height;A.backdrop(bg.getContext('2d'),match.round);}
 function updateRoundLine(){
  $('#round-name').textContent='ROUND '+match.round.number;
- $('#round-place').innerHTML=esc(match.round.loc.en)+' '+ko(match.round.loc.ko)+' · '+(match.questionIndex?'Q '+match.questionIndex+' / '+Q.length:'First to 3');
+ $('#round-place').innerHTML=esc(match.round.map.en)+' · '+esc(match.round.loc.en)+' '+ko(match.round.loc.ko)+' · '+(match.questionIndex?'Q '+match.questionIndex+' / '+Q.length:'First to 3');
 }
 function scoreCard(id){
  const s=match.round.snowmen.find(x=>x.id===id);const hasPower=s.powers.length>0;let effect=s.shield?'Shield':hasPower?C.POWERS[s.powers[0]].en:'';
@@ -114,7 +122,7 @@ function beginTurns(ids){
 function nextTurn(){
  active=null;aim=null;pointer=null;deadline=0;collectedPower=null;$('#snow-field').classList.remove('aiming');
  if(!match.queue.length){renderReady();return;}
- active=match.queue.shift();setPhase('turn');updateScores();
+ active=match.queue.shift();C.spawnTurnGifts(match.round,active);$('#snow-toast').hidden=true;setPhase('turn');updateScores();
  const s=match.round.snowmen.find(x=>x.id===active);
  let grant=s.powers.length?'<p style="color:#ffdb83">◆ '+esc(C.POWERS[s.powers[0]].en)+' '+ko(C.POWERS[s.powers[0]].descKo)+'</p>':'';
  setFooter('Next team is ready.','다음 팀 차례예요!');
@@ -130,25 +138,25 @@ function readyShot(bonus=false){
 }
 function fieldPoint(e){
  const r=canvas.getBoundingClientRect();
- return {x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};
+ return {x:(e.clientX-r.left)*match.round.map.width/r.width,y:(e.clientY-r.top)*match.round.map.height/r.height};
 }
 function pointerDown(e){
  if(phase!=='aim'||pointer!==null||performance.now()>=deadline)return;
  const s=match.round.snowmen.find(x=>x.id===active),p=C.muzzle(s),q=fieldPoint(e);
- if(Math.hypot(q.x-s.x,q.y-(s.y-29*C.snowSize(s)))>54){toast('Touch Team '+(active+1)+'’s snowman!',1300);return;}
+ if(Math.hypot(q.x-s.x,q.y-(s.y-29*C.snowSize(s)))>Math.max(54,36*match.round.map.scale)){toast('Touch Team '+(active+1)+'’s snowman!',1300);return;}
  e.preventDefault();pointer={id:e.pointerId,x:q.x,y:q.y};aim={...p};try{canvas.setPointerCapture(e.pointerId);}catch(err){}
 }
 function pointerMove(e){
  if(phase!=='aim'||pointer===null||e.pointerId!==pointer.id)return;e.preventDefault();
  const q=fieldPoint(e),s=match.round.snowmen.find(x=>x.id===active),p=C.muzzle(s);
- let dx=q.x-pointer.x,dy=q.y-pointer.y,len=Math.hypot(dx,dy);if(len>C.MAX_PULL){dx*=C.MAX_PULL/len;dy*=C.MAX_PULL/len;}
+ let dx=q.x-pointer.x,dy=q.y-pointer.y,len=Math.hypot(dx,dy);const limit=match.round.map.maxPull;if(len>limit){dx*=limit/len;dy*=limit/len;}
  aim={x:p.x+dx,y:p.y+dy};
 }
 function pointerCancel(e){if(pointer!==null&&(!e||e.pointerId===pointer.id)){pointer=null;aim=null;}}
 function pointerUp(e){
  if(phase!=='aim'||pointer===null||e.pointerId!==pointer.id)return;
  if(performance.now()>=deadline){pointerCancel(e);return;}
- pointerMove(e);const s=match.round.snowmen.find(x=>x.id===active),p=C.muzzle(s),v=aim?C.vectorFor(aim.x-p.x,aim.y-p.y):null;
+ pointerMove(e);const s=match.round.snowmen.find(x=>x.id===active),p=C.muzzle(s),v=aim?C.vectorFor(aim.x-p.x,aim.y-p.y,match.round.map):null;
  pointer=null;aim=null;
  try{canvas.releasePointerCapture(e.pointerId);}catch(err){}
  if(!v)return;
@@ -170,13 +178,13 @@ function applyEvents(ev){
  if(ev.some(e=>['hit','blocked','gift','melt'].includes(e.type)))updateScores();
 }
 function finishTurn(timedOut=false){
- aim=null;pointer=null;deadline=0;setPhase('settling');$('#snow-field').classList.remove('aiming');
+ C.clearGifts(match.round);aim=null;pointer=null;deadline=0;setPhase('settling');$('#snow-field').classList.remove('aiming');
  setFooter(timedOut?'Time is up!':match.round.ended?'Snowman melted!':shotResult||'Turn complete.',timedOut?'시간 초과!':match.round.ended?'눈사람이 녹았어요!':collectedPower?'추가 발사!':'차례 끝!');
  if(timedOut)sfx('tick');settleAt=performance.now()+(match.round.ended?1150:collectedPower?700:timedOut?850:950);
 }
 function afterSettling(){
  if(match.round.ended){C.settle(match);updateScores();showRoundResult();}
- else if(collectedPower){C.advanceTurn(match,Math.random,false);readyShot(true);}
+ else if(collectedPower){C.advanceTurn(match);readyShot(true);}
  else {C.advanceTurn(match);nextTurn();}
 }
 function scoreSummary(){return '<div class="snow-winner-scores">'+[0,1,2,3,4,5].map(id=>'<div class="snow-winner-score" style="'+tStyle(id)+'">Team '+(id+1)+' · '+match.scores[id]+' / 3</div>').join('')+'</div>';}
@@ -208,7 +216,8 @@ function frame(now){
 ui.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;unlock();const act=b.dataset.act;
  if(act==='menu'){menu();return;}
- if(act==='play'&&['menu','tutorial','won'].includes(phase)){start();return;}
+ if(act==='play'&&['menu','tutorial','won'].includes(phase)){mapMenu();return;}
+ if(act==='choose-map'&&phase==='map'&&C.MAPS[b.dataset.map]){start(b.dataset.map);return;}
  if(act==='tutorial'&&phase==='menu'){tutorial=0;tutorialView();return;}
  if(act==='tut-back'&&phase==='tutorial'){if(tutorial>0){tutorial--;tutorialView();}else menu();return;}
  if(act==='tut-next'&&phase==='tutorial'){tutorial=Math.min(tutorial+1,tutorialSlides.length-1);tutorialView();return;}

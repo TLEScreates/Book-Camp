@@ -1,6 +1,16 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SnowCore=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const W=1200,H=450,GRAVITY=690,HP=5,GOAL=3,TURN_SECONDS=10,MAX_PULL=110,MAX_SPEED=1040,MIN_SPEED=145,BLAST_RADIUS=135;
+const MAPS={
+ small:{id:'small',en:'Small',ko:'작은 맵',scale:1,description:'Close-range battles',descriptionKo:'가까운 거리'},
+ medium:{id:'medium',en:'Medium',ko:'중간 맵',scale:1.5,description:'More space to aim',descriptionKo:'더 넓은 경기장'},
+ large:{id:'large',en:'Large',ko:'큰 맵',scale:2,description:'Long-range battles',descriptionKo:'먼 거리'}
+};
+function mapConfig(id='small'){
+ const m=MAPS[id]||MAPS.small,scale=m.scale;
+ return {...m,width:Math.round(W*scale),height:Math.round(H*scale),maxPull:MAX_PULL*Math.sqrt(scale),maxSpeed:MAX_SPEED*Math.sqrt(scale),minSpeed:MIN_SPEED*Math.sqrt(scale)};
+}
+function mapOf(round){return round?.map||mapConfig();}
 const TEAMS=[
  {color:'#ff6b7b',dark:'#9b334b',light:'#ffced2',name:'Red',ko:'빨강'},
  {color:'#58b9ff',dark:'#2661a5',light:'#b9edff',name:'Blue',ko:'파랑'},
@@ -27,8 +37,9 @@ const LOCATIONS=[
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function shuffle(list,rng=Math.random){let a=[...list];for(let i=a.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
 function pick(list,rng=Math.random){return list[Math.floor(rng()*list.length)]}
-function terrainAt(round,x){return round.terrain[clamp(Math.round(x),0,W-1)]}
-function createRound(number,rng=Math.random,previous=null,keepLocation=null,oldRound=null){
+function terrainAt(round,x){return round.terrain[clamp(Math.round(x),0,mapOf(round).width-1)]}
+function createRound(number,rng=Math.random,previous=null,keepLocation=null,oldRound=null,mapId=oldRound?.map?.id||'small'){
+ const map=mapConfig(mapId),scale=map.scale;
  const locations=LOCATIONS.filter(x=>x.id!==previous);
  const loc=keepLocation||pick(locations.length?locations:LOCATIONS,rng);
  const heights=shuffle([194,231,274,315,359,402],rng);
@@ -52,18 +63,18 @@ function createRound(number,rng=Math.random,previous=null,keepLocation=null,oldR
   for(let i=0;i<16&&order.some((id,j)=>id===old[j]);i++)order=shuffle(order,rng);
   if(order.some((id,j)=>id===old[j]))order=old.slice(1).concat(old[0]);
  }
- const snowmen=slots.map((s,i)=>{const prev=oldRound&&oldRound.snowmen.find(a=>a.id===order[i]);return {id:order[i],x:s.x,y:terrain[s.x],hp:prev?prev.hp:HP,shield:prev?prev.shield:false,powers:prev?[...prev.powers]:[]};});
- return {number,loc,seed:Math.round(rng()*1000000),terrain,snowmen,gifts:[],sinceGift:0,shot:null,ended:false,melted:null,scorer:null};
+ const profile=scale===1?terrain:Array.from({length:map.width},(_,x)=>Math.round(terrain[Math.min(W-1,Math.round(x/scale))]*scale));
+ const snowmen=slots.map((s,i)=>{const prev=oldRound&&oldRound.snowmen.find(a=>a.id===order[i]),x=Math.round(s.x*scale);return {id:order[i],x,y:profile[x],hp:prev?prev.hp:HP,shield:prev?prev.shield:false,powers:prev?[...prev.powers]:[]};});
+ return {number,loc,map,seed:Math.round(rng()*1000000),terrain:profile,snowmen,gifts:[],giftOwner:null,bonusGranted:false,shot:null,ended:false,melted:null,scorer:null};
 }
 function shuffleField(match,rng=Math.random){
  const old=match.round;
  if(old.ended||old.shot)return old;
- match.round=createRound(old.number,rng,null,old.loc,old);
- for(let i=0;i<2;i++)addGift(match.round,rng);
+ match.round=createRound(old.number,rng,old.changeLocation?old.loc.id:null,old.changeLocation?null:old.loc,old);
  return match.round;
 }
-function createMatch(questions,rng=Math.random){
- return {scores:Array(6).fill(0),round:createRound(1,rng),deck:makeDeck(questions,rng),questionIndex:0,question:null,queue:[],winner:null,shots:0};
+function createMatch(questions,rng=Math.random,mapId='small'){
+ return {scores:Array(6).fill(0),round:createRound(1,rng,null,null,null,mapId),deck:makeDeck(questions,rng),questionIndex:0,question:null,queue:[],winner:null,shots:0};
 }
 function makeDeck(questions,rng=Math.random){
  // A mixed deck, with a gentle progression. All 120 appear exactly once.
@@ -78,35 +89,78 @@ function nextQuestion(match,rng=Math.random){if(!match.deck.length)return null;
 function qualify(match,ids,rng=Math.random){
  match.queue=shuffle([...new Set(ids)].filter(id=>match.round.snowmen.some(s=>s.id===id&&s.hp>0)),rng);return match.queue;
 }
-function nextRound(match,rng=Math.random){
- match.round=createRound(match.round.number+1,rng,match.round.loc.id);match.queue=[];return match.round;
+function nextRound(match){
+ // Reset HP and powers without relocating anyone until the next question.
+ const old=match.round;
+ match.round={...old,number:old.number+1,changeLocation:true,snowmen:old.snowmen.map(s=>({...s,hp:HP,shield:false,powers:[]})),gifts:[],giftOwner:null,bonusGranted:false,shot:null,ended:false,melted:null,scorer:null,settled:false};
+ match.queue=[];return match.round;
 }
-function addGift(round,rng=Math.random){
- if(round.gifts.length>=3)return null;
+function giftRadius(round){return 22*Math.sqrt(mapOf(round).scale);}
+function clearGifts(round){round.gifts=[];round.giftOwner=null;}
+function canReachGift(round,shooter,x,y){
+ const map=mapOf(round),p=muzzle(shooter),factor=Math.sqrt(map.scale);
+ // Sample real ballistic arcs; require a legal drag and clear terrain.
+ // A target may be far away, but must be possible to hit.
+ for(let t=.35*factor;t<3.7*factor;t+=.075*factor){
+  const vx=(x-p.x)/t,vy=(y-p.y-.5*GRAVITY*t*t)/t,speed=Math.hypot(vx,vy);
+  const pull=(speed-map.minSpeed)/(map.maxSpeed-map.minSpeed)*map.maxPull;
+  if(pull<9*map.scale||pull>map.maxPull)continue;
+  const dx=-vx/speed*pull,dy=-vy/speed*pull;
+  if(p.x+dx<0||p.x+dx>map.width||p.y+dy<0||p.y+dy>map.height)continue;
+  let clear=true;
+  for(let z=.045;z<t-.04;z+=.045){
+   const bx=p.x+vx*z,by=p.y+vy*z+.5*GRAVITY*z*z;
+   if(by>=terrainAt(round,bx)-6 || round.snowmen.some(s=>s.id!==shooter.id&&collision(s,{x:bx,y:by,age:z},shooter.id))){clear=false;break;}
+  }
+  if(clear)return true;
+ }
+ return false;
+}
+function spawnTurnGifts(round,id,rng=Math.random){
+ clearGifts(round);round.giftOwner=id;round.bonusGranted=false;
+ const map=mapOf(round),scale=map.scale,shooter=round.snowmen.find(s=>s.id===id);
+ if(!shooter)return [];
  const slots=round.snowmen.slice().sort((a,b)=>a.x-b.x);
  const gaps=slots.slice(0,-1).map((s,i)=>Math.round((s.x+slots[i+1].x)/2));
- let pos=null;
- for(let i=0;i<28;i++){
-  const x=clamp(pick(gaps,rng),90,W-90);
-  if(slots.some(s=>Math.abs(s.x-x)<82))continue;
-  const maxY=Math.min(204,terrainAt(round,x)-40);
-  const y=Math.round(68+rng()*Math.max(1,maxY-68));
-  if(!round.gifts.some(g=>Math.hypot(g.x-x,g.y-y)<90)){pos={x,y};break;}
+ // Always at least a quarter of the entire battlefield away horizontally.
+ // Sample distinct gaps, so both icons stay clear of the active snowman.
+ const candidates=[];
+ for(const x of gaps){
+  if(Math.abs(x-shooter.x)<map.width*.25)continue;
+  const high=Math.min(214*scale,terrainAt(round,x)-42*scale);
+  for(const f of shuffle([0,.24,.48,.72,1],rng)){
+   const y=Math.round(66*scale+f*(high-66*scale));
+   if(canReachGift(round,shooter,x,y)){candidates.push({x,y});break;}
+  }
  }
- if(!pos)return null;
- const kinds=Object.keys(POWERS).filter(k=>!round.gifts.some(g=>g.type===k));
- const gift={id:round.seed+'-'+round.sinceGift+'-'+Math.floor(rng()*100000),...pos,type:pick(kinds,rng)};
- round.gifts.push(gift);return gift;
+ // Wide open sky fallback for unusual terrain or limited drag space.
+ // Keep the same minimum horizontal separation, even on the small map.
+ if(candidates.length<2){
+  for(let x=Math.round(95*scale);x<map.width-95*scale;x+=Math.round(47*scale)){
+   if(Math.abs(x-shooter.x)<map.width*.25||candidates.some(g=>Math.abs(g.x-x)<90*scale)||slots.some(s=>Math.abs(s.x-x)<60*scale))continue;
+   for(const y of [90,120,150,180].map(n=>Math.round(n*scale))){
+    if(y+42*scale<terrainAt(round,x)&&canReachGift(round,shooter,x,y)){candidates.push({x,y});break;}
+   }
+   if(candidates.length>=2)break;
+  }
+ }
+ // The five spaced gaps guarantee at least two distant locations. The
+ // geometric fallback keeps two visible targets if all sampled arcs fail.
+ for(const x of shuffle(gaps,rng)){
+  if(candidates.length>=2)break;
+  if(Math.abs(x-shooter.x)>=map.width*.25&&!candidates.some(g=>Math.abs(g.x-x)<90*scale)){
+   candidates.push({x,y:Math.round(Math.min(120*scale,terrainAt(round,x)-42*scale))});
+  }
+ }
+ const powers=shuffle(Object.keys(POWERS),rng);
+ round.gifts=shuffle(candidates,rng).slice(0,2).map((g,i)=>({...g,type:powers[i],id:round.seed+'-'+id+'-'+i}));
+ return round.gifts;
 }
-function advanceTurn(match,rng=Math.random,refill=true){
- match.shots++;
- if(!refill)return;
- match.round.sinceGift++;
- if(match.round.sinceGift>=3){match.round.sinceGift=0;addGift(match.round,rng);}
-}
-function vectorFor(dx,dy){
- // Drag in the opposite direction to launch. Power caps at a 110px pull.
- const len=Math.hypot(dx,dy);if(len<9)return null;const power=clamp(len/MAX_PULL,.06,1),speed=MIN_SPEED+power*(MAX_SPEED-MIN_SPEED);
+function advanceTurn(match){match.shots++;}
+function vectorFor(dx,dy,map=mapConfig()){
+ // Wider maps retain comfortable screen-space pulls even in deep valleys.
+ const len=Math.hypot(dx,dy);if(len<9*map.scale)return null;
+ const power=clamp(len/map.maxPull,.06,1),speed=map.minSpeed+power*(map.maxSpeed-map.minSpeed);
  return {vx:-dx/len*speed,vy:-dy/len*speed,power};
 }
 function snowSize(s){return 1.15*(.72+.28*s.hp/HP);}
@@ -130,7 +184,7 @@ function grant(round,id,gift,events){
  if(gift.type==='heal')s.hp=Math.min(HP,s.hp+1);
  else if(gift.type==='shield')s.shield=true;
  else s.powers.unshift(gift.type);
- round.gifts=round.gifts.filter(g=>g!==gift);events.push({type:'gift',x:gift.x,y:gift.y,team:id,power:gift.type});
+ round.gifts=[];round.bonusGranted=true;events.push({type:'gift',x:gift.x,y:gift.y,team:id,power:gift.type});
 }
 function collision(s,b,owner){
  if(s.hp<=0||(s.id===owner&&b.age<.22))return false;
@@ -148,6 +202,7 @@ function burst(round,b,owner,events,direct=null){
 }
 function step(round,dt){
  const shot=round.shot;if(!shot)return {done:true,events:[]};
+ const map=mapOf(round),width=map.width,height=map.height;
  const events=[];shot.elapsed+=dt;
  for(const b of shot.balls){
   if(!b.live||round.ended)continue;
@@ -165,24 +220,24 @@ function step(round,dt){
   }else b.vy+=GRAVITY*dt;
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.age-(b.lastTrail||0)>.038){b.trail.push({x:b.x,y:b.y});if(b.trail.length>9)b.trail.shift();b.lastTrail=b.age;}
-  const picked=round.gifts.find(g=>Math.abs(g.x-b.x)<25&&Math.abs(g.y-b.y)<24);
+  const picked=!round.bonusGranted&&round.giftOwner===shot.owner&&round.gifts.find(g=>Math.abs(g.x-b.x)<giftRadius(round)&&Math.abs(g.y-b.y)<giftRadius(round));
   if(picked){grant(round,shot.owner,picked,events);round.shot=null;return {done:true,events,bonus:picked.type};}
   const target=round.snowmen.find(s=>collision(s,b,shot.owner));
   if(target){if(shot.type==='blast')burst(round,b,shot.owner,events,target);else hurt(round,target,shot.owner,events);b.live=false;continue;}
-  const outX=b.x<4||b.x>W-4,ground=b.y>=terrainAt(round,b.x)-4;
+  const outX=b.x<4||b.x>width-4,ground=b.y>=terrainAt(round,b.x)-4;
   if(ground||outX){
    if(shot.type==='bounce'&&b.bounces<9&&b.age<10){
-    if(outX){b.x=clamp(b.x,7,W-7);b.vx*=-.91;}
+    if(outX){b.x=clamp(b.x,7,width-7);b.vx*=-.91;}
     else{
      // Reflect against the local slope rather than always bouncing vertically.
      const dy=(terrainAt(round,b.x+9)-terrainAt(round,b.x-9))/18,n=Math.hypot(dy,1),nx=dy/n,ny=-1/n,dot=b.vx*nx+b.vy*ny;
      if(dot<0){b.vx=(b.vx-2*dot*nx)*.87;b.vy=(b.vy-2*dot*ny)*.87;}
-     b.y=terrainAt(round,b.x)-10;b.vy=Math.min(-175,b.vy);b.x=clamp(b.x+nx*5,7,W-7);
+     b.y=terrainAt(round,b.x)-10;b.vy=Math.min(-175,b.vy);b.x=clamp(b.x+nx*5,7,width-7);
     }
     b.bounces++;events.push({type:'bounce',x:b.x,y:b.y});
-   }else {if(shot.type==='blast')burst(round,b,shot.owner,events);else events.push({type:'snow',x:clamp(b.x,0,W),y:clamp(b.y,0,H)});b.live=false;}
+   }else {if(shot.type==='blast')burst(round,b,shot.owner,events);else events.push({type:'snow',x:clamp(b.x,0,width),y:clamp(b.y,0,height)});b.live=false;}
   }
-  if(b.age>10||b.y< -1400||b.y>H+60){b.live=false;}
+  if(b.age>10||b.y< -1400*map.scale||b.y>height+60){b.live=false;}
  }
  const done=round.ended||shot.balls.every(b=>!b.live)||shot.elapsed>11;
  if(done)round.shot=null;
@@ -195,5 +250,5 @@ function settle(match){
  if(id!==null){match.scores[id]++;if(match.scores[id]>=GOAL)match.winner=id;}
  match.queue=[];return match.winner;
 }
-return {W,H,GRAVITY,HP,GOAL,TURN_SECONDS,MAX_PULL,MAX_SPEED,MIN_SPEED,BLAST_RADIUS,TEAMS,POWERS,LOCATIONS,shuffle,clamp,terrainAt,createRound,shuffleField,createMatch,makeDeck,nextQuestion,qualify,nextRound,addGift,advanceTurn,vectorFor,snowSize,muzzle,fire,step,settle,hurt,grant};
+return {W,H,MAPS,mapConfig,mapOf,giftRadius,spawnTurnGifts,clearGifts,canReachGift,GRAVITY,HP,GOAL,TURN_SECONDS,MAX_PULL,MAX_SPEED,MIN_SPEED,BLAST_RADIUS,TEAMS,POWERS,LOCATIONS,shuffle,clamp,terrainAt,createRound,shuffleField,createMatch,makeDeck,nextQuestion,qualify,nextRound,advanceTurn,vectorFor,snowSize,muzzle,fire,step,settle,hurt,grant};
 });

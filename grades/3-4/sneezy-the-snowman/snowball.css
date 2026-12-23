@@ -1,5 +1,5 @@
 @font-face{font-family:PixelCamp;src:url('../../../assets/animal-battle/pixel-camp.woff') format('woff');font-display:swap}
-@font-face{font-family:Snow Korean;src:url('../../../assets/snowball/korean.woff?v=20261222-2') format('woff');font-weight:400 900;font-display:swap}
+@font-face{font-family:Snow Korean;src:url('../../../assets/snowball/korean.woff?v=20261223-1') format('woff');font-weight:400 900;font-display:swap}
 :root{--snow-bg:#162c44;--snow-panel:#213c56;--snow-panel-light:#2d4e68;--snow-line:#7098b6;--snow-ice:#d8f4ff;--snow-muted:#b9d8e9;--snow-gold:#ffda83;--snow-ink:#ebf9fd}
 html:has(.snow-game),html:has(.snow-hub){background:var(--snow-bg)}
 body.snow-game,body.snow-hub{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#294f70,#162c44 65%);color:var(--snow-ink);font-family:Nunito,'Snow Korean','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
@@ -291,4 +291,36 @@ html:has(.snow-hub){background:#102e2c}
  .snow-hub .snow-book-card p,.snow-hub .snow-book-card p[lang=ko]{font-size:clamp(13px,2.6vh,17px)}
  .snow-hub .snow-card-copy strong{font-size:17px;margin-top:3px;padding:7px 12px}
  .snow-hub .snow-book-card.pending{padding:7px 14px}
+}
+
+/* Three classroom-sized map previews. All render the true world scale. */
+.snow-map-menu{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:center;gap:clamp(14px,3vh,32px)}
+.snow-map-menu .snow-menu-heading h1{font-size:clamp(27px,min(5.7vw,8.2vh),81px)}
+.snow-map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,25px)}
+.snow-map-card{display:flex;flex-direction:column;gap:0;text-align:left;background:#24425c;color:#fff0d1;border:2px solid #8ab5cb;box-shadow:4px 5px #10273d;border-radius:3px;overflow:hidden;cursor:pointer;padding:0;min-width:0;touch-action:manipulation;font:inherit}
+.snow-map-card:focus-visible,.snow-map-card:hover{outline:3px solid #ffdc83;outline-offset:2px;background:#335877}
+.snow-map-card:active{transform:translateY(2px)}
+.snow-map-card canvas{display:block;width:100%;height:auto;aspect-ratio:8/3;image-rendering:pixelated;border-bottom:2px solid #8ab5cb}
+.snow-map-copy{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:clamp(12px,1.7vw,25px);flex:1}
+.snow-map-copy h2{font:400 clamp(20px,min(3vw,4.5vh),43px)/1.2 PixelCamp,monospace;color:#ffdf90}
+.snow-map-copy h2 [lang=ko]{font-size:.65em;display:block;margin-top:5px;font-weight:700}
+.snow-map-copy p{font-size:clamp(15px,min(1.45vw,2.5vh),24px);font-weight:800;line-height:1.3}
+.snow-map-copy p [lang=ko]{font-size:.82em;display:block;margin-top:4px}
+.snow-map-foot{flex:none;display:flex;justify-content:flex-start}
+.snow-hub .snow-book-grid{align-items:center}
+.snow-hub .snow-book-card.ready{width:100%;max-width:1380px;flex:none}
+@media(orientation:portrait),(max-width:700px){
+ .snow-map-grid{grid-template-columns:1fr}
+ .snow-map-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}
+ .snow-map-card canvas{border-bottom:0;border-right:2px solid #8ab5cb}
+ .snow-map-menu{gap:14px}
+ .snow-map-copy{padding:9px}
+ .snow-map-copy h2{font-size:22px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .snow-map-menu{gap:9px}
+ .snow-map-copy{padding:8px;gap:4px}
+ .snow-map-copy h2{font-size:clamp(18px,4.5vh,30px)}
+ .snow-map-copy p{font-size:clamp(12px,2.8vh,17px)}
+ .snow-hub .snow-book-card.ready{max-height:100%;flex:0 1 auto}
 }
