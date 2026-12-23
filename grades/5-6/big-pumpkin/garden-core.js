@@ -8,8 +8,8 @@ const POWERS={
  ghost:{name:'Ghost Detector',ko:'유령 탐지기',description:'Highlights a 2 × 2 area where the ghost hides.',kr:'유령이 숨어 있는 2 × 2 구역을 알려 줘요.'},
  vampire:{name:'Garlic',ko:'마늘',description:'Transfer only 25 points, to a team you choose.',kr:'25점만 원하는 팀에 줘요.'},
  spider:{name:'Bug Spray',ko:'벌레 퇴치제',description:'You can dig spider-closed plots and ignore spider closures.',kr:'거미가 막은 곳도 팔 수 있어요.'},
- witch:{name:'Love Letter',ko:'러브 레터',description:'The witch doubles your next positive find instead of cursing you.',kr:'마녀를 만나면 다음 발견의 점수가 두 배가 돼요.'},
- skeleton:{name:'Dachshunds',ko:'닥스훈트',description:'Dogs mark plots containing your missing skeleton bones.',kr:'아직 모으지 않은 뼈가 있는 곳에 강아지가 앉아요.'}
+ witch:{name:'Love Letter',ko:'러브 레터',description:'The witch doubles your next treasure find instead of cursing you.',kr:'마녀를 만나면 다음 발견의 점수가 두 배가 돼요.'},
+ skeleton:{name:'Wiener Dogs',ko:'닥스훈트',description:'Dogs mark plots containing your missing skeleton bones.',kr:'아직 모으지 않은 뼈가 있는 곳에 강아지가 앉아요.'}
 };
 const MONSTERS={
  zombie:{name:'Zombie',kr:'좀비',desc:'Lose 30 points. One extra zombie joins your garden.'},
@@ -18,7 +18,7 @@ const MONSTERS={
  vampire:{name:'Vampire',kr:'뱀파이어',desc:'Transfer 50 points to another team.'},
  spider:{name:'Giant Spider',kr:'거대 거미',desc:'Closes this plot for everyone except teams with Bug Spray.'},
  witch:{name:'Witch',kr:'마녀',desc:'Lose half of all treasure points this turn.'},
- skeleton:{name:'Skeleton',kr:'해골',desc:'Collect all four bones and the skeleton resets your score!'}
+ skeleton:{name:'Skeleton',kr:'해골',desc:'Each bone gives 150 points. Collect all four and the skeleton resets your score!'}
 };
 const BONES=['head','shoulders','knees','toes'];
 const BONE_NAMES={head:'Head',shoulders:'Shoulders',knees:'Knees',toes:'Toes'};
@@ -131,17 +131,17 @@ function treasure(m,t,turn,p){
 function transfer(m,target){
  const turn=m.turn;if(!turn||!turn.awaiting)return null;
  const t=m.teams[turn.team],other=m.teams[target];if(!other||target===t.id)return null;
- const n=lose(t,turn.awaiting.amount);other.score+=n;turn.awaiting=null;return {delta:-n,target,amount:n};
+ const scoreBefore=t.score,targetBefore=other.score,n=lose(t,turn.awaiting.amount);other.score+=n;turn.awaiting=null;return {delta:-n,target,amount:n,scoreBefore,scoreAfter:t.score,targetBefore,targetAfter:other.score};
 }
 function dig(m,id){
  const turn=m.turn;if(!turn||turn.remaining<=0||turn.awaiting)return null;
  const t=m.teams[turn.team],g=field(m,t),p=g.plots[id];if(!canDig(p,t))return null;
- p.depth++;turn.remaining--;
+ const scoreBefore=t.score;p.depth++;turn.remaining--;
  // Hidden residents do not disappear when another team excavates a layer in the communal garden.
  // If it is still accessible, a resident exposed by that excavation is encountered on this team's next dig.
  const idx=turn.tokens.findIndex(x=>x.plot===id&&x.depth<=p.depth);
- if(idx<0)return {...treasure(m,t,turn,p),plot:id,depth:p.depth,remaining:turn.remaining};
- const token=turn.tokens.splice(idx,1)[0],type=token.type,r={kind:'monster',id:type,name:MONSTERS[type].name,description:MONSTERS[type].desc,delta:0,plot:id,depth:p.depth};
+ if(idx<0){const found=treasure(m,t,turn,p);return {...found,scoreBefore,scoreAfter:t.score,plot:id,depth:p.depth,remaining:turn.remaining};}
+ const token=turn.tokens.splice(idx,1)[0],type=token.type,r={kind:'monster',id:type,name:MONSTERS[type].name,description:MONSTERS[type].desc,delta:0,scoreBefore,plot:id,depth:p.depth};
  const dk=dangerKey(g,p);t.danger[dk]=(t.danger[dk]||0)+1;
  const chain=Math.min(.85,.25+.20*(t.danger[dk]-1)),respawn=(x=type,part=null,prefer=true)=>spawn(g,t,turn.tokens,x,m.rng,part,prefer?id:null,prefer?chain:0);
  switch(type){
@@ -150,12 +150,14 @@ function dig(m,id){
  case 'ghost':r.delta=-lose(t,30);t.ghostShallow=true;respawn(type,null,false);break;
  case 'vampire':if(t.powers.includes(type)){turn.awaiting={amount:25};r.chooseTeam=true;r.description='Garlic! Choose which team receives up to 25 points.';}else{turn.awaiting={amount:50};const other=pick(m.teams.filter(x=>x.id!==t.id),m.rng);Object.assign(r,transfer(m,other.id));r.description='Team '+(other.id+1)+' receives '+r.amount+' points.';}respawn();break;
  case 'spider':p.closed=true;r.protected=t.powers.includes(type);if(r.protected)r.description='Bug Spray protects you. Other teams cannot dig here.';respawn(type,null,false);break;
- case 'witch':if(t.powers.includes(type)){t.boost=true;r.protected=true;r.description='Love Letter! Your next positive find is doubled.';}else{turn.cursed=true;const tax=Math.floor(turn.earned/2)-turn.witchLoss;turn.witchLoss+=tax;r.delta=-lose(t,tax);r.description='Half your treasure points this turn are lost.';}respawn();break;
- case 'skeleton':if(!t.bones.includes(token.part))t.bones.push(token.part);r.part=token.part;r.name=BONE_NAMES[token.part]+' bone';r.description=t.bones.length+' / 4 bones collected. Be careful!';
- if(t.bones.length===4){r.wipe=true;r.name='Skeleton rises!';r.delta=-lose(t,t.score);t.bones=[];r.description='All points lost. The four bones scatter again.';for(const b of BONES)respawn('skeleton',b,false);}
+ case 'witch':if(t.powers.includes(type)){t.boost=true;r.protected=true;r.description='Love Letter! Your next treasure find is doubled.';}else{turn.cursed=true;const tax=Math.floor(turn.earned/2)-turn.witchLoss;turn.witchLoss+=tax;r.delta=-lose(t,tax);r.description='Half your treasure points this turn are lost.';}respawn();break;
+ case 'skeleton':
+ if(!t.bones.includes(token.part)){t.bones.push(token.part);t.score+=150;r.boneAward=150;r.delta=150;}
+ r.part=token.part;r.name=BONE_NAMES[token.part]+' bone';r.boneCount=t.bones.length;r.description=t.bones.length+' / 4 bones collected. Be careful!';
+ if(t.bones.length===4){r.wipe=true;r.name='Skeleton rises!';r.beforeWipe=t.score;r.wipeAmount=lose(t,t.score);r.delta=t.score-scoreBefore;t.bones=[];r.description='All four bones assembled! All points lost. The four bones scatter again.';for(const b of BONES)respawn('skeleton',b,false);}
  break;
  }
- r.remaining=turn.remaining;return r;
+ r.remaining=turn.remaining;r.scoreAfter=t.score;return r;
 }
 function timeout(m){if(!m.turn||m.turn.awaiting||m.turn.remaining<=0)return false;m.turn.remaining--;return true;}
 function hasDig(m){return !!m.turn&&m.turn.remaining>0&&field(m,m.teams[m.turn.team]).plots.some(p=>canDig(p,m.teams[m.turn.team]));}
