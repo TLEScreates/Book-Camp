@@ -121,7 +121,7 @@ body.garden-game,body.garden-hub{margin:0;background:radial-gradient(ellipse at 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition:none!important}}
 
 /* Illustrated garden, clear digging stages, and classroom discovery screens. */
-@font-face{font-family:Garden Korean;src:url('../../../assets/garden-dig/korean.woff?v=20261223-2') format('woff');font-weight:400 900;font-display:swap}
+@font-face{font-family:Garden Korean;src:url('../../../assets/garden-dig/korean.woff?v=20261223-3') format('woff');font-weight:400 900;font-display:swap}
 .garden-field{background:#3d532d url('../../../assets/garden-dig/garden-scene.webp?v=20261223-2') center/100% 100% no-repeat;padding:clamp(16px,6vh,66px) 6%;border-color:#bc965d}
 .garden-field.communal{background:#25384b url('../../../assets/garden-dig/moon-scene.webp?v=20261223-2') center/100% 100% no-repeat;border-color:#8797db}
 .plots{gap:clamp(2px,.7vh,8px) clamp(3px,.55vw,11px)}
@@ -200,3 +200,19 @@ body.garden-game,body.garden-hub{margin:0;background:radial-gradient(ellipse at 
 @media(prefers-reduced-motion:reduce){.bone-assembly .assemble-piece{animation-delay:0s!important;opacity:0}.bone-assembly .assembled-skeleton{animation-delay:0s!important;opacity:1}}
 .animation-message .wheel-vampire{width:clamp(65px,12vh,130px);height:auto;object-fit:contain;image-rendering:pixelated;display:block;margin:0 auto 6px}
 .animation-message h2{color:#ffd9bd;margin-bottom:6px}
+
+/* Permanent halfway move — presented before the dig timer starts. */
+.turn-modal.move-offer,.turn-modal.move-confirm{width:min(980px,96%);gap:clamp(8px,1.5vh,17px)}
+.move-offer h2{font-size:clamp(27px,5.5vh,55px)}
+.garden-choice-actions{display:flex;justify-content:center;align-items:stretch;gap:clamp(8px,1.4vw,20px);width:100%;flex-wrap:wrap}
+.garden-choice-actions .garden-button{min-width:0;flex:1;white-space:normal;font-size:clamp(16px,min(2vw,2.7vh),26px)}
+.move-note{color:var(--muted);font-weight:800;font-size:clamp(14px,2vh,21px)}
+.turn-modal img.move-preview{height:auto;max-height:40vh;width:100%;object-fit:contain;border:2px solid #9c9ec8}
+.move-confirm h2{font-size:clamp(25px,4.4vh,43px);line-height:1.12}
+.move-warning{background:#633c43;border:1px solid #e19996;padding:10px 16px;font-size:clamp(18px,3vh,30px);color:#ffe1c2}
+@media(max-width:650px){.garden-choice-actions{flex-direction:column}.turn-modal img.move-preview{max-height:27vh}}
+.tut-move{height:100%;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1vw,16px)}
+.tut-move .tut-pair{flex:1;max-width:45%;justify-content:center}
+.tut-move-arrow{flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--gold);font-weight:900}
+.tut-move-arrow b{font-size:clamp(32px,5vw,75px);line-height:1}
+.tut-move-arrow span{font-size:clamp(11px,1.3vw,21px)}

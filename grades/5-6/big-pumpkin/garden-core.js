@@ -4,9 +4,9 @@ const COLS=8,ROWS=6,COUNT=COLS*ROWS,DIGS=3,SECONDS=10,LENGTHS=[5,8,12];
 const COLORS=['#ff8a80','#79c5ff','#a2e99c','#ffda77','#c7a0ff','#ffb383'];
 const POWERS={
  zombie:{name:'Gravestone',ko:'묘비',description:'Marks half your zombies (at least one).',kr:'좀비의 절반 위치를 알려 줘요. (최소 하나)'},
- bat:{name:'Golden Mask',ko:'황금 가면',description:'Bats fly away and never steal your digs.',kr:'박쥐가 도망가서 기회를 뺏기지 않아요.'},
+ bat:{name:'Golden Face Mask',ko:'황금 마스크',description:'Bats fly away and never steal your digs.',kr:'박쥐가 도망가서 기회를 뺏기지 않아요.'},
  ghost:{name:'Ghost Detector',ko:'유령 탐지기',description:'Highlights a 2 × 2 area where the ghost hides.',kr:'유령이 숨어 있는 2 × 2 구역을 알려 줘요.'},
- vampire:{name:'Garlic',ko:'마늘',description:'Transfer only 25 points, to a team you choose.',kr:'25점만 원하는 팀에 줘요.'},
+ vampire:{name:'Stinky Garlic',ko:'냄새나는 마늘',description:'Transfer only 25 points, to a team you choose.',kr:'25점만 원하는 팀에 줘요.'},
  spider:{name:'Bug Spray',ko:'벌레 퇴치제',description:'You can dig spider-closed plots and ignore spider closures.',kr:'거미가 막은 곳도 팔 수 있어요.'},
  witch:{name:'Love Letter',ko:'러브 레터',description:'The witch doubles your next treasure find instead of cursing you.',kr:'마녀를 만나면 다음 발견의 점수가 두 배가 돼요.'},
  skeleton:{name:'Wiener Dogs',ko:'닥스훈트',description:'Dogs mark plots containing your missing skeleton bones.',kr:'아직 모으지 않은 뼈가 있는 곳에 강아지가 앉아요.'}
@@ -93,8 +93,23 @@ function beginTurn(m){
  if(g.kind==='communal'){if(!team.communalTokens)team.communalTokens=populate(g,team,m.rng);tokens=team.communalTokens;}
  else tokens=populate(g,team,m.rng);
  const remaining=DIGS-(team.skipNext?1:0);team.skipNext=false;
- m.turn={team:team.id,garden:g.kind,generation:g.generation,remaining,earned:0,witchLoss:0,cursed:false,tokens,awaiting:null,moved:old!==team.location};
+ m.turn={team:team.id,garden:g.kind,generation:g.generation,remaining,started:false,earned:0,witchLoss:0,cursed:false,tokens,awaiting:null,moved:old!==team.location};
  return m.turn;
+}
+// A voluntary one-way move is available before a team's first dig, after at
+// least half the quiz rounds have been completed. Auto-migration remains unchanged.
+function canMoveToCommunal(m){
+ const a=m?.turn,t=a&&m.teams[a.team];
+ return !!(t&&t.location==='start'&&a.remaining>0&&!a.started&&!a.awaiting&&m.questionIndex>Math.ceil(m.rounds/2));
+}
+function moveToCommunal(m){
+ if(!canMoveToCommunal(m))return false;
+ const a=m.turn,t=m.teams[a.team];
+ t.location='communal';
+ const g=enterGarden(m,t); // refresh a completely unavailable communal patch if needed
+ t.communalTokens=t.communalTokens||populate(g,t,m.rng);
+ a.garden=g.kind;a.generation=g.generation;a.tokens=t.communalTokens;a.moved=true;
+ return true;
 }
 function markers(m){
  if(!m.turn)return {};
@@ -136,7 +151,7 @@ function transfer(m,target){
 function dig(m,id){
  const turn=m.turn;if(!turn||turn.remaining<=0||turn.awaiting)return null;
  const t=m.teams[turn.team],g=field(m,t),p=g.plots[id];if(!canDig(p,t))return null;
- const scoreBefore=t.score;p.depth++;turn.remaining--;
+ const scoreBefore=t.score;turn.started=true;p.depth++;turn.remaining--;
  // Hidden residents do not disappear when another team excavates a layer in the communal garden.
  // If it is still accessible, a resident exposed by that excavation is encountered on this team's next dig.
  const idx=turn.tokens.findIndex(x=>x.plot===id&&x.depth<=p.depth);
@@ -146,9 +161,9 @@ function dig(m,id){
  const chain=Math.min(.85,.25+.20*(t.danger[dk]-1)),respawn=(x=type,part=null,prefer=true)=>spawn(g,t,turn.tokens,x,m.rng,part,prefer?id:null,prefer?chain:0);
  switch(type){
  case 'zombie':r.delta=-lose(t,30);t.zombies++;respawn();respawn();r.description='Lose up to 30 points. '+t.zombies+' zombies now haunt your garden.';break;
- case 'bat':if(t.powers.includes(type)){r.description='Your Golden Mask scared the bat away!';r.protected=true;}else{const n=Math.min(1,turn.remaining);turn.remaining-=n;if(!n)t.skipNext=true;r.description=n?'The bat steals one more dig.':'The bat steals your first dig next turn.';respawn();}break;
+ case 'bat':if(t.powers.includes(type)){r.description='Your Golden Face Mask scared the bat away!';r.protected=true;}else{const n=Math.min(1,turn.remaining);turn.remaining-=n;if(!n)t.skipNext=true;r.description=n?'The bat steals one more dig.':'The bat steals your first dig next turn.';respawn();}break;
  case 'ghost':r.delta=-lose(t,30);t.ghostShallow=true;respawn(type,null,false);break;
- case 'vampire':if(t.powers.includes(type)){turn.awaiting={amount:25};r.chooseTeam=true;r.description='Garlic! Choose which team receives up to 25 points.';}else{turn.awaiting={amount:50};const other=pick(m.teams.filter(x=>x.id!==t.id),m.rng);Object.assign(r,transfer(m,other.id));r.description='Team '+(other.id+1)+' receives '+r.amount+' points.';}respawn();break;
+ case 'vampire':if(t.powers.includes(type)){turn.awaiting={amount:25};r.chooseTeam=true;r.description='Stinky Garlic! Choose which team receives up to 25 points.';}else{turn.awaiting={amount:50};const other=pick(m.teams.filter(x=>x.id!==t.id),m.rng);Object.assign(r,transfer(m,other.id));r.description='Team '+(other.id+1)+' receives '+r.amount+' points.';}respawn();break;
  case 'spider':p.closed=true;r.protected=t.powers.includes(type);if(r.protected)r.description='Bug Spray protects you. Other teams cannot dig here.';respawn(type,null,false);break;
  case 'witch':if(t.powers.includes(type)){t.boost=true;r.protected=true;r.description='Love Letter! Your next treasure find is doubled.';}else{turn.cursed=true;const tax=Math.floor(turn.earned/2)-turn.witchLoss;turn.witchLoss+=tax;r.delta=-lose(t,tax);r.description='Half your treasure points this turn are lost.';}respawn();break;
  case 'skeleton':
@@ -159,12 +174,12 @@ function dig(m,id){
  }
  r.remaining=turn.remaining;r.scoreAfter=t.score;return r;
 }
-function timeout(m){if(!m.turn||m.turn.awaiting||m.turn.remaining<=0)return false;m.turn.remaining--;return true;}
+function timeout(m){if(!m.turn||m.turn.awaiting||m.turn.remaining<=0)return false;m.turn.started=true;m.turn.remaining--;return true;}
 function hasDig(m){return !!m.turn&&m.turn.remaining>0&&field(m,m.teams[m.turn.team]).plots.some(p=>canDig(p,m.teams[m.turn.team]));}
 function advanceGardenIfNeeded(m){if(!m.turn||m.turn.remaining<=0)return false;const t=m.teams[m.turn.team],old=field(m,t);if(old.plots.some(p=>canDig(p,t)))return false;
  const g=enterGarden(m,t);m.turn.garden=g.kind;m.turn.generation=g.generation;m.turn.tokens=t.communalTokens||(t.communalTokens=populate(g,t,m.rng));m.turn.moved=true;return true;
 }
 function endTurn(m){if(!m.turn||m.turn.awaiting)return false;m.turn=null;return true;}
 function winners(m){const max=Math.max(...m.teams.map(t=>t.score));return m.teams.filter(t=>t.score===max);}
-return {COLS,ROWS,COUNT,DIGS,SECONDS,LENGTHS,COLORS,POWERS,MONSTERS,BONES,BONE_NAMES,LOOT,JEWELS,shuffle,garden,newTeam,canDig,field,danger,createMatch,nextQuestion,mark,beginTurn,markers,dig,transfer,timeout,hasDig,advanceGardenIfNeeded,endTurn,winners,populate};
+return {COLS,ROWS,COUNT,DIGS,SECONDS,LENGTHS,COLORS,POWERS,MONSTERS,BONES,BONE_NAMES,LOOT,JEWELS,shuffle,garden,newTeam,canDig,field,danger,createMatch,nextQuestion,mark,beginTurn,canMoveToCommunal,moveToCommunal,markers,dig,transfer,timeout,hasDig,advanceGardenIfNeeded,endTurn,winners,populate};
 });

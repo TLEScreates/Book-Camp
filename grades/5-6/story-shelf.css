@@ -1,0 +1,25 @@
+/* Individual story worlds on the shared winter reading shelf. */
+body.older-grade-hub{--shelf-background:#f8f2e7;--shelf-ink:#35304a;--shelf-muted:#665c78;--shelf-line:#dfd7d0;background:radial-gradient(ellipse at 88% 0,#eadfed 0,transparent 52%),var(--shelf-background)}
+html[data-hub-theme="dark"] body.older-grade-hub{--shelf-background:#1c1d2c;--shelf-ink:#f9e8d4;--shelf-muted:#c9bed4;--shelf-line:#4e465d;background:radial-gradient(ellipse at 88% 0,#3b334d 0,transparent 52%),var(--shelf-background)}
+.older-grade-hub .brand-mark{background:#665282}
+.story-pumpkin{--tile-paper:#f3e7f2;--tile-ink:#4a3251;--tile-muted:#75536d;--tile-accent:#9d502f;--tile-line:#d9c3da;--tile-shadow:#dfcadc}
+.story-secret-pizza{--tile-paper:#fff0e4;--tile-ink:#713f35;--tile-muted:#80574b;--tile-accent:#ad4434;--tile-line:#e8c3ab;--tile-shadow:#e8c7b1}
+.story-moo{--tile-paper:#e8efdd;--tile-ink:#304f38;--tile-muted:#56705b;--tile-accent:#436b46;--tile-line:#c2d4b6;--tile-shadow:#cedac0}
+.story-fly{--tile-paper:#e2f0f3;--tile-ink:#254c5c;--tile-muted:#507180;--tile-accent:#33788d;--tile-line:#b8d4dd;--tile-shadow:#c6dde2}
+.story-dragon{--tile-paper:#fff0d5;--tile-ink:#61452d;--tile-muted:#826648;--tile-accent:#965f32;--tile-line:#e1c59e;--tile-shadow:#e4cda9}
+html[data-hub-theme="dark"] .story-pumpkin{--tile-paper:#382d48;--tile-ink:#f5e6ff;--tile-muted:#d1bfdc;--tile-accent:#ffc184;--tile-line:#6d5379;--tile-shadow:#20182c}
+html[data-hub-theme="dark"] .story-secret-pizza{--tile-paper:#452d2c;--tile-ink:#fff0dc;--tile-muted:#e6c9b7;--tile-accent:#ffb69c;--tile-line:#86564a;--tile-shadow:#2e1b1d}
+html[data-hub-theme="dark"] .story-moo{--tile-paper:#293c33;--tile-ink:#ecf5dc;--tile-muted:#c0d4b2;--tile-accent:#aad59c;--tile-line:#56745b;--tile-shadow:#192c23}
+html[data-hub-theme="dark"] .story-fly{--tile-paper:#263c4b;--tile-ink:#e1f6ff;--tile-muted:#bdd6df;--tile-accent:#9ad9f1;--tile-line:#4e7188;--tile-shadow:#192b38}
+html[data-hub-theme="dark"] .story-dragon{--tile-paper:#44372b;--tile-ink:#fff0d3;--tile-muted:#ddc2a4;--tile-accent:#f5c58a;--tile-line:#856c4c;--tile-shadow:#2c231d}
+.story-pumpkin .story-art{background:#322843 url("../../assets/garden-dig/moon-scene.webp?v=20261223-2") center/cover no-repeat}
+.story-pumpkin .story-art::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#2f264e85,#2f264e10);z-index:-1}
+.pumpkin-hero{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 8px 3px #172234a0);transform:translateY(6%);image-rendering:pixelated}
+.pumpkin-ghost{position:absolute;height:42%;width:42%;bottom:5%;right:1%;object-fit:contain;filter:drop-shadow(0 4px 4px #17152866);image-rendering:pixelated}
+.story-secret-pizza .story-art{background-color:#f1c9a5;background-image:repeating-linear-gradient(0deg,#bd50363a 0 16%,transparent 16% 32%),repeating-linear-gradient(90deg,#bd50363a 0 16%,transparent 16% 32%)}
+.story-moo .story-art{background:radial-gradient(ellipse at 43% 63%,#dceab6,#94bc79 80%)}
+.story-fly .story-art{background:radial-gradient(ellipse at 43% 60%,#d6f3ec,#7cbaca 76%)}
+.story-dragon .story-art{background:radial-gradient(ellipse at 43% 60%,#f8e3a9,#c99967 86%)}
+.book-mascot{width:92%;height:88%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 7px 4px #35233845);transform:translateY(4%)}
+.older-grade-hub .story-copy p{min-height:2.76em}
+@media(max-width:1099px){.older-grade-hub .story-copy p{min-height:0}}

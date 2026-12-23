@@ -69,3 +69,47 @@ startOne();captured.teams[0].powers=['vampire'];force('vampire');assert.match(el
 startOne();force('skeleton','head');assert.match(el('overlay').innerHTML,/200 → 350/);assert.match(el('overlay').innerHTML,/\(\+150\)/);advance(60000);assert.equal(phase(),'result');click('continue');assert.equal(phase(),'dig');
 startOne();captured.teams[0].bones=['head','shoulders','knees'];force('skeleton','toes');assert.match(el('overlay').innerHTML,/bone-assembly/);assert.match(el('overlay').innerHTML,/Skeleton curse −350/);click('continue');assert.equal(phase(),'result');advance(2101);assert.equal(phase(),'result');assert.equal(el('result-details').hidden,false);assert.equal(captured.teams[0].score,0);advance(60000);assert.equal(phase(),'result');click('continue');assert.equal(phase(),'dig');
 console.log('Polish: inventory pauses timer, monsters/powers/bones wait for Next, 150-point bones, fourth-bone assembly and wipe, vampire wheel and manual garlic transfers passed.');
+
+// Voluntary one-way migration begins after half the questions are completed.
+for(const rounds of C.LENGTHS){
+ const m=C.createMatch(3,rounds,Q,seed(91));const half=Math.ceil(rounds/2);
+ for(let n=1;n<=rounds;n++){
+  C.nextQuestion(m);C.mark(m,[0]);const a=C.beginTurn(m);const t=m.teams[0];
+  if(n<=half){assert.equal(C.canMoveToCommunal(m),false);assert.equal(C.moveToCommunal(m),false);assert.equal(t.location,'start');}
+  else if(n===half+1){
+   assert.equal(C.canMoveToCommunal(m),true);
+   t.score=475;t.powers=['skeleton','vampire'];t.bones=['head','knees'];t.zombies=3;t.ghostShallow=true;t.boost=true;
+   const depth=m.start.plots.map(p=>p.depth),digs=a.remaining;
+   assert.ok(C.moveToCommunal(m));assert.equal(t.location,'communal');assert.equal(a.garden,'communal');assert.equal(a.remaining,digs);assert.equal(t.score,475);
+   assert.deepEqual(t.powers,['skeleton','vampire']);assert.deepEqual(t.bones,['head','knees']);assert.equal(t.zombies,3);assert.ok(t.ghostShallow&&t.boost);
+   assert.deepEqual(m.start.plots.map(p=>p.depth),depth);assert.equal(a.tokens,t.communalTokens);
+   assert.equal(C.canMoveToCommunal(m),false);assert.equal(C.moveToCommunal(m),false);assert.equal(t.location,'communal');
+  }else{assert.equal(t.location,'communal');assert.equal(C.canMoveToCommunal(m),false);assert.equal(a.tokens,t.communalTokens);}
+  C.endTurn(m);
+ }
+}
+for(const action of ['dig','timeout']){
+ const m=C.createMatch(2,8,Q,seed(65));
+ for(let i=0;i<5;i++)C.nextQuestion(m);
+ C.mark(m,[0]);C.beginTurn(m);assert.equal(C.canMoveToCommunal(m),true);
+ if(action==='dig')C.dig(m,0);else C.timeout(m);
+ assert.equal(C.canMoveToCommunal(m),false);assert.equal(C.moveToCommunal(m),false);
+}
+// Another team's communal progress and fixed token layout survive joining.
+{
+ const m=C.createMatch(2,8,Q,seed(66));m.teams[1].location='communal';C.nextQuestion(m);C.mark(m,[1]);C.beginTurn(m);const tokens=m.turn.tokens;C.endTurn(m);m.communal.plots[0].depth=1;
+ while(m.questionIndex<5)C.nextQuestion(m);C.mark(m,[0]);C.beginTurn(m);assert.ok(C.moveToCommunal(m));assert.equal(m.communal.plots[0].depth,1);assert.equal(m.teams[1].communalTokens,tokens);assert.notEqual(m.turn.tokens,tokens);
+}
+// UI: no timer in decision screen, cancel without moving, commit irreversible.
+listeners['restart:click']();click('rounds',{n:8});click('start');
+for(let i=0;i<4;i++){click('question');click('reveal');click('all-wrong');}
+click('question');click('reveal');click('mark',{team:0});click('accept');
+assert.equal(phase(),'turn-ready');assert.match(el('overlay').innerHTML,/Move to communal garden/);
+click('offer-move');assert.equal(phase(),'confirm-move');assert.match(el('overlay').innerHTML,/cannot return/);advance(100000);assert.equal(captured.turn.remaining,3);
+click('cancel-move');assert.equal(phase(),'turn-ready');assert.equal(captured.teams[0].location,'start');click('offer-move');click('commit-move');
+assert.equal(phase(),'turn-ready');assert.equal(captured.teams[0].location,'communal');assert.match(ui.innerHTML,/garden-field communal/);assert.doesNotMatch(el('overlay').innerHTML,/Move to communal garden/);click('offer-move');assert.equal(phase(),'turn-ready');click('dig-ready');assert.equal(phase(),'dig');assert.equal(captured.turn.remaining,3);
+assert.equal(C.POWERS.bat.name,'Golden Face Mask');assert.equal(C.POWERS.vampire.name,'Stinky Garlic');
+const hub=fs.readFileSync(path.join(base,'../index.html'),'utf8');assert.equal((hub.match(/class="story-card /g)||[]).length,5);assert.equal((hub.match(/<a class="story-card /g)||[]).length,1);assert.match(hub,/hub-theme-toggle/);
+const book=fs.readFileSync(path.join(base,'index.html'),'utf8');assert.match(book,/pumpkin-hub.css/);assert.match(book,/garden-dig.html/);assert.match(book,/Monster Hunt/);
+for(const [html,dir] of [[hub,path.join(base,'..')],[book,base]])for(const [,src] of html.matchAll(/(?:src|href)="([^"#]+)"/g)){const file=path.resolve(dir,src.split('?')[0]);assert.ok(fs.existsSync(file),'Missing '+src);}
+console.log('Halfway move: all three match lengths, transfer preservation, no return, shared communal progress, cancel/commit, timer protection and new hub assets verified.');

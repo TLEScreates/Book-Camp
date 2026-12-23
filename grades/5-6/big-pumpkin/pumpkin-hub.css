@@ -1,0 +1,35 @@
+/* A friendly Halloween book hub, separate from the actual garden battlefield. */
+html:has(.pumpkin-hub){background:#211a30}
+body.pumpkin-hub{--bg:#211a30;--panel:#352a47;--panel-dark:#2b213d;--line:#756283;--ink:#fff3dd;--muted:#d6c5de;--gold:#ffd08a;--shadow:#151020;background:radial-gradient(ellipse at 80% 10%,#583a61 0,transparent 58%),#211a30}
+.pumpkin-hub .garden-hub-shell{max-width:1680px;width:min(1680px,100%);padding:clamp(12px,1.8vh,20px) clamp(15px,3vw,46px) 25px;gap:clamp(10px,1.7vh,20px)}
+.pumpkin-hub .garden-top{border-bottom-color:#8f7594}
+.pumpkin-hub .garden-brand img{background:#533a56;border-color:#d39865}
+.pumpkin-hub .garden-button{background:#493656;border-color:#957b9b;color:#fff1db}
+.pumpkin-hub .garden-button:hover{background:#65466e;border-color:#ffd08a}
+.pumpkin-banner{display:flex;align-items:center;justify-content:space-between;position:relative;isolation:isolate;overflow:hidden;background:#2b2743 url('../../../assets/garden-dig/moon-scene.webp?v=20261223-2') right center/cover no-repeat;border:2px solid #947395;border-radius:14px;padding:clamp(20px,3vh,33px) clamp(20px,3vw,44px);min-height:clamp(140px,24vh,240px);box-shadow:0 5px 0 #151020}
+.pumpkin-banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#21172cec 0%,#2e203ee2 35%,#3223489c 65%,#37274920 100%);z-index:-1}
+.pumpkin-title{z-index:1;max-width:67%}
+.pumpkin-title .book-heading{font-size:clamp(31px,min(5.4vw,7.4vh),75px);color:#ffd08a;text-shadow:3px 4px #3c2336;line-height:1.15}
+.pumpkin-title p{font-size:clamp(17px,2.6vh,26px);color:#fff1df;margin-top:12px;font-weight:800}
+.pumpkin-cast{position:relative;height:clamp(105px,18vh,185px);width:clamp(160px,32vw,420px);flex:0 0 auto;image-rendering:pixelated}
+.pumpkin-cast img{position:absolute;object-fit:contain;filter:drop-shadow(0 6px 3px #1b152b80)}
+.banner-pumpkin{height:114%;width:66%;right:14%;top:-7%}
+.banner-ghost{height:78%;width:39%;right:-3%;bottom:1%}
+.banner-bat{height:52%;width:35%;left:0;top:-7%;transform:rotate(-12deg)}
+.pumpkin-hub .garden-book-grid{grid-template-columns:1fr 1fr;gap:clamp(12px,1.8vw,22px)}
+.pumpkin-hub .garden-book-card{border:2px solid #785d88;border-radius:16px;background:#34283f;box-shadow:0 5px 0 #171123}
+.pumpkin-hub .garden-book-card:not(.pending):hover,.pumpkin-hub .garden-book-card:not(.pending):focus-visible{background:#453253;border-color:#ffce88;transform:translateY(-2px)}
+.pumpkin-hub .garden-book-card.pending{background:#2e263b;border-color:#675873}
+.pumpkin-hub .book-art,.pumpkin-hub .monster-preview{height:clamp(100px,26vh,280px);aspect-ratio:auto;flex:none;overflow:hidden;border-bottom:1px solid #7a638b}
+.pumpkin-hub .book-art{background:#452f35}
+.pumpkin-hub .book-art img{object-fit:contain}
+.pumpkin-hub .monster-preview{background:linear-gradient(#32294860,#322948a0),url('../../../assets/garden-dig/moon-scene.webp?v=20261223-2') center/cover no-repeat;max-height:none}
+.pumpkin-hub .monster-preview img{width:29%;height:85%;object-fit:contain;opacity:1;filter:drop-shadow(2px 5px #1b162b81)}
+.pumpkin-hub .monster-preview img:first-child{transform:translateY(-8%)}
+.pumpkin-hub .book-copy{padding:clamp(13px,2vh,22px);gap:7px}
+.pumpkin-hub .book-copy h2{color:#ffd08a;font-size:clamp(22px,3.5vh,37px)}
+.pumpkin-hub .book-copy p{font-size:clamp(16px,2.3vh,23px);line-height:1.32}
+.pumpkin-hub .book-copy strong{padding-top:7px}
+.pumpkin-hub .pending .book-copy h2{color:#e7d4e9}
+.pumpkin-hub .pending .book-copy span{font-weight:800;font-size:clamp(15px,2vh,20px)}
+@media(max-width:650px) and (orientation:portrait){.pumpkin-hub .garden-book-grid{grid-template-columns:1fr}.pumpkin-banner{padding:16px;min-height:118px}.pumpkin-title{max-width:65%}.pumpkin-cast{width:35%;min-width:100px;height:95px}.pumpkin-title .book-heading{font-size:clamp(25px,7vw,40px)}.pumpkin-hub .book-art,.pumpkin-hub .monster-preview{height:170px}}

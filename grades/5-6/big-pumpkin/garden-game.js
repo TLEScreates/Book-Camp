@@ -3,7 +3,7 @@
 const C=window.GardenCore,Q=window.GardenQuestions,ui=document.querySelector('#garden-ui'),$=s=>document.querySelector(s),A='../../../assets/garden-dig/';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ko=s=>'<span lang="ko">'+esc(s)+'</span>';
-const img=(id,alt='',cls='')=>'<img class="'+cls+'" src="'+A+id+'.webp?v=20261223-2" alt="'+esc(alt)+'" draggable="false">';
+const img=(id,alt='',cls='')=>'<img class="'+cls+'" src="'+A+id+'.webp?v=20261223-3" alt="'+esc(alt)+'" draggable="false">';
 const btn=(act,label,cls='',extra='')=>'<button class="garden-button '+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
 const color=id=>'--team:'+C.COLORS[id];
 let m=null,phase='menu',teamCount=6,rounds=8,slide=0,selected=new Set(),deadline=0,popupUntil=0,lastSec=-1,result=null,hiddenAt=0,animationUntil=0,inspecting=false,pausedRemaining=0;
@@ -38,7 +38,7 @@ const tutorial=[
  ['Creatures of the night','Every team has its own monsters. A spider tunnels under the shared garden and closes its plot for everyone.','각 팀의 괴물은 따로 움직여요. 거미는 모두의 같은 구멍을 막아요.','monsters'],
  ['Four bones','Find the head, shoulders, knees and toes. Each bone gives 150 points. Find all four and the skeleton rises, wipes your score and scatters its bones again.','뼈 하나마다 150점을 얻어요. 네 개의 뼈를 모두 찾으면 점수가 0점이 되고 뼈들이 다시 흩어져요.','bones'],
  ['Permanent treasures','A special treasure gives 50 points and helps you for the rest of the game. Only your team can use its powers.','특별한 보물은 50점을 주고 게임이 끝날 때까지 내 팀을 도와줘요.','powers'],
- ['The communal garden','The first garden has shared holes but private finds. If your team cannot dig any more plots, move to the communal garden. Keep your powers; its monsters stay in place until encountered.','첫 정원의 구멍은 함께 쓰지만 발견물은 팀마다 달라요. 팔 수 있는 땅이 없으면 공동 정원으로 가요. 능력은 유지되고 괴물은 이동하지 않아요.','communal'],
+ ['The communal garden','After half the questions, you may move to the communal garden before your first dig of the turn. You must move if no plots are left. Keep your score, powers and bones. Its monsters stay in place. You cannot go back.','문제의 절반이 끝나면 차례 시작 전에 공동 정원으로 갈 수 있어요. 팔 땅이 없으면 자동으로 이동해요. 점수, 능력, 뼈는 유지되고 괴물은 이동하지 않아요. 다시 돌아갈 수 없어요.','communal'],
  ['Highest score wins','Keep digging. Choose carefully when to risk a deeper hole. After the final question, the highest score wins!','계속 파면서 깊은 구멍의 위험을 생각하세요. 마지막 문제가 끝나면 점수가 가장 높은 팀이 이겨요!','win']
 ];
 function tutItem(id,title,desc=''){return '<div class="tut-item">'+img(id,'')+'<h3>'+esc(title)+'</h3>'+(desc?'<p>'+esc(desc)+'</p>':'')+'</div>';}
@@ -50,7 +50,7 @@ function tutVisual(type){
  if(type==='monsters')return '<div class="tut-items compact">'+Object.entries(C.MONSTERS).map(([id,v])=>tutItem(id,v.name,v.desc)).join('')+'</div>';
  if(type==='bones')return '<div class="tut-items" style="--n:4">'+C.BONES.map(b=>tutItem(b,C.BONE_NAMES[b],'+150 points')).join('')+'</div>';
  if(type==='powers')return '<div class="tut-items compact">'+Object.entries(C.POWERS).map(([id,v])=>tutItem('power-'+id,v.name,v.description)).join('')+'</div>';
- if(type==='communal')return '<div class="tut-pair">'+img('garden-preview','Starting garden')+'<h3>Starting garden</h3></div><div class="tut-pair">'+img('moon-preview','Communal garden')+'<h3>Communal garden</h3></div>';
+ if(type==='communal')return '<div class="tut-move"><div class="tut-pair">'+img('garden-preview','Starting garden')+'<h3>Pumpkin garden</h3></div><div class="tut-move-arrow"><b>→</b><span>One way</span></div><div class="tut-pair">'+img('moon-preview','Communal garden')+'<h3>Communal garden</h3></div></div>';
  return '<div class="tut-items" style="--n:3">'+tutItem('coin','Small finds','+10–30')+tutItem('crown','Jewellery','+50–100')+tutItem('power-zombie','Special treasures','+50 and a permanent power')+'</div>';
 }
 function tutorialView(){setPhase('tutorial');const [title,en,k,type]=tutorial[slide];ui.innerHTML='<section class="tutorial"><div class="tutorial-head"><h1 class="pixel">'+esc(title)+'</h1><p>'+(slide+1)+' / '+tutorial.length+'</p></div><div class="tutorial-visual">'+tutVisual(type)+'</div><div class="tutorial-caption">'+esc(en)+ko(k)+'</div><div class="tutorial-footer">'+btn('tutorial-back','‹ Back')+'<span class="slide-dots">'+tutorial.map((_,i)=>'<i class="'+(i===slide?'on':'')+'"></i>').join('')+'</span><div>'+btn('setup','Skip')+btn('tutorial-next',slide===tutorial.length-1?'Play →':'Next →','gold')+'</div></div></section>';}
@@ -113,7 +113,14 @@ function nextTurn(){
  showReadyTurn(a.moved);
 }
 function showReadyTurn(moved){
- setPhase('turn-ready');renderPlay();const t=currentTeam();overlay('<section class="modal turn-modal" role="dialog" style="'+color(t.id)+'">'+img(moved?'ghost':'shovel','')+'<h2 class="pixel">Team '+(t.id+1)+'</h2><p>'+(moved?'Your team is entering the communal garden!':'Send one player to the screen.')+'</p><p>'+m.turn.remaining+' digs · 10 seconds each</p>'+btn('dig-ready','Ready! '+ko('준비'),'gold')+'</section>');
+ setPhase('turn-ready');renderPlay();const t=currentTeam(),choice=!moved&&C.canMoveToCommunal(m);
+ overlay('<section class="modal turn-modal'+(choice?' move-offer':'')+'" role="dialog" style="'+color(t.id)+'">'+img(moved?'ghost':'shovel','')+'<h2 class="pixel">Team '+(t.id+1)+'</h2><p>'+(moved?'Your team is entering the communal garden!':choice?'Stay in the pumpkin garden or move to the communal garden?':'Send one player to the screen.')+'</p><p>'+m.turn.remaining+' digs · 10 seconds each</p>'+(choice?'<div class="garden-choice-actions">'+btn('dig-ready','Stay &amp; dig')+btn('offer-move','Move to communal garden →','gold')+'</div><small class="move-note">Moving is permanent. You keep your score, bones and powers.</small>':btn('dig-ready','Ready! '+ko('준비'),'gold'))+'</section>');
+}
+function confirmMove(){
+ if(phase!=='turn-ready'||!C.canMoveToCommunal(m))return;
+ setPhase('confirm-move');const t=currentTeam();
+ overlay('<section class="modal turn-modal move-confirm" role="dialog" aria-label="Confirm permanent garden move" style="'+color(t.id)+'">'+img('moon-preview','Moonlit communal garden','move-preview')+'<h2>Move Team '+(t.id+1)+'?</h2><p>Keep your score, bones and powers.</p><strong class="move-warning">You cannot return to the pumpkin garden!</strong><div class="garden-choice-actions">'+btn('cancel-move','‹ Go back')+btn('commit-move','Move permanently →','gold')+'</div></section>');
+
 }
 function beginDig(){
  if(!m?.turn)return;
@@ -207,10 +214,13 @@ ui.addEventListener('click',e=>{
  case 'all-correct':if(phase==='mark'){selected=new Set(m.teams.map(t=>t.id));accept();}break;
  case 'all-wrong':if(phase==='mark'){selected.clear();accept();}break;
  case 'accept':if(phase==='mark'&&selected.size)accept();break;
+ case 'offer-move':confirmMove();break;
+ case 'cancel-move':if(phase==='confirm-move')showReadyTurn(false);break;
+ case 'commit-move':if(phase==='confirm-move'&&C.moveToCommunal(m)){showReadyTurn(true);sfx('reveal');}break;
  case 'dig-ready':if(phase==='turn-ready')beginDig();break;
  case 'dig':doDig(Number(b.dataset.plot));break;
  case 'continue':finishResult();break;
- case 'garlic-target':if(phase==='result'&&m.turn.awaiting){const a=C.transfer(m,id);if(a)resultView({...result,...a,chooseTeam:false,garlicChoice:true,description:'Garlic reduces the loss. Team '+(id+1)+' receives '+a.amount+' points.'},2200);}break;
+ case 'garlic-target':if(phase==='result'&&m.turn.awaiting){const a=C.transfer(m,id);if(a)resultView({...result,...a,chooseTeam:false,garlicChoice:true,description:'Stinky Garlic reduces the loss. Team '+(id+1)+' receives '+a.amount+' points.'},2200);}break;
  }
 });
 restart.addEventListener('click',()=>{if(!m||confirm('Restart Garden Dig? All scores and discoveries will be reset.'))setup();});
