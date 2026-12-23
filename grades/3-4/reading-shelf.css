@@ -1,0 +1,84 @@
+/* A five-book winter shelf; each illustrated card matches its game's theme. */
+body.camp-grade-hub{
+ --shelf-background:#f7f2e7;--shelf-ink:#233f3e;--shelf-muted:#55716b;--shelf-line:#d7ddce;
+ background:radial-gradient(ellipse at 86% 5%,#dfe9dd 0,transparent 45%),var(--shelf-background);
+ color:var(--shelf-ink);
+}
+html[data-hub-theme="dark"] body.camp-grade-hub{
+ --shelf-background:#14252c;--shelf-ink:#f9eed7;--shelf-muted:#bbcfc9;--shelf-line:#46605e;
+ background:radial-gradient(ellipse at 82% 8%,#28423d 0,transparent 52%),var(--shelf-background);
+ color:var(--shelf-ink);
+}
+.camp-grade-hub .site-shell{width:min(1760px,100%);max-width:none;min-height:100vh;min-height:100dvh;padding:clamp(12px,2vh,24px) clamp(18px,3vw,48px) clamp(72px,9vh,97px);display:flex;flex-direction:column;gap:clamp(12px,2.4vh,28px)}
+.camp-grade-hub .site-shell .topbar{padding-inline:0;flex:none;border-color:var(--shelf-line);min-height:clamp(46px,6.8vh,73px)}
+.camp-grade-hub .brand-mark{background:#285853;color:#fff1d5;border-radius:50%}
+.camp-grade-hub .brand{color:var(--shelf-ink)}
+.camp-grade-hub .site-shell .toplink{background:transparent;color:var(--shelf-ink);border:1px solid var(--shelf-line)}
+.camp-grade-hub .site-shell .toplink:hover{background:#849c8b21}
+.shelf-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;flex:none;padding:clamp(8px,1.4vh,18px) 0 0}
+.shelf-heading h1{font-size:clamp(35px,min(4.9vw,7.5vh),75px);line-height:1.06;letter-spacing:-.045em;font-weight:900;color:var(--shelf-ink)}
+.shelf-heading h1 [lang=ko]{font-size:.39em;letter-spacing:-.015em;font-weight:700;color:var(--shelf-muted);vertical-align:baseline;white-space:nowrap;margin-left:.35em}
+.shelf-heading p{font-size:clamp(17px,min(1.65vw,2.75vh),25px);line-height:1.3;color:var(--shelf-muted);font-weight:700;margin-top:clamp(7px,1vh,12px)}
+.shelf-heading p [lang=ko]{font-size:.78em;margin-left:10px;display:inline-block}
+.story-shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(11px,1.2vw,22px);align-items:stretch;min-height:0;flex:1 1 auto;align-content:center}
+.story-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--tile-line);border-radius:19px;overflow:hidden;background:var(--tile-paper);color:var(--tile-ink);box-shadow:0 5px 0 var(--tile-shadow);transition:translate .18s,box-shadow .18s;position:relative}
+a.story-card:hover,a.story-card:focus-visible{translate:0 -5px;box-shadow:0 10px 0 var(--tile-shadow)}
+.story-card:active{translate:0 1px}
+.story-skeleton{--tile-paper:#eee8f7;--tile-ink:#423553;--tile-muted:#675977;--tile-accent:#66458d;--tile-line:#cdbbde;--tile-shadow:#d5c8e4}
+.story-pizza{--tile-paper:#fff1e4;--tile-ink:#72372d;--tile-muted:#80574b;--tile-accent:#ad4434;--tile-line:#e8c3ab;--tile-shadow:#e8c7b1}
+.story-animals{--tile-paper:#e5efdc;--tile-ink:#264629;--tile-muted:#4d6a4c;--tile-accent:#326747;--tile-line:#bdd0aa;--tile-shadow:#c7d9b9}
+.story-cookie{--tile-paper:#f9e9ce;--tile-ink:#68472f;--tile-muted:#85634a;--tile-accent:#9b6535;--tile-line:#debf98;--tile-shadow:#e0c7a3}
+.story-snowman{--tile-paper:#e5f0f6;--tile-ink:#2b4f64;--tile-muted:#536f83;--tile-accent:#286a91;--tile-line:#b3d2e2;--tile-shadow:#bfd6e1}
+html[data-hub-theme="dark"] .story-skeleton{--tile-paper:#322b43;--tile-ink:#f2e5ff;--tile-muted:#cfc2e0;--tile-accent:#e0bdf5;--tile-line:#655579;--tile-shadow:#211d31}
+html[data-hub-theme="dark"] .story-pizza{--tile-paper:#452d2c;--tile-ink:#fff0dc;--tile-muted:#e6c9b7;--tile-accent:#ffb69c;--tile-line:#86564a;--tile-shadow:#2e1b1d}
+html[data-hub-theme="dark"] .story-animals{--tile-paper:#263d33;--tile-ink:#e9f5d8;--tile-muted:#bad2af;--tile-accent:#a8db9e;--tile-line:#4e7456;--tile-shadow:#192e24}
+html[data-hub-theme="dark"] .story-cookie{--tile-paper:#463829;--tile-ink:#fff0d3;--tile-muted:#ddc2a4;--tile-accent:#f5c58a;--tile-line:#856c4c;--tile-shadow:#2c231d}
+html[data-hub-theme="dark"] .story-snowman{--tile-paper:#263c50;--tile-ink:#e5f4ff;--tile-muted:#bed6e4;--tile-accent:#9ad9f1;--tile-line:#4e7188;--tile-shadow:#192b38}
+.story-art{height:clamp(150px,30vh,318px);overflow:hidden;position:relative;isolation:isolate;flex:none;display:grid;place-items:center;border-bottom:1px solid var(--tile-line)}
+.story-day{position:absolute;z-index:3;top:12px;left:12px;display:inline-flex;padding:5px 11px;border-radius:20px;background:#fff4df;color:#433832;font-weight:900;font-size:clamp(13px,1.01vw,17px);line-height:1.2;box-shadow:0 2px 3px #0002;white-space:nowrap}
+.story-copy{padding:clamp(13px,1.35vw,23px);display:flex;flex-direction:column;gap:10px;flex:1}
+.story-copy h2{font-size:clamp(20px,min(1.8vw,3.3vh),32px);font-weight:900;letter-spacing:-.035em;line-height:1.12;min-height:2.24em;display:flex;align-items:center}
+.story-copy p{font-size:clamp(15px,min(1.2vw,2.1vh),19px);line-height:1.38;font-weight:700;color:var(--tile-muted)}
+.story-link{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:clamp(10px,1.9vh,23px);font-size:clamp(16px,min(1.3vw,2.5vh),22px);font-weight:900;color:var(--tile-accent)}
+.story-link span{font-size:1.3em;line-height:1}
+.teacher-note{font-size:clamp(14px,min(1.15vw,2.1vh),18px);font-weight:700;opacity:.86}
+/* Hand-built environments and existing original game illustrations. */
+.story-skeleton .story-art{background:radial-gradient(ellipse at 50% 76%,#8977b4,#4c416d 57%,#302842)}
+.skeleton-moon{position:absolute;top:12%;right:10%;width:24%;aspect-ratio:1;border-radius:50%;box-shadow:inset -14px -4px #f9e7bd;background:#5b4d7c;opacity:.86;transform:rotate(25deg);z-index:-1}
+.skeleton-stars{position:absolute;top:25%;right:17%;font-size:28px;color:#f1d3a0;opacity:.85;z-index:-1}
+.skeleton-star-small{position:absolute;bottom:14%;left:12%;font-size:23px;color:#d6c7eb;z-index:-1}
+.shelf-skull{width:auto;height:65%;max-width:66%;object-fit:contain;z-index:1;transform:translate(-7%,-1%) rotate(-5deg);filter:drop-shadow(0 7px 4px #281e3e50)}
+.shelf-bone{position:absolute;width:35%;height:52%;object-fit:contain;bottom:6%;right:8%;transform:rotate(27deg);filter:drop-shadow(0 4px 2px #291e3e55)}
+.story-pizza .story-art{background-color:#f6d7bc;background-image:repeating-linear-gradient(0deg,#ad352237 0 15%,transparent 15% 30%),repeating-linear-gradient(90deg,#ad352237 0 15%,transparent 15% 30%)}
+.shelf-pizza{position:relative;width:78%;max-height:78%;aspect-ratio:1;filter:drop-shadow(0 8px 6px #7b371f55);transform:translateY(4%) rotate(-9deg)}
+.shelf-pizza>img:first-child{width:100%;height:100%;object-fit:contain}
+.shelf-pizza .pizza-slice{position:absolute;width:19%;height:19%;object-fit:contain}
+.t-one{top:24%;left:24%}.t-two{top:55%;left:58%}.t-three{top:60%;left:24%}.t-four{top:24%;left:58%}
+.story-animals .story-art{background:#718b50 url("../../assets/animal-battle/field-jungle.webp") center/cover no-repeat}
+.story-animals .story-art::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#263c3260,transparent 65%);z-index:-1}
+.shelf-gorilla{position:absolute;width:62%;height:67%;bottom:8%;left:0;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 2px #19392280)}
+.shelf-parrot{position:absolute;width:47%;height:54%;right:3%;top:21%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 2px #19392265)}
+.story-cookie .story-art{background:radial-gradient(ellipse at 48% 50%,#f6d6a1,#d59b61)}
+.cookie-star{color:#fff0c9;position:absolute;font-size:26px}.cookie-star-one{right:14%;top:15%}.cookie-star-two{left:13%;bottom:15%;font-size:23px}
+.cookie-person{height:74%;aspect-ratio:1;position:relative;transform:translateY(4%) rotate(-6deg);filter:drop-shadow(0 7px 4px #82502e65)}
+.cookie-person i{display:block;position:absolute}
+.cookie-head,.cookie-arm,.cookie-leg,.cookie-body{background:#b16c38;border:2px solid #95542d;box-shadow:inset -3px -4px #94532d22}
+.cookie-head{width:39%;height:39%;left:30.5%;top:2%;border-radius:50%;z-index:3}
+.cookie-body{width:43%;height:40%;left:28.5%;top:33%;border-radius:34% 34% 31% 31%;z-index:2}
+.cookie-arm{top:32%;width:20%;height:40%;border-radius:42%;z-index:1;transform-origin:center top}
+.cookie-arm.left{left:34%;transform:rotate(55deg)}.cookie-arm.right{right:34%;transform:rotate(-55deg)}
+.cookie-leg{width:22%;height:37%;top:61%;border-radius:30% 30% 45% 45%;z-index:1;transform-origin:center top}
+.cookie-leg.left{left:31%;transform:rotate(13deg)}.cookie-leg.right{right:31%;transform:rotate(-13deg)}
+.cookie-arm::after,.cookie-leg::after{content:"";position:absolute;bottom:16%;left:9%;right:9%;height:9%;background:#fff0cf;border-radius:10px}
+.cookie-eyes{top:32%;left:25%;width:9%;height:9%;border-radius:50%;background:#4c2d24;box-shadow:1.1em 0 #4c2d24}
+.cookie-smile{left:36%;top:53%;width:29%;height:17%;border:2px solid #fff1d6;border-top:none;border-radius:0 0 50% 50%}
+.cookie-buttons{width:17%;aspect-ratio:1;left:41.5%;top:28%;background:#ba3c45;border-radius:50%;box-shadow:0 1.25em #3d7550}
+.cookie-bow{top:34%;left:35%;width:30%;height:13%;clip-path:polygon(0 0,50% 36%,100% 0,100% 100%,50% 64%,0 100%);background:#f5e3be;z-index:4}
+.story-snowman .story-art{background:radial-gradient(circle at 80% 14%,#f7f1d6 0 8%,transparent 8.5%),linear-gradient(180deg,#385b86 0%,#85accd 52%,#d3e8ef 100%)}
+.story-snowman .story-art::before{content:"";position:absolute;bottom:-12%;left:-16%;width:134%;height:45%;background:#d9edf1;border-radius:50% 50% 0 0;z-index:-1;box-shadow:0 -12px #c1dbe6}
+.shelf-snowflakes{position:absolute;top:32%;right:19%;font-size:23px;color:#fff5db}
+.shelf-snowmen{width:95%;height:93%;object-fit:contain;image-rendering:pixelated;transform:translateY(2%);filter:drop-shadow(0 5px 2px #35526844)}
+@media(max-width:1099px){.story-shelf{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}.story-art{height:clamp(132px,23vh,228px)}.story-copy h2{min-height:0}}
+@media(max-width:760px){.story-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.shelf-heading h1 [lang=ko]{display:block;margin:6px 0 0}.shelf-heading p [lang=ko]{display:block;margin:4px 0}.story-art{height:clamp(125px,24vw,195px)}}
+@media(max-width:490px){.story-shelf{grid-template-columns:1fr;gap:12px}.story-card{display:grid;grid-template-columns:41% 59%;min-height:166px}.story-art{height:100%;min-height:166px;border-bottom:0;border-right:1px solid var(--tile-line)}.story-day{top:7px;left:7px;padding:4px 8px;font-size:12px}.story-copy{gap:7px;padding:12px}.story-copy h2{font-size:20px}.story-copy p{font-size:14px}.story-link{font-size:16px;padding-top:6px}}
+@media(orientation:landscape) and (max-height:570px) and (min-width:900px){.story-shelf{grid-template-columns:repeat(5,minmax(0,1fr))}.camp-grade-hub .site-shell{gap:8px;padding-top:5px;padding-bottom:55px}.shelf-heading{padding-top:0}.shelf-heading h1{font-size:clamp(28px,6.5vh,38px)}.shelf-heading p{font-size:15px;margin-top:4px}.story-art{height:clamp(82px,24vh,145px)}.story-copy{padding:8px;gap:4px}.story-copy h2{font-size:clamp(15px,3.5vh,20px);min-height:2.2em}.story-copy p{font-size:12px}.story-link{font-size:13px;padding-top:5px}.story-day{font-size:11px;top:7px;left:7px}}

@@ -1,0 +1,11 @@
+/* Small, touch-friendly controls that inherit the individual book palette. */
+.book-music{display:flex;align-items:center;gap:clamp(5px,.55vw,9px);flex:none}
+.book-music-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.book-music-toggle>span:first-child{font-size:1.2em;line-height:1}
+.book-music.is-muted .book-music-toggle>span:first-child{opacity:.6}
+.book-music-range{display:flex;align-items:center;min-height:38px}
+.book-music input{width:clamp(62px,6.2vw,112px);height:30px;margin:0;accent-color:#ffdc94;cursor:pointer;touch-action:pan-y}
+body[data-book="pizza"] .book-music input{accent-color:#b74835}
+.music-visually-hidden{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:930px){.book-music-toggle{font-size:13px;padding:7px 9px}.book-music input{width:66px}.top-actions{gap:6px}}
+@media(max-width:700px){.topbar{flex-wrap:wrap}.top-actions{flex-wrap:wrap;justify-content:flex-start}.book-music input{width:72px}}
