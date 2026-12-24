@@ -69,28 +69,46 @@ function uiTest(){
  click({action:'guide'});assert.match(app.innerHTML,/Read your question/);for(let n=0;n<4;n++)click({action:'next-guide'});assert.match(app.innerHTML,/Complete the order/);
  click({action:'setup'});click({option:'goal',value:'1'});click({option:'mode',value:'solo'});click({action:'start'});assert.equal(body.dataset.heistView,'game');assert.match(app.innerHTML,/heist-race solo/);
  // Verify no early accidental input; then answer based on rendered quiz text.
- const root=roots[0];advance(400);
- let steps=0;
- while(body.dataset.heistView==='game'&&steps++<6){
+ advance(400);
+ function playStep(side=0,checkYuck=false){
+  const root=roots[side];
   const quiz=root.querySelector('.quiz-content').innerHTML;const q=bank.find(q=>quiz.includes(q.question.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')))||bank.find(q=>quiz.includes(q.question));
   assert.ok(q,'Question rendered');
   const choices=[...quiz.matchAll(/data-answer="(\d)"[^>]*><span[^>]*>\d<\/span>(.*?)<\/button>/g)];
   const escaped=q.answer.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const correct=choices.find(x=>x[2]===escaped);assert.ok(correct);
-  click({answer:correct[1]});assert.equal(root.dataset.phase,'ingredient');
+  click({answer:correct[1]},side);assert.equal(root.dataset.phase,'ingredient');
   const ticket=root.querySelector('.recipe-list').innerHTML;
   const current=ticket.match(/recipe-line current">[\s\S]*?<span>(.*?)<\/span><b>(\d+)\/(\d+)<\/b>/);
   assert.ok(current,'Current ingredient and count shown');
   const item=C.ingredients.find(x=>x.name===current[1]);assert.ok(item);
   // A wrong bucket shows the yuck artwork and doesn't advance.
-  click({ingredient:C.ingredients.find(x=>x.id!==item.id).id});assert.equal(root.querySelector('.pizza-reaction').hidden,false);
-  advance(900);assert.equal(root.querySelector('.pizza-reaction').hidden,true);
-  for(let n=0;n<Number(current[3]);n++)click({ingredient:item.id});
-  assert.equal(root.dataset.phase,'transition');advance(1600);
+  if(checkYuck){click({ingredient:C.ingredients.find(x=>x.id!==item.id).id},side);assert.equal(root.querySelector('.pizza-reaction').hidden,false);
+  advance(900);assert.equal(root.querySelector('.pizza-reaction').hidden,true);}
+  for(let n=0;n<Number(current[3]);n++)click({ingredient:item.id},side);
+  assert.equal(root.dataset.phase,'transition');advance(920);
  }
+ let steps=0;const root=roots[0];
+ while(body.dataset.heistView==='game'&&root.dataset.phase==='quiz'&&steps++<6)playStep(0,true);
+ assert.equal(root.dataset.phase,'collect');assert.equal(root.querySelector('.station-celebration').hidden,false);
+ assert.equal(root.querySelector('.celebration-total').textContent,'1 / 1 pizzas');assert.equal(root.querySelector('[data-score]').textContent,1);assert.equal(body.dataset.heistView,'game');
+ advance(2400);
  assert.equal(body.dataset.heistView,'win');assert.match(app.innerHTML,/Order complete!/);
  click({action:'start'});assert.equal(body.dataset.heistView,'game');elements['heist-restart'].onclick();assert.equal(body.dataset.heistView,'setup');
+ // Non-final celebration covers only its own station. Both can continue after separate waits.
+ click({option:'mode',value:'race'});click({option:'goal',value:'3'});click({action:'start'});advance(400);
+ for(let n=0;n<4;n++)playStep(0);
+ assert.equal(roots[0].dataset.phase,'collect');assert.equal(roots[0].querySelector('.station-celebration').hidden,false);
+ assert.equal(roots[0].querySelector('.celebration-total').textContent,'1 / 3 pizzas');assert.equal(roots[0].querySelector('[data-score]').textContent,1);
+ assert.equal(roots[1].dataset.phase,'quiz');assert.equal(roots[1].querySelector('.station-celebration').hidden,true);
+ // Team 2 can answer and add an ingredient while Team 1's celebration is displayed.
+ playStep(1);assert.equal(roots[1].dataset.phase,'quiz');assert.equal(roots[0].dataset.phase,'collect');
+ click({ingredient:'pepperoni'},0);assert.equal(roots[0].dataset.phase,'collect');
+ advance(1480);
+ assert.equal(roots[0].querySelector('.station-celebration').hidden,true);assert.equal(roots[0].dataset.phase,'quiz');
+ assert.equal(roots[0].querySelector('[data-score]').textContent,1);assert.equal(roots[1].querySelector('[data-score]').textContent,0);
+ elements['heist-restart'].onclick();
  let prevented=false;listeners['doc:contextmenu']({target:{closest:()=>null},preventDefault(){prevented=true}});assert.equal(prevented,true);
- console.log('PASS: game UI setup, five tutorial pages, quiz, manual ingredient taps, yuck overlay, fresh-pizza collection, win, restart and context-menu prevention.');
+ console.log('PASS: game UI setup, five tutorial pages, quiz, manual ingredient taps, yuck overlay, full-station celebration, independent rival play, fresh-pizza collection, win, restart and context-menu prevention.');
 }
 uiTest();

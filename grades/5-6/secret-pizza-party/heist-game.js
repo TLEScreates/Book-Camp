@@ -32,20 +32,20 @@ const guideSlides=[
  {title:'2. Add the sauce',body:'Look at the recipe ticket. Tap the correct sauce once. It spreads over the dough, and your next question appears.',art:()=>'<div class="guide-demo"><div class="guide-bucket">'+ingredientIcon('tomato-sauce')+'<b>Tomato sauce</b></div><span class="guide-arrow">→</span><div class="guide-pizza"><img src="'+asset('dough')+'" alt=""><span class="guide-sauce"></span></div></div>'},
  {title:'3. Tap the right amount',body:'After every correct answer, add the required topping. If the ticket says 5 pepperoni, tap it five times! The next question waits until all five pieces are added.',art:()=>'<div class="guide-demo"><div class="guide-bucket">'+ingredientIcon('pepperoni')+'<b>Pepperoni × 5</b></div><span class="guide-arrow">→</span><div class="guide-pizza"><img src="'+asset('dough')+'" alt=""><span class="guide-sauce"></span>'+Array.from({length:5},(_,i)=>'<img class="demo-topping" src="'+asset('pepperoni')+'" alt="" style="left:'+(35+22*Math.cos(i*2*Math.PI/5))+'%;top:'+(38+22*Math.sin(i*2*Math.PI/5))+'%">').join('')+'</div></div>'},
  {title:'4. Wrong topping? Yuck!',body:'Any bucket can be touched. A wrong ingredient makes the raccoon pull a funny face and costs a moment. If you get stuck, watch for the correct bucket to gently flash.',art:()=>'<div class="guide-demo"><div class="guide-bucket demo-wrong">'+ingredientIcon('olives')+'<b>Not in the order!</b></div><img class="guide-raccoon" src="'+asset('yuck')+'" alt="Disgusted raccoon"></div>'},
- {title:'5. Complete the order',body:'The raccoon takes the finished pizza and leaves fresh dough. The first side to complete the chosen number of pizzas wins. Swap your group’s player after each order, or whenever you like.',art:()=>'<div class="guide-demo"><img class="guide-raccoon" src="'+asset('collect')+'" alt="Raccoon collecting a completed pizza"><span class="guide-arrow">→</span><div class="guide-pizza"><img src="'+asset('dough')+'" alt="New pizza base"></div></div>'}
+ {title:'5. Complete the order',body:'The raccoon steals the finished pizza. Your side celebrates the extra point before fresh dough arrives. The first side to complete the chosen number of pizzas wins. Swap your group’s player after each order, or whenever you like.',art:()=>'<div class="guide-demo"><img class="guide-raccoon" src="'+asset('collect')+'" alt="Raccoon collecting a completed pizza"><span class="guide-arrow">→</span><div class="guide-pizza"><img src="'+asset('dough')+'" alt="New pizza base"></div></div>'}
 ];
 function tutorial(){setView('guide');const g=guideSlides[guide];app.innerHTML='<section class="heist-guide"><div class="guide-header"><h1>'+g.title+'</h1><b>'+String(guide+1)+' / '+guideSlides.length+'</b></div><div class="guide-art">'+g.art()+'</div><p>'+g.body+'</p><div class="guide-nav"><button class="heist-small" data-action="'+(guide?'previous-guide':'setup')+'">‹ '+(guide?'Back':'Setup')+'</button><div class="guide-dots">'+guideSlides.map((_,i)=>'<i class="'+(guide===i?'active':'')+'"></i>').join('')+'</div><button class="heist-primary" data-action="'+(guide===guideSlides.length-1?'start':'next-guide')+'">'+(guide===guideSlides.length-1?'Start cooking':'Next')+' →</button></div></section>'}
 function bucket(x){return '<button class="ingredient-bin '+(x.color?'sauce-bin':'topping-bin')+'" type="button" data-ingredient="'+x.id+'" aria-label="'+x.name+'">'+(x.color?ingredientIcon(x.id):'<span class="bin-fill" aria-hidden="true">'+Array.from({length:4},()=>ingredientIcon(x.id)).join('')+'</span>')+'<span>'+x.name+'</span></button>'}
 function station(s){
- return '<section class="heist-station side-'+s.side+'" data-side="'+s.side+'"><div class="station-score"><span class="team-name">'+label(s.side)+'</span><div class="score-count"><span data-score>0</span> / '+game.goal+' <small>pizzas</small></div><div class="pizza-pips">'+Array.from({length:game.goal},()=>'<i></i>').join('')+'</div></div><div class="prep-board"><div class="pizza-work"><div class="pizza-stage"><img class="pizza-dough" src="'+asset('dough')+'" alt="Pizza base" draggable="false"><div class="pizza-surface"></div><div class="pizza-reaction" hidden><img src="'+asset('yuck')+'" alt="Yuck!"><b>Yuck!</b></div><div class="pizza-collect" hidden><img src="'+asset('collect')+'" alt="The raccoon steals the pizza!"><b>Pizza stolen!</b></div></div></div><aside class="recipe-ticket" aria-label="Recipe order"><div class="ticket-top"><span>ORDER</span><span class="order-no"></span></div><h2 class="recipe-name"></h2><div class="recipe-list"></div></aside></div><div class="ingredient-counter"><section class="sauce-group"><h3>Sauces</h3><div class="sauces">'+C.sauces.map(bucket).join('')+'</div></section><section class="topping-group"><h3>Toppings</h3><div class="toppings">'+C.toppings.map(bucket).join('')+'</div></section></div><section class="quiz-panel"><div class="quiz-head"><span class="phase-label">Answer the question</span><span class="quiz-level"></span></div><div class="quiz-content"></div><div class="ingredient-prompt" hidden></div></section></section>'
+ return '<section class="heist-station side-'+s.side+'" data-side="'+s.side+'"><div class="station-score"><span class="team-name">'+label(s.side)+'</span><div class="score-count"><span data-score>0</span> / '+game.goal+' <small>pizzas</small></div><div class="pizza-pips">'+Array.from({length:game.goal},()=>'<i></i>').join('')+'</div></div><div class="prep-board"><div class="pizza-work"><div class="pizza-stage"><img class="pizza-dough" src="'+asset('dough')+'" alt="Pizza base" draggable="false"><div class="pizza-surface"></div><div class="pizza-reaction" hidden><img src="'+asset('yuck')+'" alt="Yuck!"><b>Yuck!</b></div></div></div><aside class="recipe-ticket" aria-label="Recipe order"><div class="ticket-top"><span>ORDER</span><span class="order-no"></span></div><h2 class="recipe-name"></h2><div class="recipe-list"></div></aside></div><div class="ingredient-counter"><section class="sauce-group"><h3>Sauces</h3><div class="sauces">'+C.sauces.map(bucket).join('')+'</div></section><section class="topping-group"><h3>Toppings</h3><div class="toppings">'+C.toppings.map(bucket).join('')+'</div></section></div><section class="quiz-panel"><div class="quiz-head"><span class="phase-label">Answer the question</span><span class="quiz-level"></span></div><div class="quiz-content"></div><div class="ingredient-prompt" hidden></div></section><div class="station-celebration" role="status" aria-live="polite" hidden><div class="celebration-heading"><span class="celebration-team">'+label(s.side)+'</span><h2>Pizza stolen!</h2></div><div class="celebration-art"><span class="celebration-star star-left" aria-hidden="true">✦</span><img src="'+asset('collect')+'" alt="Raccoon running away with the pizza"><span class="celebration-star star-right" aria-hidden="true">✦</span></div><div class="celebration-result"><strong>+1 pizza</strong><span class="celebration-total"></span><p class="celebration-next"></p></div><div class="celebration-progress" aria-hidden="true"><i></i></div></div></section>'
 }
 function start(){
  clear();setView('game');game=C.create({goal:Number(pref.goal),mode:pref.mode,difficulty:pref.difficulty,bank:HeistQuestions});
  app.innerHTML='<div class="heist-race '+(pref.mode==='solo'?'solo':'')+'">'+game.stations.map(station).join('')+'</div>';
- states=game.stations.map(s=>({station:app.querySelector('[data-side="'+s.side+'"]'),serial:0,readyAt:performance.now()+400,hintAt:Infinity,yuckUntil:0,stageCount:0,lastHint:null}));
+ states=game.stations.map(s=>({station:app.querySelector('[data-side="'+s.side+'"]'),serial:0,readyAt:performance.now()+400,hintAt:Infinity,yuckUntil:0,stageCount:0,lastHint:null,celebrating:false}));
  for(const s of game.stations){render(s);resetPizza(s)}
  playMusic();
- nextHint=setInterval(()=>{if(view!=='game'||!game||game.winner!==null)return;for(const s of game.stations){const ui=states[s.side];const active=game.active(s);if(s.phase==='ingredient'&&active&&performance.now()>=ui.hintAt){ui.station.querySelector('[data-ingredient="'+active.id+'"]').classList.add('hint')}else ui.station.querySelectorAll('.ingredient-bin.hint').forEach(x=>x.classList.remove('hint'))}},250)
+ nextHint=setInterval(()=>{if(view!=='game'||!game||game.winner!==null)return;for(const s of game.stations){const ui=states[s.side];const active=game.active(s);if(!ui.celebrating&&s.phase==='ingredient'&&active&&performance.now()>=ui.hintAt){ui.station.querySelector('[data-ingredient="'+active.id+'"]').classList.add('hint')}else ui.station.querySelectorAll('.ingredient-bin.hint').forEach(x=>x.classList.remove('hint'))}},250)
 }
 function render(s){
  const ui=states[s.side],root=ui.station,recipe=game.recipe(s);
@@ -71,7 +71,7 @@ function render(s){
   }else if(s.phase==='collect'){head.textContent='Order complete';prompt.innerHTML='<h2>Here comes the raccoon!</h2>';}
  }
 }
-function resetPizza(s){const ui=states[s.side],root=ui.station;root.querySelector('.pizza-surface').replaceChildren();root.querySelector('.pizza-collect').hidden=true;root.querySelector('.pizza-reaction').hidden=true;root.querySelector('.pizza-stage').classList.remove('collecting','wrong');ui.stageCount=0;ui.yuckUntil=0;ui.hintAt=Infinity}
+function resetPizza(s){const ui=states[s.side],root=ui.station;root.querySelector('.pizza-surface').replaceChildren();root.querySelector('.station-celebration').hidden=true;root.querySelector('.pizza-reaction').hidden=true;root.querySelector('.pizza-stage').classList.remove('wrong');ui.stageCount=0;ui.yuckUntil=0;ui.hintAt=Infinity;ui.celebrating=false}
 function answer(s,btn){
  const ui=states[s.side];if(performance.now()<ui.readyAt)return;
  const result=game.answer(s.side,Number(btn.dataset.answer));if(result==='ignored')return;
@@ -107,10 +107,22 @@ function add(s,btn){
  ui.hintAt=performance.now()+3500;ui.station.querySelectorAll('.ingredient-bin.hint').forEach(x=>x.classList.remove('hint'));
  fly(s,btn,id);render(s);
  if(result==='finished-step')later(520,()=>{
-  const r=game.advance(s.side);render(s);
+  const r=game.advance(s.side);if(r==='ignored')return;render(s);
   if(r==='collect'){
-   const root=ui.station;root.querySelector('.pizza-stage').classList.add('collecting');root.querySelector('.pizza-collect').hidden=false;
-   later(1050,()=>{const r=game.collect(s.side);if(r==='win'){render(s);win(s.side)}else if(r==='fresh'){resetPizza(s);render(s)}})
+   const root=ui.station,overlay=root.querySelector('.station-celebration');
+   // Award the point at once, so a close race is decided by completion,
+   // not by the end of an animation. Only display the next order after the break.
+   const scored=game.collect(s.side);if(scored==='ignored')return;
+   ui.celebrating=true;
+   root.querySelector('[data-score]').textContent=s.score;
+   root.querySelectorAll('.pizza-pips i').forEach((el,i)=>el.classList.toggle('done',i<s.score));
+   root.querySelector('.celebration-total').textContent=s.score+' / '+game.goal+' pizzas';
+   root.querySelector('.celebration-next').textContent=scored==='win'?'Pizza goal reached!':'Next order coming…';
+   overlay.hidden=false;
+   later(2800,()=>{
+    if(scored==='win'){win(s.side)}
+    else if(game.winner===null){resetPizza(s);render(s)}
+   });
   }
  })
 }
@@ -125,6 +137,7 @@ app.addEventListener('click',e=>{
  const action=b.dataset.action;if(action){if(action==='setup')setup();else if(action==='start')start();else if(action==='guide'){guide=0;tutorial()}else if(action==='next-guide'){guide++;tutorial()}else if(action==='previous-guide'){guide--;tutorial()}return}
  if(view!=='game'||!game||game.winner!==null)return;
  const root=b.closest('[data-side]');if(!root)return;const s=game.stations[Number(root.dataset.side)];
+ if(states[s.side].celebrating)return;
  if(b.hasAttribute('data-answer'))answer(s,b);else if(b.dataset.ingredient)add(s,b)
 });
 restart.onclick=()=>{if(view!=='game'||confirm('Return to game setup? Current scores will be cleared.'))setup()};
