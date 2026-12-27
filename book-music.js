@@ -3,7 +3,7 @@
 (function(){
  'use strict';
  const book=document.body.dataset.book;
- const tracks={skeleton:'skeleton-swing.mp3',pizza:'pizza-cafe.mp3'};
+ const tracks={skeleton:'skeleton-swing.mp3',pizza:'pizza-arcade.mp3'};
  if(!tracks[book])return;
  const host=document.querySelector('.top-actions');
  if(!host)return;
@@ -11,7 +11,7 @@
  const prefs='camp-music-'+book,position=prefs+'-position',begun=prefs+'-begun';
  let enabled=true,volume=24,started=false,initialTime=0,pending=null;
  try{const p=JSON.parse(localStorage.getItem(prefs)||'null');if(p){enabled=p.enabled!==false;volume=Math.max(0,Math.min(100,Number.isFinite(p.volume)?p.volume:24));}initialTime=Math.max(0,Number(sessionStorage.getItem(position))||0);started=sessionStorage.getItem(begun)==='1';}catch(e){}
- const audio=new Audio(new URL('assets/music/'+tracks[book]+'?v=20261223-2',base).href);
+ const audio=new Audio(new URL('assets/music/'+tracks[book]+(book==='pizza'?'?v=20261227-pizza-arcade':'?v=20261223-2'),base).href);
  audio.loop=true;audio.preload='metadata';audio.volume=volume/100;
  const controls=document.createElement('div');controls.className='book-music';controls.setAttribute('aria-label','Background music');
  controls.innerHTML='<button class="toplink book-music-toggle" type="button" aria-pressed="false"><span aria-hidden="true">♫</span> <span class="book-music-name">Music</span></button><label class="book-music-range"><span class="music-visually-hidden">Music volume</span><input type="range" min="0" max="100" step="1" value="'+volume+'" aria-label="Music volume"></label>';
