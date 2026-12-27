@@ -135,5 +135,32 @@ function complete(g){
 function skip(g){const t=active(g);if(g.ended)return;t.attempts[t.stage]++;newTask(g,t);}
 function next(g){if(g.ended)return false;g.active++;if(g.active>=g.num){g.active=0;g.round++;}if(g.round>g.rounds){g.ended=true;g.round=g.rounds;return false;}return true;}
 function ranking(g){return g.teams.slice().sort((a,b)=>b.score-a.score||a.id-b.id);}
-return {ANIMALS,STAGES,LEVELS,SCHEDULE,names,plural,buildTask,remaining,totalActions,completedActions,drop,toggle,game,active,complete,skip,next,ranking};
+// Board geometry in percentage units. The centre lane (35%–65%) is
+// reserved for the typewriter and paper; only held objects may cross it.
+function flankLayout(n,kind){
+ const rects=[];
+ const counts=[Math.ceil(n/2),Math.floor(n/2)];
+ for(let side=0;side<2;side++){
+  const count=counts[side],start=side===0?2:67,span=31;
+  if(!count)continue;
+  if(kind==='piece'&&n>4){
+   const rows=Math.ceil(count/2);
+   for(let row=0;row<rows;row++){
+    const cols=Math.min(2,count-row*2);
+    const y=rows===1?74:63.5+row*23;
+    for(let i=0;i<cols;i++){
+     const x=start+span*(i+.5)/cols;
+     rects.push([x,y,Math.min(14,span/cols-1.8),21]);
+    }
+   }
+  }else{
+   const w=Math.min(kind==='zone'&&count===1?22:14,span/count-1.8);
+   const y=kind==='zone'?26:kind==='switch'?52:75;
+   const h=kind==='zone'?43:kind==='switch'?68:35;
+   for(let i=0;i<count;i++)rects.push([start+span*(i+.5)/count,y,w,h]);
+  }
+ }
+ return rects;
+}
+return {ANIMALS,STAGES,LEVELS,SCHEDULE,names,plural,buildTask,flankLayout,remaining,totalActions,completedActions,drop,toggle,game,active,complete,skip,next,ranking};
 });

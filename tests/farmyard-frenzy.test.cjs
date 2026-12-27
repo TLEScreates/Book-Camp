@@ -15,11 +15,31 @@ assert.ok(!C.SCHEDULE.includes('position')&&C.SCHEDULE.includes('queue'));
 assert.doesNotMatch(script,/tray-art|class="setup-art"/);
 assert.match(fs.readFileSync(dir+'/index.html','utf8'),/href="how-to-play.html"/);
 assert.match(fs.readFileSync(dir+'/how-to-play.html','utf8'),/farmyard-frenzy.html\?practice=1/);
+function overlaps(a,b){
+ const [x,y,w,h]=a,[X,Y,W,H]=b;
+ return Math.abs(x-X)<(w+W)/2-1e-7&&Math.abs(y-Y)<(h+H)/2-1e-7;
+}
+function checkLayout(task){
+ const zones=C.flankLayout(task.targets.length,'zone');
+ const pieces=C.flankLayout(task.pieces.length,'piece');
+ const switches=C.flankLayout(task.switches.length,'switch');
+ assert.equal(zones.length,task.targets.length);assert.equal(pieces.length,task.pieces.length);assert.equal(switches.length,task.switches.length);
+ const rects=[...zones,...pieces,...switches];
+ for(let i=0;i<rects.length;i++){
+  const a=rects[i],[x,y,w,h]=a;
+  assert.ok(x-w/2>=0&&x+w/2<=100&&y-h/2>=0&&y+h/2<=100,'inside board');
+  assert.ok(x+w/2<=35||x-w/2>=65,'central writer space stays empty');
+  for(let j=0;j<i;j++)assert.ok(!overlaps(a,rects[j]),'no stationary cards overlap');
+ }
+}
+const css=fs.readFileSync(dir+'/frenzy.css','utf8');
+assert.match(css,/\.board \.writer-machine\{[^}]*height:auto[^}]*object-fit:contain/);
+assert.match(css,/\.board \.writer-paper \.instructions,\.board \.writer-paper \.instructions\.multi\{[^}]*flex-direction:column/);
 let tested=0;
 for(let s=0;s<4;s++)for(const d of Object.keys(C.LEVELS))for(const kind of C.SCHEDULE)for(let seed=1;seed<=25;seed++){
  let required=null;
  for(let team=0;team<6;team++){
-  const t=C.buildTask(s,d,seed,seed,team,kind);
+  const t=C.buildTask(s,d,seed,seed,team,kind);checkLayout(t);
   assert.equal(t.kind,kind);if(kind==='queue'){assert.deepEqual(t.targets.map(z=>z.label),['1st','2nd','3rd','4th']);assert.ok(t.instructions.every(s=>!/left of|right of|between/.test(s)));}assert.ok(t.instructions.every(s=>typeof s==='string'&&s.endsWith('.')));assert.ok(t.instructions.length);
   assert.equal(t.pieces.length,new Set(t.pieces.map(p=>p.id)).size);assert.equal(t.targets.length,new Set(t.targets.map(z=>z.id)).size);
   const total=C.totalActions(t);assert.ok(total>0&&total<=5);
@@ -46,7 +66,7 @@ const sample=C.game({teams:2,difficulty:'hard',seed:5});
 const t=C.active(sample),first=t.task;
 C.skip(sample);assert.notEqual(t.task,first);assert.equal(t.score,0);
 assert.ok(C.next(sample));assert.equal(C.active(sample).score,0);assert.equal(C.next(sample),true);assert.equal(C.active(sample),t);
-console.log('PASS: '+tested+' generated tasks across four stages, three difficulties and six teams; equivalent complexity, valid instructions, all solvable; 72 match configurations, progression, solo, rounds, skipping and ranking.');
+console.log('PASS: '+tested+' generated tasks across four stages, three difficulties and six teams; equivalent complexity, valid instructions, all solvable, clear center lane with no overlapping cards; 72 match configurations, progression, solo, rounds, skipping and ranking.');
 
 // Deterministic browser-script harness. Emulates pointer capture and DOM geometry
 // so simultaneous drags, same-piece locking and cancellation can be tested without hardware.
@@ -114,7 +134,7 @@ function ui(){
   if(t.kind==='switch'){for(const s of t.switches.filter(s=>s.required&&s.value===s.initial))switchClick(s.id);}
   else for(const n of t.needs){while(C.remaining(t,n)>0){const p=t.pieces.find(p=>p.key===n.key&&!t.placed.some(x=>x.id===p.id));drag(p,n.to);}}
  }
- assert.match(rootApp.innerHTML,/typewriter-dock/);
+ assert.doesNotMatch(rootApp.innerHTML,/typewriter-dock/);assert.match(get("board").innerHTML,/typewriter-dock/);
  assert.equal(practiceRef.kind,'move');solveUI(practiceRef);advance(420);
  assert.equal(practiceRef.kind,'deliver');
  const first=practiceRef.needs[0],second=practiceRef.needs[1];

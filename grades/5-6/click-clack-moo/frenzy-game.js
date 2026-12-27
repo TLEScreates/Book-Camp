@@ -2,7 +2,7 @@
 'use strict';
 const C=window.FarmFrenzy,$=s=>document.querySelector(s);
 const app=$('#app'),overlay=$('#overlay'),announce=$('#announcer');
-const ASSET='../../../assets/farmyard/',VERSION='?v=20261227-2';
+const ASSET='../../../assets/farmyard/',VERSION='?v=20261227-3';
 const stages=C.STAGES,animal=C.ANIMALS;
 const colors=['#b75f55','#4f85a9','#5b985c','#b98b39','#9270ad','#c07847'];
 const inks=['#913b35','#32658c','#367343','#8d5e20','#6b4793','#9c542d'];
@@ -74,7 +74,7 @@ const practiceKinds=['move','deliver','queue','switch'];
 function renderPractice(){
  clearTransition();cancelDrags();hideModal();mode='tutorial';phase='playing';setStage(0);
  practiceTask=C.buildTask(0,practiceIndex===1?'medium':'easy',practiceIndex,1501,0,practiceKinds[practiceIndex]);
- app.innerHTML='<div class="play-layout"><div class="practice-title"><b>Practice '+(practiceIndex+1)+' / '+practiceKinds.length+'</b><span>'+['Drag an animal','Work with a partner','Line up the animals','Tap a switch'][practiceIndex]+'</span><button class="secondary" id="exit-practice">Exit practice</button></div>'+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Practice play area"></div></div><div class="action-bar"><span class="action-help">'+['Drag or tap to place.','Two people can drag at once.','Use the numbered spots.','Tap to change the switch.'][practiceIndex]+'</span>'+taskMarkup()+'<div class="action-buttons"><button class="secondary" id="practice-skip">Skip practice →</button></div></div></div>';
+ app.innerHTML='<div class="play-layout"><div class="practice-title"><b>Practice '+(practiceIndex+1)+' / '+practiceKinds.length+'</b><span>'+['Drag an animal','Work with a partner','Line up the animals','Tap a switch'][practiceIndex]+'</span><button class="secondary" id="exit-practice">Exit practice</button></div>'+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Practice play area"></div></div><div class="action-bar"><span class="action-help">'+['Drag or tap to place.','Two people can drag at once.','Use the numbered spots.','Tap to change the switch.'][practiceIndex]+'</span><div class="action-buttons"><button class="secondary" id="practice-skip">Skip practice →</button></div></div></div>';
  $('#exit-practice').addEventListener('click',setup);$('#practice-skip').addEventListener('click',nextPractice);
  board=$('#board');bindBoard();renderTask(practiceTask);
 }
@@ -97,7 +97,7 @@ function drawScore(){
 }
 function taskMarkup(){return '<section class="typewriter-dock" aria-label="Typewriter instructions"><div class="writer-paper"><div class="instructions" id="instructions"></div><div class="task-meta"><span id="task-caption">Task</span><span class="task-checks" id="task-checks"></span></div></div>'+img('typewriter','','writer-machine')+'</section>';}
 function renderMatch(){
- cancelDrags();app.innerHTML='<div class="play-layout"><div class="match-top"><div class="match-round" id="match-round"></div><div class="team-list" style="--teams:'+match.num+'" id="team-list"></div></div><div class="progress-row"><div class="era-trail" id="era-trail" aria-label="Progress through the four locations"></div><div class="timer-group" id="timer-group"><span class="timer-text" id="timer-text">0:00</span><span class="timer-meter"><i id="timer-meter"></i></span></div></div>'+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Play area"></div></div><div class="action-bar"><p class="action-help" id="action-help">Drag objects to the right place or tap to select and place.</p>'+taskMarkup()+'<div class="action-buttons"><button type="button" class="secondary" id="pause">Pause</button><button type="button" class="secondary" id="skip">Skip (−5s) →</button></div></div></div>';
+ cancelDrags();app.innerHTML='<div class="play-layout"><div class="match-top"><div class="match-round" id="match-round"></div><div class="team-list" style="--teams:'+match.num+'" id="team-list"></div></div><div class="progress-row"><div class="era-trail" id="era-trail" aria-label="Progress through the four locations"></div><div class="timer-group" id="timer-group"><span class="timer-text" id="timer-text">0:00</span><span class="timer-meter"><i id="timer-meter"></i></span></div></div>'+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Play area"></div></div><div class="action-bar"><p class="action-help" id="action-help">Drag objects to the right place or tap to select and place.</p><div class="action-buttons"><button type="button" class="secondary" id="pause">Pause</button><button type="button" class="secondary" id="skip">Skip (−5s) →</button></div></div></div>';
  board=$('#board');bindBoard();$('#pause').addEventListener('click',pauseGame);$('#skip').addEventListener('click',skipTask);drawScore();renderTask(C.active(match).task);
 }
 function drawTaskProgress(){
@@ -107,12 +107,7 @@ function drawTaskProgress(){
  $('#task-checks').setAttribute('aria-label',done+' of '+all+' actions completed');
 }
 function styleRect(x,y,w,h){return 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';}
-function zoneProps(t){
- const n=task.targets.length,i=task.targets.indexOf(t);
- if(task.kind==='queue')return [((i+.5)/n)*100,29,17,44];
- if(t.actor)return [((i+.5)/n)*100,29,Math.min(19,80/n),48];
- return [((i+.5)/n)*100,28,Math.min(n===2?22:20,83/n),46];
-}
+function zoneProps(t){return C.flankLayout(task.targets.length,'zone')[task.targets.indexOf(t)];}
 function zoneIcon(target){
  if(task.kind==='queue')return '<span class="queue-number">'+(task.targets.indexOf(target)+1)+'</span>';
  if(target.actor)return img(sprite(target.actor,task.stage),'','zone-icon');
@@ -128,22 +123,38 @@ function renderTask(t){
  if(!board)return;
  board.style.setProperty('--scene','url("'+scene(task.stage)+'")');
  board.setAttribute('aria-label',stages[task.stage].title+' play area');
- const ins=$('#instructions');ins.className='instructions typing '+(t.instructions.length>1?'multi':'');ins.innerHTML=t.instructions.map(s=>'<p>'+esc(s)+'</p>').join('');
- announceText(t.instructions.join(' '));drawTaskProgress();
  let html='';
  if(t.kind==='switch'){
-  html=t.switches.map((s,i)=>'<button class="switch-object" type="button" data-switch="'+s.id+'" style="'+styleRect(14+(i%4)*24,53,20,66)+'"><span class="switch-art"><span class="'+(s.icon==='gate'?'door':'lever')+'"></span></span><strong>'+esc(s.name)+'</strong><span class="state"></span></button>').join('');
+  html=t.switches.map((s,i)=>'<button class="switch-object" type="button" data-switch="'+s.id+'" style="'+styleRect(...C.flankLayout(t.switches.length,'switch')[i])+'"><span class="switch-art"><span class="'+(s.icon==='gate'?'door':'lever')+'"></span></span><strong>'+esc(s.name)+'</strong><span class="state"></span></button>').join('');
  }else{
   html='';
   html+=t.targets.map(zoneHTML).join('');
-  const n=t.pieces.length;
+  const n=t.pieces.length,positions=C.flankLayout(n,'piece');
   html+=t.pieces.map((p,i)=>{const a=animal.includes(p.key),showLabel=mode==='tutorial'||mode==='match'&&match.difficulty==='easy';
-   return '<button type="button" class="piece '+(a?'animal':'item')+'" data-piece="'+p.id+'" aria-label="Move '+esc(names[p.key])+'" style="'+styleRect((i+.5)/n*100,76,Math.min(a?18:16,91/n),a?41:36)+'">'+img(sprite(p.key,t.stage),names[p.key])+(showLabel?'<span class="piece-label">'+esc(names[p.key])+'</span>':'')+'</button>';
+   return '<button type="button" class="piece '+(a?'animal':'item')+'" data-piece="'+p.id+'" aria-label="Move '+esc(names[p.key])+'" style="'+styleRect(...positions[i])+'">'+img(sprite(p.key,t.stage),names[p.key])+(showLabel?'<span class="piece-label">'+esc(names[p.key])+'</span>':'')+'</button>';
   }).join('');
  }
- html+='<div class="board-status" id="board-status" hidden></div>';board.innerHTML=html;refreshPositions();
+ html+=taskMarkup()+'<div class="board-status" id="board-status" hidden></div>';
+ board.innerHTML=html;
+ const ins=$('#instructions');ins.className='instructions typing '+(t.instructions.length>1?'multi':'');
+ ins.innerHTML=t.instructions.map(s=>'<p>'+esc(s)+'</p>').join('');
+ announceText(t.instructions.join(' '));refreshPositions();fitWriter();
+
  if(mode==='match'){const help=$('#action-help');if(help)help.textContent=t.kind==='switch'?'Tap the objects to follow the instructions.':t.sequence?'Follow the steps in order.':t.kind==='queue'?'Use the numbered spots.':'Drag, or tap to select and place.';}
 }
+function fitWriter(){
+ const ins=$('#instructions');
+ if(!ins||!ins.clientHeight||!window.getComputedStyle)return;
+ ins.style.removeProperty('--instruction-size');
+ const first=ins.querySelector('p');if(!first)return;
+ let size=parseFloat(window.getComputedStyle(first).fontSize);
+ if(!Number.isFinite(size))return;
+ while(size>9&&(ins.scrollHeight>ins.clientHeight+1||ins.scrollWidth>ins.clientWidth+1)){
+  size-=.5;ins.style.setProperty('--instruction-size',size+'px');
+ }
+}
+if(window.addEventListener)window.addEventListener('resize',fitWriter);
+if(document.fonts?.ready)document.fonts.ready.then(fitWriter);
 function refreshPositions(){
  if(!board||!task)return;
  const placed=new Set(task.placed.map(p=>p.id));board.querySelectorAll('[data-piece]').forEach(el=>{el.hidden=placed.has(el.dataset.piece);});
