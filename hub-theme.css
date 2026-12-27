@@ -1,5 +1,5 @@
-/* Calm, optional dark palette for the main and grade hubs. */
-html[data-hub-theme] .site-shell{padding-bottom:90px}
+/* Shared persistent light/dark mode for navigation pages only. */
+html[data-hub-theme]:not([data-book-hub]) .site-shell{padding-bottom:90px}
 .hub-theme-toggle{
  position:fixed;z-index:10;bottom:max(18px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left));
  display:flex;align-items:center;gap:10px;padding:10px 17px;
@@ -13,20 +13,166 @@ html[data-hub-theme="dark"]{
  --purple:#c8b8ed;--lavender:#39334d;--green:#a8d9c3;--mint:#263e3c;
  --line:#434b5d;--shadow:0 12px 35px #080b1555;
 }
-html[data-hub-theme="dark"] body{background:radial-gradient(ellipse at 90% 5%,#37334e80,transparent 48%),#181d29;color:var(--ink)}
-html[data-hub-theme="dark"] .topbar{border-bottom-color:#424a5a}
-html[data-hub-theme="dark"] .toplink{background:#292f40;border-color:#495268;color:#edf0fa}
-html[data-hub-theme="dark"] .toplink:hover{background:#3b3c52}
-html[data-hub-theme="dark"] .hero{background:#252c3a;border-color:#424b5e}
-html[data-hub-theme="dark"] .hero img{border-radius:20px;filter:brightness(.82)}
-html[data-hub-theme="dark"] .grade-card{background:#273f3e;border-color:#486c62;box-shadow:0 5px 18px #131b2355}
-html[data-hub-theme="dark"] .grade-card:nth-child(2){background:#3b3451;border-color:#60547b}
-html[data-hub-theme="dark"] .grade-number{color:#b4e6d0}
-html[data-hub-theme="dark"] .grade-card:nth-child(2) .grade-number{color:#d5c1fa}
-html[data-hub-theme="dark"] .book-card{background:#283040;border-color:#4b566a;color:#f1f0f9}
-html[data-hub-theme="dark"] .book-card.ready{border-color:#6ea58c}
-html[data-hub-theme="dark"] .book-card.pending{background:#262b36;color:#cfd1de}
-html[data-hub-theme="dark"] .book-card.pending p{color:#b9becd}
+html[data-hub-theme="dark"]:not([data-book-hub]) body{background:radial-gradient(ellipse at 90% 5%,#37334e80,transparent 48%),#181d29;color:var(--ink)}
+html[data-hub-theme="dark"]:not([data-book-hub]) .topbar{border-bottom-color:#424a5a}
+html[data-hub-theme="dark"]:not([data-book-hub]) .toplink{background:#292f40;border-color:#495268;color:#edf0fa}
+html[data-hub-theme="dark"]:not([data-book-hub]) .toplink:hover{background:#3b3c52}
+html[data-hub-theme="dark"]:not([data-book-hub]) .hero{background:#252c3a;border-color:#424b5e}
+html[data-hub-theme="dark"]:not([data-book-hub]) .hero img{border-radius:20px;filter:brightness(.82)}
+html[data-hub-theme="dark"]:not([data-book-hub]) .grade-card{background:#273f3e;border-color:#486c62;box-shadow:0 5px 18px #131b2355}
+html[data-hub-theme="dark"]:not([data-book-hub]) .grade-card:nth-child(2){background:#3b3451;border-color:#60547b}
+html[data-hub-theme="dark"]:not([data-book-hub]) .grade-number{color:#b4e6d0}
+html[data-hub-theme="dark"]:not([data-book-hub]) .grade-card:nth-child(2) .grade-number{color:#d5c1fa}
+html[data-hub-theme="dark"]:not([data-book-hub]) .book-card{background:#283040;border-color:#4b566a;color:#f1f0f9}
+html[data-hub-theme="dark"]:not([data-book-hub]) .book-card.ready{border-color:#6ea58c}
+html[data-hub-theme="dark"]:not([data-book-hub]) .book-card.pending{background:#262b36;color:#cfd1de}
+html[data-hub-theme="dark"]:not([data-book-hub]) .book-card.pending p{color:#b9becd}
 html[data-hub-theme="dark"] .hub-theme-toggle{background:#30364a;color:#f2eadc;border-color:#59627c;box-shadow:0 4px 14px #090d1960}
 html[data-hub-theme="dark"] .hub-theme-toggle:hover{background:#42475b}
 @media(max-width:600px){.hub-theme-toggle{bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));min-height:43px;font-size:15px;padding:9px 14px}}
+
+/* Each book keeps its own visual identity. These rules only match book index
+   pages with data-book-hub on the document root, never the games. */
+html[data-book-hub][data-hub-theme]{
+ --hub-browser-color:#fbf5e9;
+ background:var(--hub-browser-color);color-scheme:light;
+}
+html[data-book-hub][data-hub-theme="dark"]{color-scheme:dark}
+html[data-book-hub] :is(.site-shell,.snow-hub-shell,.garden-hub-shell,.heist-book-shell){
+ padding-bottom:clamp(68px,8vh,90px);
+}
+/* Keep the fixed accessibility control clear of the full-height previews. */
+html[data-book-hub="forest"] .forest-book .site-shell,
+html[data-book-hub="snow"] .snow-hub .snow-hub-shell{padding-bottom:clamp(68px,8vh,90px)}
+@media(max-width:640px),(max-height:479px){
+ html[data-book-hub="forest"] .forest-book .site-shell,
+ html[data-book-hub="snow"] .snow-hub .snow-hub-shell{height:auto;min-height:100dvh}
+}
+
+/* Skeleton Hiccups: lavender museum by day, moonlit museum by night. */
+html[data-book-hub="skeleton"][data-hub-theme="light"]{--hub-browser-color:#eee5f3}
+html[data-book-hub="skeleton"][data-hub-theme="dark"]{--hub-browser-color:#292138}
+html[data-book-hub="skeleton"][data-hub-theme="light"] body[data-book="skeleton"]{
+ --ink:#372a49;--muted:#63516f;--paper:#fffaf6;--line:#cdb9d9;
+ --green:#4b685c;--purple:#76518e;--shadow:0 4px 0 #dbcde5;
+ color:var(--ink);background-color:#eee5f3;
+ background-image:radial-gradient(circle at 12% 20%,#ccb0d680 0 1.5px,transparent 2px),radial-gradient(circle at 83% 66%,#d3b47a90 0 1.5px,transparent 2px);
+}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .topbar{background:#fdf7ed;color:#372a49;border-color:#cbb5da}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .brand-mark{background:#ead9ee}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .toplink{background:#f3e8f7;color:#523a68;border-color:#ceb9dc}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .toplink:hover{background:#e7d6ef}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .breadcrumb{color:#655574}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .book-intro{background:#e5d7ec;border-color:#c5a9d3}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .book-intro h1{color:#5a3c73}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .game-card{background:#fffbf5;border-color:#cdb8d7;box-shadow:0 4px 0 #d8c6df}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .game-card:hover{border-color:#a27cb5}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .game-card h2{color:#372a49}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .availability{color:#356b58}
+html[data-book-hub="skeleton"][data-hub-theme="light"] .class-note{background:#e8dcec;border-color:#d1bddb;color:#594668}
+
+/* Pete's a Pizza: tomato-red gingham; warm restaurant after dark. */
+html[data-book-hub="pizza"][data-hub-theme="light"]{--hub-browser-color:#fff5e7}
+html[data-book-hub="pizza"][data-hub-theme="dark"]{--hub-browser-color:#302122}
+html[data-book-hub="pizza"][data-hub-theme="dark"] body[data-book="pizza"]{
+ --ink:#fff1df;--muted:#e2c4b3;--paper:#45302e;--line:#855449;
+ --green:#acd9ac;--purple:#ffc3a1;
+ background-color:#302122;
+ background-image:repeating-linear-gradient(0deg,#96544938 0 44px,transparent 44px 88px),repeating-linear-gradient(90deg,#96544938 0 44px,transparent 44px 88px);
+ color:var(--ink)
+}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .topbar{background:#743a31;color:#fff1df;border-color:#a36750}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .brand-mark{background:#6c4537}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .toplink{background:#4b302c;border-color:#a46b56;color:#fff0dc}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .toplink:hover{background:#654236}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .breadcrumb{background:#49302d;color:#edd1bf}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .book-intro{background:#49302d;border-color:#895849}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .book-intro h1{color:#ffba9a}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .pizza-hub .game-card{background:#45302e;border-color:#966352;box-shadow:0 4px 0 #211719}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .pizza-hub .game-card:hover{border-color:#a8d4a4}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .class-note{background:#45302e;border-color:#855449;color:#e2c4b3}
+html[data-book-hub="pizza"][data-hub-theme="dark"] .book-music input{accent-color:#ffbb9d}
+
+/* From Head to Toe: bright forest clearing / existing jungle at night. */
+html[data-book-hub="forest"][data-hub-theme="light"]{--hub-browser-color:#deead5}
+html[data-book-hub="forest"][data-hub-theme="dark"]{--hub-browser-color:#142b21}
+html[data-book-hub="forest"][data-hub-theme="light"] body.forest-book{
+ --forest-ink:#233c2e;--forest-muted:#49614a;--forest-gold:#356447;--forest-line:#93b08c;
+ background:radial-gradient(ellipse at 50% 5%,#f4f0d7,#e2edd6 52%,#d1e4d0);
+ color:var(--forest-ink)
+}
+html[data-book-hub="forest"][data-hub-theme="light"] .forest-book .toplink{background:#edf3e5;border-color:#8fac83;color:#2b4d36;box-shadow:2px 3px #abc2a1}
+html[data-book-hub="forest"][data-hub-theme="light"] .forest-book .toplink:hover{background:#d6e7cc}
+html[data-book-hub="forest"][data-hub-theme="light"] .forest-book .brand-mark{background:#e8bc60;color:#2b502d;border-color:#fff0b6;box-shadow:3px 3px #b1c4a2}
+html[data-book-hub="forest"][data-hub-theme="light"] .forest-heading h1{text-shadow:2px 2px #b7cba7}
+html[data-book-hub="forest"][data-hub-theme="light"] .forest-book .breadcrumb a:hover{color:#27654a}
+html[data-book-hub="forest"][data-hub-theme="light"] .forest-panorama figcaption{background:#f4f2dd;border-color:#91ab82;color:#2e4b38;box-shadow:4px 5px #b1c4a2}
+html[data-book-hub="forest"][data-hub-theme="light"] .forest-panorama figcaption span:first-child{color:#365e37}
+html[data-book-hub="forest"][data-hub-theme="light"] .forest-panorama img{border-color:#91ab82;box-shadow:none}
+
+/* Sneezy: snowy evergreen by day, darker festive winter at night. */
+html[data-book-hub="snow"][data-hub-theme="light"]{--hub-browser-color:#e5efea}
+html[data-book-hub="snow"][data-hub-theme="dark"]{--hub-browser-color:#102e2c}
+html[data-book-hub="snow"][data-hub-theme="light"] body.snow-hub{
+ --snow-ink:#24463f;--snow-muted:#4a6a61;
+ color:var(--snow-ink);background:radial-gradient(circle at 12% 12%,#fff 0 2px,transparent 3px) 0 0/110px 110px,
+ radial-gradient(circle at 75% 40%,#fff9 0 1.5px,transparent 3px) 24px 18px/79px 91px,
+ radial-gradient(ellipse at 90% 5%,#f3f8f3,#dfede7 50%,#d5e5e4)
+}
+html[data-book-hub="snow"][data-hub-theme="light"] .snow-hub .snow-brand{color:#24463f}
+html[data-book-hub="snow"][data-hub-theme="light"] .snow-top{border-color:#9cbcb0}
+html[data-book-hub="snow"][data-hub-theme="light"] .snow-logo{box-shadow:0 2px 0 #b2c9b9}
+html[data-book-hub="snow"][data-hub-theme="light"] .snow-button{background:#f8f7ec;border-color:#a4b8a3;color:#31534b}
+html[data-book-hub="snow"][data-hub-theme="light"] .snow-button:hover{background:#d9ecdd}
+html[data-book-hub="snow"][data-hub-theme="light"] .snow-crumb{color:#4a6a61}
+html[data-book-hub="snow"][data-hub-theme="light"] .snow-book-head h1{color:#28594d;text-shadow:none}
+html[data-book-hub="snow"][data-hub-theme="light"] .snowflake-decoration{color:#568d9d}
+html[data-book-hub="snow"][data-hub-theme="light"] .snow-book-card.ready{box-shadow:0 5px 0 #c2d7cb}
+html[data-book-hub="snow"][data-hub-theme="dark"] .snow-book-card.ready{background:#25463f;color:#fff0da;border-color:#7a9c89;border-top-color:#bc5c63}
+html[data-book-hub="snow"][data-hub-theme="dark"] .snow-book-card.ready:hover{background:#31584c;border-color:#e6c48c;border-top-color:#d57779}
+html[data-book-hub="snow"][data-hub-theme="dark"] .snow-book-card h2{color:#fff0da}
+html[data-book-hub="snow"][data-hub-theme="dark"] .snow-book-card h2 [lang=ko],
+html[data-book-hub="snow"][data-hub-theme="dark"] .snow-book-card p{color:#c7dfd3}
+
+/* Big Pumpkin: warm autumn lavender, with the original spooky night art. */
+html[data-book-hub="pumpkin"][data-hub-theme="light"]{--hub-browser-color:#f3e7dc}
+html[data-book-hub="pumpkin"][data-hub-theme="dark"]{--hub-browser-color:#211a30}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] body.pumpkin-hub{
+ --bg:#f3e7dc;--panel:#fff7e9;--panel-dark:#eee0e7;--line:#c6b0c5;
+ --ink:#49354d;--muted:#675367;--gold:#8a4c29;--shadow:#d8c3c6;
+ color:var(--ink);background:radial-gradient(ellipse at 80% 10%,#e7cfea 0,transparent 60%),#f3e7dc
+}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .garden-top{border-color:#c2a5bd}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .garden-brand img{background:#f5d8b1;border-color:#bf8a65}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .garden-button{background:#fff5e6;border-color:#c1a3be;color:#52364f;box-shadow:2px 3px #d8c3c6}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .garden-button:hover{background:#ecdae9;border-color:#b78595}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .pumpkin-banner{box-shadow:0 5px 0 #d8c3c6;border-color:#b28eb6}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .garden-book-card{background:#fff7e9;border-color:#ccb1ba;box-shadow:0 5px 0 #d8c3c6}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .garden-book-card:not(.pending):hover{background:#fffdf5;border-color:#b67c4c}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .garden-book-card.pending{background:#eee0e7;border-color:#c6a9c1}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .book-copy h2{color:#8a4c29}
+html[data-book-hub="pumpkin"][data-hub-theme="light"] .pending .book-copy h2{color:#67506b}
+
+/* Secret Pizza Party: the same warm checkerboard, with a dimmed pizzeria
+   palette rather than inverting or darkening the illustrations. */
+html[data-book-hub="heist"][data-hub-theme="light"]{--hub-browser-color:#f5e3c8}
+html[data-book-hub="heist"][data-hub-theme="dark"]{--hub-browser-color:#302221}
+html[data-book-hub="heist"][data-hub-theme="dark"] body.heist-hub{
+ --heist-ink:#fff0dc;--heist-muted:#e2c5ae;--heist-cream:#4e352d;--heist-paper:#45302b;
+ --heist-red:#ffb49a;--heist-dark-red:#ffc5a5;--heist-green:#b0d8b0;--heist-line:#8d6250;--heist-shadow:#140d0e70;
+ color:var(--heist-ink);background:repeating-conic-gradient(#392825 0% 25%,#48302b 0% 50%) 0 0/76px 76px;min-height:100dvh
+}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-header{background:#713b30;border-color:#a76851;color:#fff0dc}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-small{background:#49312b;color:#fff0dc;border-color:#a46b56}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-small:hover{background:#654236}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-crumb{color:#f0d1bb}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-book-banner{background:#4e352d;border-color:#96644e;box-shadow:0 4px 0 #241716}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-book-banner h1{color:#ffba9a}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-book-card{background:#45302b;border-color:#956751;box-shadow:0 4px 0 #241716}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-book-card:not(.heist-pending):hover{border-color:#ffba9a}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-book-card h2{color:#ffcab0}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-book-card strong{color:#b0d8b0}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-pending strong{color:#e2c5ae}
+html[data-book-hub="heist"][data-hub-theme="dark"] .heist-pending{opacity:.9}
+
+html[data-book-hub] body{min-height:100vh;min-height:100dvh}
