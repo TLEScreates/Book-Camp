@@ -5,19 +5,20 @@ const ANIMALS=['cow','pig','sheep','duck'];
 const plural={cow:'cows',pig:'pigs',sheep:'sheep',duck:'ducks',apple:'apples',hay:'bales of hay',corn:'ears of corn',watering:'watering cans',carrot:'carrots',book:'books',pencil:'pencils',notebook:'notebooks',backpack:'backpacks',ruler:'rulers',envelope:'envelopes',folder:'folders',briefcase:'briefcases',coffee:'cups of coffee',papers:'stacks of paper',blanket:'blankets',ballot:'ballots',placard:'signs',microphone:'microphones',medal:'medals'};
 const names={cow:'cow',pig:'pig',sheep:'sheep',duck:'duck',apple:'apple',hay:'bale of hay',corn:'ear of corn',watering:'watering can',carrot:'carrot',book:'book',pencil:'pencil',notebook:'notebook',backpack:'backpack',ruler:'ruler',envelope:'envelope',folder:'folder',briefcase:'briefcase',coffee:'cup of coffee',papers:'stack of paper',blanket:'blanket',ballot:'ballot',placard:'sign',microphone:'microphone',medal:'medal'};
 const STAGES=[
- {id:'farm',title:'The Farm',short:'Farm',ko:'농장',subtitle:'Keep the farm running together.',items:['apple','hay','corn','watering','carrot'],places:['Barn','Pond','Pen','Shed'],landmarks:['Barn','Pond'],sort:['Food basket','Tool shed'],sortGroups:[['apple','hay','corn','carrot'],['watering']],collection:'Supply basket',switches:[{name:'Farm gate',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Barn door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Water tap',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Barn light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Feed and help the animals.',advance:'The animals are ready for school!'},
+ {id:'farm',title:'The Farm',short:'Farm',ko:'농장',subtitle:'Keep the farm running together.',items:['apple','hay','corn','watering','carrot'],places:['Barn','Pond','Pen','Shed'],landmarks:['Barn','Pond'],sort:['Food basket','Tool shed'],sortGroups:[['apple','hay','corn','carrot'],['watering']],collection:'Supply cart',switches:[{name:'Farm gate',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Barn door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Water tap',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Barn light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Feed and help the animals.',advance:'The animals are ready for school!'},
  {id:'school',title:'Animal School',short:'School',ko:'학교',subtitle:'Learn together and share the supplies.',items:['book','pencil','notebook','backpack','ruler'],places:['Reading area','Art corner','Play area','Classroom'],landmarks:['Reading area','Art corner'],sort:['Storage shelf','Pencil case'],sortGroups:[['book','notebook','backpack'],['pencil','ruler']],collection:'Teacher’s desk',switches:[{name:'Classroom door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Classroom light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Fan',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Cupboard',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'}],receive:'Share school supplies.',advance:'School is finished. Time for work!'},
- {id:'office',title:'Animal Office',short:'Office',ko:'사무실',subtitle:'Work together and deliver the paperwork.',items:['envelope','folder','briefcase','coffee','papers'],places:['Meeting room','Reception','Break room','Manager’s desk'],landmarks:['Reception','Meeting room'],sort:['Mail tray','Office supplies'],sortGroups:[['envelope','papers'],['folder','briefcase','coffee']],collection:'Reception desk',switches:[{name:'Office door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Computer',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Printer',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Meeting room light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Deliver the office supplies.',advance:'Together, the animals can ask for fair treatment!'},
- {id:'government',title:'Government Hill',short:'Government',ko:'시청',subtitle:'Work for fair rights for every animal.',items:['blanket','ballot','placard','microphone','medal'],places:['Town hall','Voting booth','Peaceful rally','Speaker’s platform'],landmarks:['Town hall','Voting booth'],sort:['Voting table','Rally supplies'],sortGroups:[['ballot'],['blanket','placard','microphone','medal']],collection:'Community table',switches:[{name:'Town hall door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Microphone',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Voting booth',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Public lights',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Share supplies and give everyone a voice.',advance:'Fair treatment for all!'}
+ {id:'office',title:'Animal Office',short:'Office',ko:'사무실',subtitle:'Work together and deliver the paperwork.',items:['envelope','folder','briefcase','coffee','papers'],places:['Meeting room','Reception','Break room','Manager’s desk'],landmarks:['Reception','Meeting room'],sort:['Mail tray','Supply cabinet'],sortGroups:[['envelope','papers'],['folder','briefcase','coffee']],collection:'Reception desk',switches:[{name:'Office door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Computer',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Printer',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Meeting room light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Deliver the office supplies.',advance:'Together, the animals can ask for fair treatment!'},
+ {id:'government',title:'Government Hill',short:'Government',ko:'시청',subtitle:'Work for fair rights for every animal.',items:['blanket','ballot','placard','microphone','medal'],places:['Town hall','Voting booth','Peaceful rally','Speaker’s platform'],landmarks:['Town hall','Voting booth'],sort:['Voting table','Supply cart'],sortGroups:[['ballot'],['blanket','placard','microphone','medal']],collection:'Community table',switches:[{name:'Town hall door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Microphone',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Voting booth',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Public lights',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Share supplies and give everyone a voice.',advance:'Fair treatment for all!'}
 ];
 const LEVELS={easy:1,medium:2,hard:3};
-const SCHEDULE=['move','deliver','switch','sort','position','sequence','count','share'];
+const SCHEDULE=['move','deliver','switch','sort','queue','sequence','count','share'];
 function rng(seed){let x=(seed>>>0)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};}
 function shuffled(list,r){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function join(a){return a.length===0?'':a.length===1?a[0]:a.length===2?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];}
 function sentence(s){return s.charAt(0).toUpperCase()+s.slice(1)+'.';}
 function amount(key,n){return n===1?('a'+(/^[aeiou]/.test(names[key])?'n':'')+' '+names[key]):(['','one','two','three','four','five','six'][n]||n)+' '+plural[key];}
 function place(s){return 'the '+s.toLowerCase();}
+function putPrep(label){return /basket|shed|case|cabinet|tray|cart/i.test(label)?' in ':' on ';}
 function buildTask(stageIndex,difficulty,attempt,seed,team=0,forcedKind=null){
  const stage=STAGES[stageIndex],level=Math.min(3,(LEVELS[difficulty]||2)+(stageIndex>=2?1:0));
  // Same objective family and number of actions at the same index for every team,
@@ -52,21 +53,23 @@ function buildTask(stageIndex,difficulty,attempt,seed,team=0,forcedKind=null){
   const rest=items.filter(k=>!keys.includes(k));
   keys.push(...rest.slice(0,level-1));
   keys.forEach(k=>{piece(k);const g=stage.sortGroups[0].includes(k)?0:1;need(k,'z'+g);});
-  for(let i=0;i<2;i++){const group=keys.filter(k=>stage.sortGroups[i].includes(k));instructions.push(sentence('Put '+join(group.map(k=>'the '+names[k]))+' in '+place(stage.sort[i])));}
+  for(let i=0;i<2;i++){const group=keys.filter(k=>stage.sortGroups[i].includes(k));instructions.push(sentence('Put '+join(group.map(k=>'the '+names[k]))+putPrep(stage.sort[i])+place(stage.sort[i])));}
   items.filter(k=>!keys.includes(k)).slice(0,1).forEach(k=>piece(k));
- }else if(kind==='position'){
-  target('z0','Left');target('z1','Middle');target('z2','Right');
-  landmarks=[{label:stage.landmarks[0],x:32},{label:stage.landmarks[1],x:68}];
-  const descriptions=['to the left of '+place(stage.landmarks[0]),'between '+place(stage.landmarks[0])+' and '+place(stage.landmarks[1]),'to the right of '+place(stage.landmarks[1])];
-  const order=shuffled([0,1,2],r);
+ }else if(kind==='queue'){
+  const ordinals=['first','second','third','fourth'];
+  ['1st','2nd','3rd','4th'].forEach((label,i)=>target('z'+i,label));
+  const order=shuffled([0,1,2,3],r);
   animals.forEach(a=>piece(a));
-  for(let i=0;i<level;i++){need(animals[i],'z'+order[i]);instructions.push(sentence('Move the '+animals[i]+' '+descriptions[order[i]]));}
+  for(let i=0;i<level;i++){
+    need(animals[i],'z'+order[i]);
+    instructions.push(sentence('Put the '+animals[i]+(difficulty==='easy'?' in spot '+(order[i]+1):' in '+ordinals[order[i]]+' place')));
+  }
  }else if(kind==='sequence'){
   const n=level+1;target('z0',stage.collection);target('z1',stage.sort[0]);
   items.forEach(k=>piece(k));
   sequence=true;
   const labels=[];
-  for(let i=0;i<n;i++){need(items[i],'z0');labels.push((i===0?'First':i===n-1?'Finally':'Then')+' put the '+names[items[i]]+' on '+place(stage.collection));}
+  for(let i=0;i<n;i++){need(items[i],'z0');labels.push((i===0?'First':i===n-1?'Finally':'Then')+' put the '+names[items[i]]+putPrep(stage.collection)+place(stage.collection));}
   instructions=labels.map(sentence);
  }else if(kind==='count'){
   places.slice(0,3).forEach((p,i)=>target('z'+i,p));

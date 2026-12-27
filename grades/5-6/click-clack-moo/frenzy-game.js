@@ -2,12 +2,12 @@
 'use strict';
 const C=window.FarmFrenzy,$=s=>document.querySelector(s);
 const app=$('#app'),overlay=$('#overlay'),announce=$('#announcer');
-const ASSET='../../../assets/farmyard/',VERSION='?v=20261227-1';
+const ASSET='../../../assets/farmyard/',VERSION='?v=20261227-2';
 const stages=C.STAGES,animal=C.ANIMALS;
 const colors=['#b75f55','#4f85a9','#5b985c','#b98b39','#9270ad','#c07847'];
 const inks=['#913b35','#32658c','#367343','#8d5e20','#6b4793','#9c542d'];
 const names=C.names;
-const placeKeys={Barn:'farm-barn',Pond:'farm-pond',Pen:'farm-pen',Shed:'farm-shed','Reading area':'school-reading','Art corner':'school-art','Play area':'school-play',Classroom:'school-classroom','Meeting room':'office-meeting',Reception:'office-reception','Break room':'office-break','Manager’s desk':'office-desk','Town hall':'government-hall','Voting booth':'government-voting','Peaceful rally':'government-rally','Speaker’s platform':'government-podium'};
+const placeKeys={Barn:'farm-barn',Pond:'farm-pond',Pen:'farm-pen',Shed:'farm-shed','Reading area':'school-reading','Art corner':'school-art','Play area':'school-play',Classroom:'school-classroom','Meeting room':'office-meeting',Reception:'office-reception','Break room':'office-break','Manager’s desk':'office-desk','Town hall':'government-hall','Voting booth':'government-voting','Peaceful rally':'government-rally','Speaker’s platform':'government-podium','Food basket':'food-basket','Tool shed':'farm-shed','Storage shelf':'school-reading','Pencil case':'pencil-case','Teacher’s desk':'teacher-desk','Mail tray':'mail-tray','Supply cabinet':'supply-cabinet','Reception desk':'office-reception','Voting table':'voting-table','Supply cart':'supply-cart','Community table':'community-table'};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const img=(key,alt='',cls='')=>'<img '+(cls?'class="'+cls+'" ':'')+'src="'+ASSET+key+'.webp'+VERSION+'" alt="'+esc(alt)+'" draggable="false">';
 const scene=i=>ASSET+stages[i].id+'-scene.webp'+VERSION;
@@ -60,9 +60,9 @@ function selectGroups(){
 function setup(){
  haltClock();clearTransition();cancelDrags();hideModal();stopMusic();mode='setup';phase='setup';match=null;task=null;board=null;setStage(0);
  $('#restart').hidden=true;
- app.innerHTML='<div class="setup-wrap"><section class="setup-art"><div class="setup-title"><h1>Farmyard<br>Frenzy</h1><p>Read the instructions. Work together. Build a fair world for the animals!</p></div><div class="setup-cast">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><div class="setup-eras">'+stages.map((s,i)=>'<div class="setup-era"><img src="'+scene(i)+'" alt=""><strong>'+s.short+'</strong></div>').join('')+'</div></section><section class="setup-panel"><h2>Get ready to work!</h2>'+selectGroups()+'<div class="setup-actions"><button class="secondary" id="howto">How to play</button><button class="primary" id="start">Start game →</button></div></section></div>';
+ app.innerHTML='<div class="frz-setup-wrap"><section class="frz-setup-art"><div class="frz-setup-title"><h1>Farmyard<br>Frenzy</h1><p>Read the instructions. Work together. Build a fair world for the animals!</p></div><div class="frz-setup-cast">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><div class="frz-setup-eras">'+stages.map((s,i)=>'<div class="frz-setup-era"><img src="'+scene(i)+'" alt=""><strong>'+s.short+'</strong></div>').join('')+'</div></section><section class="frz-setup-panel"><h2>Get ready to work!</h2>'+selectGroups()+'<div class="frz-setup-actions"><button class="primary" id="start">Start game →</button></div></section></div>';
  app.querySelectorAll('[data-setting]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.setting;options[k]=k==='difficulty'?b.dataset.value:+b.dataset.value;app.querySelectorAll('[data-setting="'+k+'"]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));}));
- $('#start').addEventListener('click',startMatch);$('#howto').addEventListener('click',tutorialIntro);
+ $('#start').addEventListener('click',startMatch);
 }
 function modal(html,handlers={},cls=''){
  overlay.hidden=false;overlay.innerHTML='<section class="modal '+cls+'" role="dialog" aria-modal="true" aria-label="Farmyard Frenzy">'+html+'</section>';overlay.querySelectorAll('[data-modal]').forEach(b=>b.addEventListener('click',handlers[b.dataset.modal]||(()=>{})));
@@ -70,15 +70,11 @@ function modal(html,handlers={},cls=''){
 }
 function hideModal(){overlay.hidden=true;overlay.innerHTML='';}
 function clearTransition(){if(transitionTimer!==null){clearTimeout(transitionTimer);transitionTimer=null;}}
-function tutorialIntro(){
- mode='tutorial';phase='tutorial-intro';music(0);
- modal('<img class="modal-art" src="'+scene(0)+'" alt="The farm"><h2>Read. Move. Work together.</h2><p>Drag animals or objects to the right place. You can use more than one finger or work with a partner. Tap switches when the instruction asks you to.</p><p>Every 5 tasks takes you to a new location. Five seconds are lost when you skip a task; mistakes cost two seconds.</p><div class="modal-actions"><button class="secondary" data-modal="back">Back</button><button class="primary" data-modal="practice">Try it! →</button></div>',{back:setup,practice:()=>{practiceIndex=0;renderPractice();}});
-}
-const practiceKinds=['move','deliver','switch'];
+const practiceKinds=['move','deliver','queue','switch'];
 function renderPractice(){
  clearTransition();cancelDrags();hideModal();mode='tutorial';phase='playing';setStage(0);
  practiceTask=C.buildTask(0,practiceIndex===1?'medium':'easy',practiceIndex,1501,0,practiceKinds[practiceIndex]);
- app.innerHTML='<div class="play-layout"><div class="practice-title"><b>Practice '+(practiceIndex+1)+' / 3</b><span>'+['Drag an animal','Work with a partner','Tap a switch'][practiceIndex]+'</span><button class="secondary" id="exit-practice">Exit practice</button></div>'+taskMarkup()+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Practice play area"></div></div><div class="action-bar"><span class="action-help">'+['Drag the animal or tap it, then tap the place.','Two people can deliver different items at once.','Tap the switch to change its state.'][practiceIndex]+'</span><div class="action-buttons"><button class="secondary" id="practice-skip">Skip practice →</button></div></div></div>';
+ app.innerHTML='<div class="play-layout"><div class="practice-title"><b>Practice '+(practiceIndex+1)+' / '+practiceKinds.length+'</b><span>'+['Drag an animal','Work with a partner','Line up the animals','Tap a switch'][practiceIndex]+'</span><button class="secondary" id="exit-practice">Exit practice</button></div>'+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Practice play area"></div></div><div class="action-bar"><span class="action-help">'+['Drag or tap to place.','Two people can drag at once.','Use the numbered spots.','Tap to change the switch.'][practiceIndex]+'</span>'+taskMarkup()+'<div class="action-buttons"><button class="secondary" id="practice-skip">Skip practice →</button></div></div></div>';
  $('#exit-practice').addEventListener('click',setup);$('#practice-skip').addEventListener('click',nextPractice);
  board=$('#board');bindBoard();renderTask(practiceTask);
 }
@@ -86,7 +82,7 @@ function nextPractice(){
  cancelDrags();clearTransition();practiceIndex++;
  if(practiceIndex<practiceKinds.length){renderPractice();return;}
  phase='tutorial-done';
- modal('<div class="setup-cast" style="height:150px">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><h2>You’re ready!</h2><p>Read carefully, share the screen and race the clock. Earn one point per completed task.</p><div class="modal-actions"><button class="secondary" data-modal="back">Game settings</button><button class="primary" data-modal="start">Start game →</button></div>',{back:setup,start:startMatch});
+ modal('<div class="frz-setup-cast" style="height:150px">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><h2>You’re ready!</h2><p>Read carefully, share the screen and race the clock. Earn one point per completed task.</p><div class="modal-actions"><button class="secondary" data-modal="back">Game settings</button><button class="primary" data-modal="start">Start game →</button></div>',{back:setup,start:startMatch});
 }
 function startMatch(){
  cancelDrags();hideModal();clearTransition();mode='match';phase='ready';match=C.game(options);$('#restart').hidden=false;renderMatch();readyTurn();
@@ -99,9 +95,9 @@ function drawScore(){
  const t=C.active(match);
  $('#era-trail').innerHTML=stages.map((stage,i)=>{const done=i<t.stage,current=i===t.stage;const n=done?5:current?Math.max(0,Math.min(5,t.score-i*5)):0;return '<div class="era '+(done?'done':current?'current':'future')+'" '+(current?'aria-current="step"':'')+'><img src="'+scene(i)+'" alt=""><div class="era-caption"><b>'+stage.short+(done?' ✓':'')+'</b><span class="era-progress" aria-label="'+n+' of 5 tasks">'+Array.from({length:5},(_,j)=>'<i class="'+(j<n?'filled':'')+'"></i>').join('')+'</span></div></div>';}).join('');
 }
-function taskMarkup(){return '<section class="task-strip" aria-label="Typewriter instruction"><img class="typewriter-icon" src="../../../assets/grade-56/covers/click-clack-moo.webp" alt=""><div class="instructions" id="instructions"></div><div class="task-meta"><span id="task-caption">Task</span><span class="task-checks" id="task-checks"></span></div></section>';}
+function taskMarkup(){return '<section class="typewriter-dock" aria-label="Typewriter instructions"><div class="writer-paper"><div class="instructions" id="instructions"></div><div class="task-meta"><span id="task-caption">Task</span><span class="task-checks" id="task-checks"></span></div></div>'+img('typewriter','','writer-machine')+'</section>';}
 function renderMatch(){
- cancelDrags();app.innerHTML='<div class="play-layout"><div class="match-top"><div class="match-round" id="match-round"></div><div class="team-list" style="--teams:'+match.num+'" id="team-list"></div></div><div class="progress-row"><div class="era-trail" id="era-trail" aria-label="Progress through the four locations"></div><div class="timer-group" id="timer-group"><span class="timer-text" id="timer-text">0:00</span><span class="timer-meter"><i id="timer-meter"></i></span></div></div>'+taskMarkup()+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Play area"></div></div><div class="action-bar"><p class="action-help" id="action-help">Drag objects to the right place or tap to select and place.</p><div class="action-buttons"><button type="button" class="secondary" id="pause">Pause</button><button type="button" class="secondary" id="skip">Skip (−5s) →</button></div></div></div>';
+ cancelDrags();app.innerHTML='<div class="play-layout"><div class="match-top"><div class="match-round" id="match-round"></div><div class="team-list" style="--teams:'+match.num+'" id="team-list"></div></div><div class="progress-row"><div class="era-trail" id="era-trail" aria-label="Progress through the four locations"></div><div class="timer-group" id="timer-group"><span class="timer-text" id="timer-text">0:00</span><span class="timer-meter"><i id="timer-meter"></i></span></div></div>'+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Play area"></div></div><div class="action-bar"><p class="action-help" id="action-help">Drag objects to the right place or tap to select and place.</p>'+taskMarkup()+'<div class="action-buttons"><button type="button" class="secondary" id="pause">Pause</button><button type="button" class="secondary" id="skip">Skip (−5s) →</button></div></div></div>';
  board=$('#board');bindBoard();$('#pause').addEventListener('click',pauseGame);$('#skip').addEventListener('click',skipTask);drawScore();renderTask(C.active(match).task);
 }
 function drawTaskProgress(){
@@ -113,18 +109,19 @@ function drawTaskProgress(){
 function styleRect(x,y,w,h){return 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';}
 function zoneProps(t){
  const n=task.targets.length,i=task.targets.indexOf(t);
- if(task.kind==='position')return [13+i*37,43,18,39];
- if(t.actor)return [((i+.5)/n)*100,30,Math.min(22,84/n),53];
- return [((i+.5)/n)*100,32,Math.min(n===2?34:26,87/n),46];
+ if(task.kind==='queue')return [((i+.5)/n)*100,29,17,44];
+ if(t.actor)return [((i+.5)/n)*100,29,Math.min(19,80/n),48];
+ return [((i+.5)/n)*100,28,Math.min(n===2?22:20,83/n),46];
 }
 function zoneIcon(target){
+ if(task.kind==='queue')return '<span class="queue-number">'+(task.targets.indexOf(target)+1)+'</span>';
  if(target.actor)return img(sprite(target.actor,task.stage),'','zone-icon');
  const key=placeKeys[target.label];
  if(key)return img(key,'','zone-icon');
- return '<div class="tray-art" aria-hidden="true"></div>';
+ throw new Error('Missing destination artwork: '+target.label);
 }
 function zoneHTML(t){
- return '<button type="button" class="zone '+(t.actor?'actor':'')+'" data-zone="'+t.id+'" aria-label="Place in '+esc(t.label)+'" style="'+styleRect(...zoneProps(t))+'">'+zoneIcon(t)+'<strong class="zone-label">'+esc(t.label)+'</strong><span class="zone-received"></span></button>';
+ return '<button type="button" class="zone '+(t.actor?'actor':task.kind==='queue'?'queue-zone':'')+'" data-zone="'+t.id+'" aria-label="Place in '+esc(t.label)+'" style="'+styleRect(...zoneProps(t))+'">'+zoneIcon(t)+'<strong class="zone-label">'+esc(t.label)+'</strong><span class="zone-received"></span></button>';
 }
 function renderTask(t){
  cancelDrags();generation++;clearTimeout(feedbackTimer);task=t;setStage(task.stage);
@@ -135,17 +132,17 @@ function renderTask(t){
  announceText(t.instructions.join(' '));drawTaskProgress();
  let html='';
  if(t.kind==='switch'){
-  html=t.switches.map((s,i)=>'<button class="switch-object" type="button" data-switch="'+s.id+'" style="'+styleRect(14+(i%4)*24,63,21,57)+'"><span class="switch-art"><span class="'+(s.icon==='gate'?'door':'lever')+'"></span></span><strong>'+esc(s.name)+'</strong><span class="state"></span></button>').join('');
+  html=t.switches.map((s,i)=>'<button class="switch-object" type="button" data-switch="'+s.id+'" style="'+styleRect(14+(i%4)*24,53,20,66)+'"><span class="switch-art"><span class="'+(s.icon==='gate'?'door':'lever')+'"></span></span><strong>'+esc(s.name)+'</strong><span class="state"></span></button>').join('');
  }else{
-  html=t.landmarks.map(m=>'<div class="landmark" style="left:'+m.x+'%">'+img(placeKeys[m.label],'')+'<b>'+esc(m.label)+'</b></div>').join('');
+  html='';
   html+=t.targets.map(zoneHTML).join('');
   const n=t.pieces.length;
   html+=t.pieces.map((p,i)=>{const a=animal.includes(p.key),showLabel=mode==='tutorial'||mode==='match'&&match.difficulty==='easy';
-   return '<button type="button" class="piece '+(a?'animal':'item')+'" data-piece="'+p.id+'" aria-label="Move '+esc(names[p.key])+'" style="'+styleRect((i+.5)/n*100,75,Math.min(a?19:16,91/n),a?34:30)+'">'+img(sprite(p.key,t.stage),names[p.key])+(showLabel?'<span class="piece-label">'+esc(names[p.key])+'</span>':'')+'</button>';
+   return '<button type="button" class="piece '+(a?'animal':'item')+'" data-piece="'+p.id+'" aria-label="Move '+esc(names[p.key])+'" style="'+styleRect((i+.5)/n*100,76,Math.min(a?18:16,91/n),a?41:36)+'">'+img(sprite(p.key,t.stage),names[p.key])+(showLabel?'<span class="piece-label">'+esc(names[p.key])+'</span>':'')+'</button>';
   }).join('');
  }
  html+='<div class="board-status" id="board-status" hidden></div>';board.innerHTML=html;refreshPositions();
- if(mode==='match'){const help=$('#action-help');if(help)help.textContent=t.kind==='switch'?'Tap the objects to follow the instructions.':t.sequence?'Follow the steps in order.':'Drag the objects, or tap to select and place.';}
+ if(mode==='match'){const help=$('#action-help');if(help)help.textContent=t.kind==='switch'?'Tap the objects to follow the instructions.':t.sequence?'Follow the steps in order.':t.kind==='queue'?'Use the numbered spots.':'Drag, or tap to select and place.';}
 }
 function refreshPositions(){
  if(!board||!task)return;
@@ -308,6 +305,6 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='match'&&phase==='playing')pauseGame();});
 // Warm the art cache so mid-round scene changes do not wait on network.
-function preloadArt(){const keys=stages.flatMap(s=>[s.id+'-scene',...animal.map(a=>s.id+'-'+a),...s.items]);Object.values(placeKeys).forEach(k=>keys.push(k));[...new Set(keys)].forEach(k=>{const i=new Image();i.src=ASSET+k+'.webp'+VERSION;});}
-setup();if('requestIdleCallback'in window)requestIdleCallback(preloadArt,{timeout:1200});else setTimeout(preloadArt,400);
+function preloadArt(){const keys=stages.flatMap(s=>[s.id+'-scene',...animal.map(a=>s.id+'-'+a),...s.items]);Object.values(placeKeys).forEach(k=>keys.push(k));keys.push('typewriter');[...new Set(keys)].forEach(k=>{const i=new Image();i.src=ASSET+k+'.webp'+VERSION;});}
+if(new URLSearchParams(window.location?.search||'').has('practice')){practiceIndex=0;renderPractice();}else setup();if('requestIdleCallback'in window)requestIdleCallback(preloadArt,{timeout:1200});else setTimeout(preloadArt,400);
 })();

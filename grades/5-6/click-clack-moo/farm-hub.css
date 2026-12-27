@@ -40,3 +40,58 @@ html[data-hub-theme=dark] body.farm-hub{
 .farm-note{background:var(--farm-panel);color:var(--farm-muted);border:1px solid var(--farm-line);border-radius:12px;padding:12px 17px;font-size:clamp(15px,1.25vw,19px)}
 @media(max-width:740px){.farm-header{padding:8px;flex-wrap:wrap}.farm-brand img{height:34px;width:35px}.farm-header nav{margin-left:auto}.farm-banner h1{font-size:38px}.frenzy-card{grid-template-columns:1fr;gap:12px}.frenzy-card-content{padding:5px 3px}.farm-shell{gap:14px}.farm-small{font-size:13px;padding:7px 10px}}
 @media(max-height:760px) and (min-width:900px){.farm-shell{gap:10px;padding-top:10px}.farm-header{padding:5px 13px}.farm-header .farm-brand img{width:36px;height:36px}.farm-banner{padding:13px 22px}.farm-banner img{height:75px}.farm-banner h1{font-size:44px}.farm-banner p{margin-top:4px}.frenzy-hero-art{aspect-ratio:2.9/1}.frenzy-card{padding:12px}.farm-note{font-size:15px;padding:9px 13px}}
+
+html[data-book-hub="farm"],html[data-book-hub="farm"] body.farm-hub{height:100%;min-height:0;overflow:hidden}
+.farm-shell{width:min(1650px,100%);height:100dvh;min-height:0;padding:clamp(10px,1.6vh,20px) clamp(14px,3vw,48px) clamp(65px,8vh,84px);gap:clamp(9px,1.5vh,16px)}
+.farm-header,.farm-crumb,.farm-banner{flex:none}
+.farm-banner{padding:clamp(12px,2vh,26px) clamp(15px,2vw,30px)}
+.farm-banner h1{font-size:clamp(32px,min(4.5vw,7vh),66px)}
+.farm-banner img{height:clamp(50px,10vh,105px)}
+.farm-banner p{font-size:clamp(15px,2.3vh,23px);margin-top:4px}
+.frenzy-card{flex:1;min-height:0;overflow:hidden;gap:clamp(12px,2vw,32px)}
+.frenzy-card:hover{transform:none;border-color:var(--farm-line)}
+.frenzy-card-picture{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.frenzy-hero-art{height:100%;min-height:0;aspect-ratio:auto}
+.frenzy-card-content{min-height:0;gap:clamp(6px,1.1vh,13px);padding:5px}
+.frenzy-card-content h2{font-size:clamp(26px,min(3.4vw,5.6vh),50px)}
+.frenzy-card-content p{font-size:clamp(15px,min(1.65vw,2.8vh),25px);line-height:1.35}
+.frenzy-card-content .frenzy-card-mode{font-size:clamp(12px,min(1.2vw,2.15vh),19px)}
+.frenzy-card-play,.frenzy-card-how{display:flex;align-items:center;justify-content:space-between;flex:none;border:1px solid var(--farm-line);border-radius:10px;min-height:clamp(38px,6vh,58px);padding:8px 14px;font-size:clamp(17px,2.7vh,26px);font-weight:900;margin:0}
+.frenzy-card-how{background:var(--farm-button);color:var(--farm-ink);font-size:clamp(15px,2.2vh,21px)}
+.frenzy-card-play:hover,.frenzy-card-how:hover{filter:brightness(1.08);border-color:var(--farm-link)}
+.guide-shell h1{font-size:clamp(30px,min(4vw,6vh),60px);line-height:1.1}
+.guide-content{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.2vw,18px)}
+.guide-step{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-items:center;background:var(--farm-panel);border:1px solid var(--farm-line);border-radius:14px;padding:clamp(9px,1.4vw,20px);gap:clamp(5px,1vh,12px);text-align:center}
+.guide-art{min-height:0;height:100%;display:flex;justify-content:center;align-items:center;gap:6px;position:relative;overflow:hidden;border-radius:10px;background:#ede9d4}
+.guide-art img{width:85%;height:86%;object-fit:contain;min-height:0}
+.guide-art.two img{width:42%}
+.guide-paper{color:#294b36;font-weight:900;line-height:1.2;background:#fff9e9;padding:6px;border-radius:3px;position:absolute;top:9%;left:7%;right:7%;text-align:center;font-size:clamp(13px,1.5vw,23px)}
+.guide-art.typewriter img{height:43%;align-self:end;margin-bottom:5%;width:92%}
+.guide-step h2{font-size:clamp(17px,min(1.8vw,3vh),28px);line-height:1.12}
+.guide-step p{font-size:clamp(13px,min(1.25vw,2.3vh),20px);color:var(--farm-muted);line-height:1.3}
+.guide-number{font-size:clamp(20px,4vw,58px);font-weight:900;color:#365940;background:#d6ebcf;border:2px solid #54845a;border-radius:50%;aspect-ratio:1;width:32%;display:grid;place-items:center}
+.guide-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none}
+.guide-footer p{font-size:clamp(12px,1.25vw,19px);font-weight:800;color:var(--farm-muted);max-width:50ch}
+.guide-footer a{white-space:nowrap}
+.guide-footer nav{display:flex;gap:8px}
+@media(max-width:740px) and (orientation:portrait){
+ .farm-shell{padding:8px 10px 64px;gap:6px}
+ .farm-header{padding:4px 6px;gap:5px}.farm-brand{font-size:15px;gap:5px}.farm-brand img{height:28px;width:29px}
+ .farm-small{padding:5px 7px;font-size:12px;min-height:32px}
+ .farm-crumb{font-size:12px}
+ .farm-banner{padding:9px}.farm-banner h1{font-size:30px}.farm-banner img{height:46px}.farm-banner p{font-size:14px}
+ .frenzy-card{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:9px;gap:6px}
+ .frenzy-card-picture{gap:5px}.frenzy-card-stages img{height:29px}.frenzy-card-stages span{font-size:10px}
+ .frenzy-card-content{padding:1px;gap:5px}.frenzy-card-content h2{font-size:25px}.frenzy-card-content p{font-size:13px}.frenzy-card-content .frenzy-card-mode{font-size:11px}
+ .frenzy-card-play,.frenzy-card-how{min-height:35px;padding:5px 9px;font-size:15px}
+ .guide-content{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+ .guide-step{padding:5px;gap:3px}.guide-step h2{font-size:14px}.guide-step p{font-size:11px}
+ .guide-footer{flex-wrap:wrap;gap:4px}.guide-footer p{font-size:11px}.guide-footer nav{width:100%;justify-content:flex-end}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .farm-shell{padding:5px 12px 54px;gap:5px}.farm-header{padding:5px 9px}.farm-brand img{height:29px;width:30px}.farm-small{min-height:30px;padding:4px 8px;font-size:12px}
+ .farm-crumb{font-size:12px}.farm-banner{padding:6px 12px}.farm-banner h1{font-size:30px}.farm-banner img{height:40px}.farm-banner p{font-size:12px}
+ .frenzy-card{padding:7px;gap:9px}.frenzy-card-content{gap:4px}.frenzy-card-content h2{font-size:23px}.frenzy-card-content p{font-size:12px}.frenzy-card-content .frenzy-card-mode{font-size:11px}.frenzy-card-stages img{height:26px}.frenzy-card-stages span{font-size:10px}
+ .frenzy-card-play,.frenzy-card-how{font-size:14px;min-height:30px;padding:3px 8px}
+ .guide-step{padding:6px;gap:3px}.guide-step h2{font-size:15px}.guide-step p{font-size:11px}.guide-footer p{font-size:11px}
+}

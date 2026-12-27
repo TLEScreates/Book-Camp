@@ -5,12 +5,22 @@ function solve(t){
  if(t.kind==='switch'){for(const s of t.switches.filter(s=>s.required)){assert.equal(C.toggle(t,s.id).status,'ok')}return;}
  for(const n of t.needs){while(C.remaining(t,n)>0){const p=t.pieces.find(p=>p.key===n.key&&!t.placed.some(x=>x.id===p.id));assert.ok(p,'enough matching pieces');assert.equal(C.drop(t,p.id,n.to).status,'ok');}}
 }
+const script=fs.readFileSync(dir+'/frenzy-game.js','utf8');
+const mapping=vm.runInNewContext('('+script.match(/const placeKeys=(\{[^;]+\});/)[1]+')');
+for(const stage of C.STAGES)for(const name of [...stage.places,...stage.sort,stage.collection]){
+ assert.ok(mapping[name], name+' has its own destination illustration');
+ assert.ok(fs.statSync(path.join(dir,'../../../assets/farmyard',mapping[name]+'.webp')).size>100, name+' artwork exists');
+}
+assert.ok(!C.SCHEDULE.includes('position')&&C.SCHEDULE.includes('queue'));
+assert.doesNotMatch(script,/tray-art|class="setup-art"/);
+assert.match(fs.readFileSync(dir+'/index.html','utf8'),/href="how-to-play.html"/);
+assert.match(fs.readFileSync(dir+'/how-to-play.html','utf8'),/farmyard-frenzy.html\?practice=1/);
 let tested=0;
 for(let s=0;s<4;s++)for(const d of Object.keys(C.LEVELS))for(const kind of C.SCHEDULE)for(let seed=1;seed<=25;seed++){
  let required=null;
  for(let team=0;team<6;team++){
   const t=C.buildTask(s,d,seed,seed,team,kind);
-  assert.equal(t.kind,kind);assert.ok(t.instructions.every(s=>typeof s==='string'&&s.endsWith('.')));assert.ok(t.instructions.length);
+  assert.equal(t.kind,kind);if(kind==='queue'){assert.deepEqual(t.targets.map(z=>z.label),['1st','2nd','3rd','4th']);assert.ok(t.instructions.every(s=>!/left of|right of|between/.test(s)));}assert.ok(t.instructions.every(s=>typeof s==='string'&&s.endsWith('.')));assert.ok(t.instructions.length);
   assert.equal(t.pieces.length,new Set(t.pieces.map(p=>p.id)).size);assert.equal(t.targets.length,new Set(t.targets.map(z=>z.id)).size);
   const total=C.totalActions(t);assert.ok(total>0&&total<=5);
   if(required===null)required=total;else assert.equal(total,required,'same action count for each team');
@@ -85,8 +95,8 @@ function ui(){
  rootApp=get('app');rootOverlay=get('overlay');
  const body=new El('body'),doc={body,hidden:false,querySelector:get,addEventListener:(type,f)=>documentEvents.set(type,f)};
  const api={...C,game:o=>(gameRef=C.game({...o,seed:1})),buildTask:(...a)=>(practiceRef=C.buildTask(...a))};
- const window={FarmFrenzy:api};
- const sandbox={window,document:doc,localStorage:{getItem(){return null},setItem(){}},performance:{now:()=>now},setTimeout(fn,ms){const n=++id;timeouts.set(n,{fn,at:now+ms});return n},clearTimeout:n=>timeouts.delete(n),setInterval(fn,ms){const n=++id;intervals.set(n,{fn,ms,at:now+ms});return n},clearInterval:n=>intervals.delete(n),Audio:El,Image:El,Math};
+ const window={FarmFrenzy:api,location:{search:'?practice=1'}};
+ const sandbox={window,URLSearchParams,document:doc,localStorage:{getItem(){return null},setItem(){}},performance:{now:()=>now},setTimeout(fn,ms){const n=++id;timeouts.set(n,{fn,at:now+ms});return n},clearTimeout:n=>timeouts.delete(n),setInterval(fn,ms){const n=++id;intervals.set(n,{fn,ms,at:now+ms});return n},clearInterval:n=>intervals.delete(n),Audio:El,Image:El,Math};
  vm.runInNewContext(fs.readFileSync(dir+'/frenzy-game.js','utf8'),sandbox);
  const click=(el)=>{assert.ok(el);el.events.click({target:el});};
  const modalClick=action=>click(rootOverlay.querySelector('[data-modal="'+action+'"]'));
@@ -104,7 +114,7 @@ function ui(){
   if(t.kind==='switch'){for(const s of t.switches.filter(s=>s.required&&s.value===s.initial))switchClick(s.id);}
   else for(const n of t.needs){while(C.remaining(t,n)>0){const p=t.pieces.find(p=>p.key===n.key&&!t.placed.some(x=>x.id===p.id));drag(p,n.to);}}
  }
- assert.match(rootApp.innerHTML,/Farmyard<br>Frenzy/);click(get('howto'));modalClick('practice');
+ assert.match(rootApp.innerHTML,/typewriter-dock/);
  assert.equal(practiceRef.kind,'move');solveUI(practiceRef);advance(420);
  assert.equal(practiceRef.kind,'deliver');
  const first=practiceRef.needs[0],second=practiceRef.needs[1];
@@ -117,8 +127,9 @@ function ui(){
  // A canceled second gesture restores only its own piece. Student can try again.
  emit('pointercancel',elB,11,0,0);assert.equal(practiceRef.placed.length,1);assert.equal(elB.classList.contains('dragging'),false);
  drag(b,second.to,13);assert.ok(practiceRef.solved);advance(420);
+ assert.equal(practiceRef.kind,'queue');assert.equal(practiceRef.targets.length,4);solveUI(practiceRef);advance(420);
  assert.equal(practiceRef.kind,'switch');solveUI(practiceRef);advance(420);assert.match(rootOverlay.innerHTML,/You’re ready!/);
- modalClick('back');setting('teams',3);setting('duration',120);setting('rounds',3);setting('difficulty','hard');click(get('start'));modalClick('go');
+ modalClick('back');assert.match(rootApp.innerHTML,/frz-setup-art/);assert.doesNotMatch(rootApp.innerHTML,/id="howto"/);setting('teams',3);setting('duration',120);setting('rounds',3);setting('difficulty','hard');click(get('start'));modalClick('go');
  assert.equal(gameRef.num,3);assert.equal(gameRef.duration,120);assert.equal(gameRef.rounds,3);
  // Wrong drop deducts two seconds, skip deducts five, correct tasks progress without changing team.
  let t=C.active(gameRef);let initial=t.task;click(get('skip'));assert.notEqual(t.task,initial);assert.equal(get('timer-text').textContent,'1:55');
