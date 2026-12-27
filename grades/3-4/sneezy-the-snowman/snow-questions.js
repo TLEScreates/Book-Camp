@@ -1,138 +1,137 @@
-/* Original, classroom-friendly questions. The first choice is the answer;
-   the engine shuffles the choices for each presentation. */
+/* Original, simplified classroom questions. Options remain in the original format. */
 (function(root,factory){const q=factory();if(typeof module==='object'&&module.exports)module.exports=q;else root.SnowQuestions=q;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 const blocks=[
-['Weather & seasons','날씨와 계절',`
-E|What falls from the sky when it snows?|눈이 올 때 하늘에서 무엇이 내려오나요?|Snow~눈|Sand~모래|Leaves~나뭇잎|Milk~우유
-E|Which season is usually the coldest in Korea?|한국에서 보통 가장 추운 계절은 언제인가요?|Winter~겨울|Summer~여름|Spring~봄|Autumn~가을
-E|What do you need on a rainy day?|비 오는 날 무엇이 필요한가요?|Umbrella~우산|Sunglasses~선글라스|Fan~부채|Swimsuit~수영복
-E|What does a thermometer measure?|온도계는 무엇을 재나요?|Temperature~온도|Time~시간|Distance~거리|Weight~무게
-E|Which word means the sky has many clouds?|구름이 많이 낀 날씨를 나타내는 단어는?|Cloudy~구름 낀|Sunny~맑은|Windy~바람 부는|Snowy~눈 오는
-M|What happens to ice when it gets warm?|얼음이 따뜻해지면 어떻게 되나요?|It melts~녹아요|It grows~커져요|It sings~노래해요|It burns~타요
-M|Which weather makes it difficult to see far away?|멀리 보기 어려운 날씨는 무엇인가요?|Fog~안개|Sunshine~햇빛|Clear sky~맑은 하늘|Gentle breeze~산들바람
-M|Which clothing keeps your neck warm?|목을 따뜻하게 해 주는 옷은?|Scarf~목도리|Gloves~장갑|Socks~양말|Boots~부츠
-M|What is the opposite of freezing cold?|얼어붙을 만큼 추운 것의 반대는?|Very hot~매우 더운|Very dry~매우 건조한|Very dark~매우 어두운|Very wet~매우 축축한
-M|Which season comes after spring?|봄 다음에 오는 계절은?|Summer~여름|Winter~겨울|Autumn~가을|Spring~봄
-M|What makes trees sway?|나무를 흔들리게 하는 것은?|Wind~바람|Rainbow~무지개|Ice~얼음|Moonlight~달빛
-M|What can you see after rain when the sun shines?|비가 온 뒤 햇빛이 비치면 무엇을 볼 수 있나요?|Rainbow~무지개|Snowman~눈사람|Icicle~고드름|Sandstorm~모래 폭풍
-M|What is frozen water called?|얼어붙은 물을 무엇이라고 하나요?|Ice~얼음|Steam~수증기|Rain~비|Fog~안개
-M|What weather goes with thunder and lightning?|천둥과 번개가 치는 날씨는?|Thunderstorm~뇌우|Sunshine~햇빛|Fog~안개|Light breeze~약한 바람
-M|Where would snow melt most quickly?|눈이 가장 빨리 녹는 곳은?|Near a heater~난방기 근처|Inside a freezer~냉동실 안|On a cold mountain~추운 산 위|In a snowbank~눈더미 안
-H|At sea level, water usually freezes at what temperature?|해수면에서 물은 보통 몇 도에서 얼까요?|0°C~0도|10°C~10도|30°C~30도|100°C~100도
-H|Which place is more likely to have snow all year?|일 년 내내 눈이 있을 가능성이 가장 높은 곳은?|A very high mountain~아주 높은 산|A tropical beach~열대 해변|A warm desert~따뜻한 사막|A heated room~난방된 방
-H|If it is -5°C outside and 5°C inside, which is warmer?|밖이 영하 5도, 안이 영상 5도라면 어디가 더 따뜻할까요?|Inside~안|Outside~밖|Both the same~둘 다 같아요|Neither~둘 다 아니에요
-H|What is the difference between snow and rain?|눈과 비의 차이는 무엇인가요?|Snow is frozen water~눈은 얼어 있는 물이에요|Rain is always hot~비는 항상 뜨거워요|Snow is made of salt~눈은 소금으로 만들어요|Rain only falls at night~비는 밤에만 내려요
-H|Which keeps a snowman from melting longest?|눈사람이 가장 오래 녹지 않게 하려면?|Keep it in the shade~그늘에 두기|Put it by a fire~불 옆에 두기|Pour hot water on it~뜨거운 물 붓기|Leave it in the sun~햇볕에 두기
+["Weather & seasons","날씨와 계절",`
+E|What falls from the sky on a snowy day?|눈 오는 날 하늘에서 무엇이 내리나요?|Snow~눈|Sand~모래|Leaves~나뭇잎|Milk~우유
+E|Which season is the coldest in Korea?|한국에서 가장 추운 계절은 무엇인가요?|Winter~겨울|Summer~여름|Spring~봄|Autumn~가을
+E|What do you need on a rainy day?|비 오는 날 무엇이 필요한가요?|Umbrella~우산|Fan~부채|Swimsuit~수영복|Sunglasses~선글라스
+E|The sun is shining. How is the weather?|해가 빛나요. 날씨가 어떤가요?|Sunny~맑아요|Rainy~비 와요|Snowy~눈 와요|Foggy~안개가 껴요
+E|The sky has many clouds. How is the weather?|하늘에 구름이 많아요. 날씨가 어떤가요?|Cloudy~구름이 많아요|Sunny~맑아요|Snowy~눈 와요|Stormy~폭풍이 불어요
+M|What does ice turn into when it melts?|얼음이 녹으면 무엇이 되나요?|Water~물|Snow~눈|Sand~모래|Wood~나무
+M|What makes it hard to see far away on a road?|도로에서 멀리 보기 어렵게 만드는 날씨는 무엇인가요?|Fog~안개|Sunshine~햇빛|Clear sky~맑은 하늘|Gentle wind~약한 바람
+M|What keeps your neck warm in winter?|겨울에 목을 따뜻하게 해 주는 것은 무엇인가요?|A scarf~목도리|Socks~양말|A belt~벨트|Shoes~신발
+M|What is the opposite of cold?|추운 것의 반대는 무엇인가요?|Hot~더운|Wet~젖은|Dark~어두운|Dry~마른
+M|Which season comes after spring?|봄 다음에 오는 계절은 무엇인가요?|Summer~여름|Winter~겨울|Autumn~가을|Spring~봄
+M|What makes a kite fly on a windy day?|바람 부는 날 연을 날게 하는 것은 무엇인가요?|Wind~바람|Rain~비|Snow~눈|Ice~얼음
+M|What has many colours and may appear after rain?|비가 온 뒤 나타날 수 있는 여러 색의 것은 무엇인가요?|Rainbow~무지개|Moon~달|Cloud~구름|Star~별
+M|What is frozen water called?|얼어붙은 물을 무엇이라고 하나요?|Ice~얼음|Sand~모래|Steam~수증기|Mud~진흙
+M|What loud sound can you hear during a storm?|폭풍이 칠 때 들을 수 있는 큰 소리는 무엇인가요?|Thunder~천둥|Music~음악|Birdsong~새소리|Whispers~속삭임
+M|What can you build with three big snowballs?|큰 눈덩이 세 개로 무엇을 만들 수 있나요?|A snowman~눈사람|A boat~보트|A kite~연|A bike~자전거
+H|Which is colder: 2 degrees or minus 2 degrees?|2도와 영하 2도 중 어느 쪽이 더 추운가요?|Minus 2 degrees~영하 2도|2 degrees~2도|Both the same~둘 다 같아요|10 degrees~10도
+H|Why do you wear thick clothes on a cold day?|추운 날 두꺼운 옷을 입는 이유는 무엇인가요?|To stay warm~따뜻하게 지내려고|To get wet~젖으려고|To feel colder~더 추워지려고|To go swimming~수영하려고
+H|What can happen to a puddle on a freezing night?|아주 추운 밤에 물웅덩이는 어떻게 될 수 있나요?|It freezes.~얼어요.|It burns.~타요.|It sings.~노래해요.|It turns to sand.~모래가 돼요.
+H|Where will snow last longer: sun or shade?|눈은 햇볕과 그늘 중 어디에서 더 오래 남아 있나요?|In the shade~그늘에서|In the sun~햇볕에서|Inside a hot oven~뜨거운 오븐 안|Near a fire~불 옆
+H|You see lightning across the sky. Which sense are you using?|하늘에 번개가 보여요. 어떤 감각을 사용하고 있나요?|Sight~시각|Hearing~청각|Smell~후각|Taste~미각
 `],
-['Christmas','크리스마스',`
-E|What colour is Santa usually shown wearing?|산타는 보통 무슨 색 옷을 입나요?|Red~빨간색|Purple~보라색|Green~초록색|Black~검은색
-E|What animal pulls Santa's sleigh in stories?|이야기에서 산타의 썰매를 끄는 동물은?|Reindeer~순록|Penguins~펭귄|Lions~사자|Cows~소
-E|What do people often put under a Christmas tree?|크리스마스트리 아래에 흔히 무엇을 놓나요?|Presents~선물|Shoes~신발|Textbooks~교과서|Bicycles~자전거
-E|What month is Christmas Day in?|크리스마스는 몇 월인가요?|December~12월|June~6월|March~3월|September~9월
-E|What is a snowman's nose often made from?|눈사람의 코는 보통 무엇으로 만드나요?|A carrot~당근|A banana~바나나|A potato~감자|A grape~포도
-M|What decoration often goes on top of a Christmas tree?|크리스마스트리 꼭대기에 흔히 놓는 장식은?|A star~별|A spoon~숟가락|A sock~양말|A shoe~신발
-M|What is a candy cane shaped like?|캔디 케인은 어떤 모양인가요?|A curved stick~굽은 지팡이|A circle~원|A triangle~삼각형|A cube~정육면체
-M|What do you do with wrapping paper?|포장지로 무엇을 하나요?|Wrap a gift~선물을 포장해요|Wash a dish~접시를 씻어요|Build a house~집을 지어요|Brush your hair~머리를 빗어요
-M|What is a Christmas carol?|크리스마스 캐럴은 무엇인가요?|A Christmas song~크리스마스 노래|A Christmas cake~크리스마스 케이크|A winter animal~겨울 동물|A kind of shoe~신발 종류
-M|What is a sleigh used for?|썰매는 무엇을 할 때 쓰나요?|Travelling over snow~눈 위를 이동해요|Cooking dinner~저녁을 요리해요|Swimming~수영해요|Reading books~책을 읽어요
-M|What is a wreath usually shaped like?|리스 장식은 보통 어떤 모양인가요?|A ring~고리|A square~정사각형|A straight line~직선|A cone~원뿔
-M|What is a Christmas ornament?|크리스마스트리 오너먼트는 무엇인가요?|A decoration~장식품|A drink~음료|A weather forecast~일기 예보|A school bag~책가방
-M|What do elves help Santa do in stories?|이야기에서 엘프는 산타를 어떻게 돕나요?|Make toys~장난감을 만들어요|Grow carrots~당근을 키워요|Teach maths~수학을 가르쳐요|Drive buses~버스를 운전해요
-M|What is gingerbread usually made into at Christmas?|크리스마스에 진저브레드로 흔히 무엇을 만드나요?|Cookies~쿠키|Soup~수프|Salad~샐러드|Noodles~국수
-M|What do people often use to hang lights on a tree?|나무에 흔히 어떤 것을 달아 반짝이게 하나요?|A string of lights~전구 줄|A water hose~물 호스|A shoelace~신발 끈|A ruler~자
-H|Christmas Eve comes when?|크리스마스이브는 언제인가요?|December 24~12월 24일|December 26~12월 26일|January 1~1월 1일|November 25~11월 25일
-H|What does 'evergreen' mean for a Christmas tree?|크리스마스트리의 상록수는 어떤 나무인가요?|It stays green all year~일 년 내내 푸른 나무|It grows only in winter~겨울에만 자라는 나무|It has no leaves~잎이 없는 나무|It is always red~항상 빨간 나무
-H|What do you call a letter asking Santa for a gift?|산타에게 선물을 부탁하는 편지를 무엇이라고 하나요?|A wish list~소원 목록|A shopping receipt~구매 영수증|A weather map~날씨 지도|A birthday card~생일 카드
-H|Which sentence is a polite Christmas greeting?|공손한 크리스마스 인사는 어느 문장인가요?|Merry Christmas!~즐거운 크리스마스!|Close the door!~문 닫아!|Give me that!~그것 줘!|It's mine!~내 거야!
-H|A gift is wrapped and ready. What should you do before giving it to a friend?|포장한 선물을 친구에게 주기 전에 무엇을 하면 좋을까요?|Write their name on the tag~이름표에 친구 이름 쓰기|Open it for yourself~내가 열어 보기|Hide it forever~영원히 숨기기|Throw away the tag~이름표 버리기
+["Christmas","크리스마스",`
+E|What colour is Santa's coat in most pictures?|대부분의 그림에서 산타의 외투는 무슨 색인가요?|Red~빨간색|Blue~파란색|Purple~보라색|Green~초록색
+E|Which animal pulls Santa's sleigh in stories?|이야기에서 산타의 썰매를 끄는 동물은 무엇인가요?|Reindeer~순록|Cats~고양이|Pigs~돼지|Monkeys~원숭이
+E|What is often under a Christmas tree?|크리스마스 트리 아래에는 흔히 무엇이 있나요?|Presents~선물|School desks~학교 책상|Bikes on roads~도로의 자전거|Clouds~구름
+E|Which month is Christmas in?|크리스마스는 몇 월인가요?|December~12월|July~7월|March~3월|September~9월
+E|What is a snowman's nose often made from?|눈사람의 코는 흔히 무엇으로 만드나요?|A carrot~당근|A banana~바나나|A shoe~신발|A book~책
+M|What shape often sits at the top of a Christmas tree?|크리스마스 트리 꼭대기에 흔히 어떤 모양을 올리나요?|A star~별|A square~정사각형|A cube~정육면체|A rectangle~직사각형
+M|What shape is a candy cane?|지팡이 사탕은 어떤 모양인가요?|A curved stick~휘어진 막대|A flat circle~납작한 원|A triangle~삼각형|A ball~공
+M|What do you cover a present with?|선물을 무엇으로 싸나요?|Wrapping paper~포장지|A plate~접시|A chair~의자|A spoon~숟가락
+M|What is a Christmas carol?|크리스마스 캐럴은 무엇인가요?|A Christmas song~크리스마스 노래|A new shoe~새 신발|A game~게임|A meal~식사
+M|How does Santa travel in many stories?|많은 이야기에서 산타는 무엇을 타고 다니나요?|By sleigh~썰매로|By submarine~잠수함으로|By train~기차로|By bicycle~자전거로
+M|A Christmas wreath is round. Where can you hang it?|둥근 크리스마스 화환은 어디에 걸 수 있나요?|On a door~문에|In a shoe~신발 안|In a cup~컵 안|Under a plate~접시 밑
+M|What sound does a Christmas bell make?|크리스마스 종은 어떤 소리를 내나요?|Ring ring~딸랑딸랑|Moo~음매|Meow~야옹|Quack~꽥꽥
+M|Who helps Santa make toys in many stories?|많은 이야기에서 산타가 장난감을 만드는 일을 누가 돕나요?|Elves~요정들|Pirates~해적들|Doctors~의사들|Farmers~농부들
+M|Which toy can you hug when you sleep?|잠잘 때 안을 수 있는 장난감은 무엇인가요?|Teddy bear~곰 인형|Toy train~장난감 기차|Puzzle~퍼즐|Toy car~장난감 자동차
+M|What can you turn on to make a tree shine?|트리를 빛나게 하려면 무엇을 켜나요?|Lights~조명|A fan~선풍기|A radio~라디오|A tap~수도꼭지
+H|What date is Christmas Day?|크리스마스 당일은 몇 월 며칠인가요?|December 25~12월 25일|December 1~12월 1일|January 1~1월 1일|July 25~7월 25일
+H|Christmas Eve is the night before Christmas. Which date is it?|크리스마스 이브는 크리스마스 전날 밤이에요. 날짜는 언제인가요?|December 24~12월 24일|December 26~12월 26일|January 24~1월 24일|November 24~11월 24일
+H|You want a toy from Santa. What could you write?|산타에게 장난감을 받고 싶어요. 무엇을 쓸 수 있나요?|A letter~편지|A menu~메뉴|A map~지도|A test~시험
+H|What do you say to a friend on Christmas Day?|크리스마스에 친구에게 어떤 인사를 하나요?|Merry Christmas!~메리 크리스마스!|Happy Easter!~부활절 축하해!|Good night!~잘 자!|Happy Halloween!~핼러윈 축하해!
+H|You have two gifts for different friends. How can you tell them apart?|두 친구에게 줄 선물을 구별하려면 어떻게 하나요?|Add name tags.~이름표를 붙여요.|Hide both.~둘 다 숨겨요.|Throw them away.~버려요.|Open both.~둘 다 열어요.
 `],
-['Holidays in Korea','한국의 명절',`
-E|Which food is often eaten on Seollal?|설날에 흔히 먹는 음식은?|Tteokguk~떡국|Pizza~피자|Ice cream~아이스크림|Hot dog~핫도그
-E|What is Korea's traditional clothing called?|한국의 전통 의상은?|Hanbok~한복|Kimono~기모노|Kilt~킬트|Jeans~청바지
-E|What day celebrates children in Korea?|한국에서 어린이를 축하하는 날은?|Children's Day~어린이날|Christmas Eve~크리스마스이브|Halloween~핼러윈|Valentine's Day~밸런타인데이
-E|Which holiday is a Korean harvest celebration?|한국의 수확을 기념하는 명절은?|Chuseok~추석|Christmas~크리스마스|Halloween~핼러윈|Easter~부활절
-E|What do families often do together on holidays?|명절에 가족들은 흔히 무엇을 함께 하나요?|Share a meal~식사를 함께해요|Take a test~시험을 봐요|Go to class~수업을 들어요|Do homework~숙제를 해요
-M|What is sebae on Seollal?|설날의 세배는 무엇인가요?|A respectful bow~공손하게 절하기|A race~달리기 시합|A song contest~노래 대회|A snowball fight~눈싸움
-M|Which traditional rice cake is linked with Chuseok?|추석과 관련된 전통 떡은?|Songpyeon~송편|Pancake~팬케이크|Doughnut~도넛|Croissant~크루아상
-M|What do people use to play yutnori?|윷놀이를 할 때 무엇을 사용하나요?|Four wooden sticks~나무 막대 네 개|Ten tennis balls~테니스공 열 개|A football~축구공|A swimming ring~수영 튜브
-M|When is Children's Day in Korea?|한국의 어린이날은 언제인가요?|May 5~5월 5일|May 8~5월 8일|March 1~3월 1일|October 9~10월 9일
-M|What is Hangul Day about?|한글날은 무엇을 기념하나요?|The Korean alphabet~한글|Snow~눈|Spring flowers~봄꽃|Sports~운동
-M|What can children receive after sebae?|아이들은 세배 후 무엇을 받을 수 있나요?|New Year's money~세뱃돈|School marks~학교 성적|Homework~숙제|A bus ticket~버스표
-M|What calendar helps decide the date of Seollal?|설날 날짜는 어떤 달력을 기준으로 정하나요?|Lunar calendar~음력 달력|School timetable~학교 시간표|Sports calendar~운동 일정|Weather chart~날씨표
-M|What season is Chuseok usually in?|추석은 보통 어느 계절인가요?|Autumn~가을|Spring~봄|Winter~겨울|Summer~여름
-M|What do you say to wish someone a happy new year in Korea?|한국에서 새해 인사로 무엇이라고 하나요?|Happy New Year!~새해 복 많이 받으세요!|Good night!~안녕히 주무세요!|See you tomorrow!~내일 봐요!|Happy birthday!~생일 축하해요!
-M|What is a common gift on Parents' Day in Korea?|한국 어버이날에 흔히 드리는 선물은?|Carnations~카네이션|Snowballs~눈덩이|School books~교과서|Football boots~축구화
-H|Which Korean holiday takes place on October 9?|한국의 10월 9일은 무슨 날인가요?|Hangul Day~한글날|Children's Day~어린이날|Seollal~설날|Christmas~크리스마스
-H|What is the main ingredient in songpyeon?|송편을 만드는 주된 재료는 무엇인가요?|Rice flour~쌀가루|Potatoes~감자|Chocolate~초콜릿|Cheese~치즈
-H|Why can Seollal fall on different dates each year on our usual calendar?|설날이 양력으로 해마다 다른 날인 이유는?|It follows the lunar calendar~음력을 따르기 때문이에요|It is chosen by schools~학교가 정해요|It is always a Sunday~항상 일요일이에요|It depends on snow~눈이 오면 정해져요
-H|What is one reason families gather at Chuseok?|추석에 가족이 모이는 이유 중 하나는?|Give thanks for the harvest~수확에 감사하기|Celebrate summer vacation~여름방학 축하하기|Watch the first snow~첫눈 보기|Start a new school year~새 학년 시작하기
-H|If your friend celebrates Seollal, which question is kind and respectful?|친구가 설날을 보낸다면 어떤 질문이 예의 바른가요?|How do you celebrate?~어떻게 명절을 보내니?|Why are you different?~왜 너는 달라?|Why can't you come?~왜 못 와?|Why don't you like my holiday?~왜 내 명절을 싫어해?
+["Holidays in Korea","한국의 명절",`
+E|Which soup do people often eat on Seollal?|설날에 흔히 먹는 국은 무엇인가요?|Tteokguk~떡국|Tomato soup~토마토 수프|Pumpkin soup~호박 수프|Chicken soup~닭고기 수프
+E|What is traditional Korean clothing called?|한국 전통 의상은 무엇이라고 하나요?|Hanbok~한복|Jeans~청바지|Pyjamas~잠옷|Uniform~교복
+E|Which Korean holiday is for children?|어린이를 위한 한국의 기념일은 무엇인가요?|Children's Day~어린이날|Parents' Day~어버이날|Hangul Day~한글날|Christmas~크리스마스
+E|Which Korean holiday celebrates the harvest?|수확을 기념하는 한국 명절은 무엇인가요?|Chuseok~추석|Children's Day~어린이날|Christmas~크리스마스|New Year's Day~새해 첫날
+E|Who do many people visit during Korean family holidays?|한국 가족 명절에 많은 사람들이 누구를 찾아뵙나요?|Grandparents~조부모님|A king~왕|A bus driver~버스 기사|A shop worker~가게 직원
+M|What do children do during sebae?|세배를 할 때 아이들은 어떤 동작을 하나요?|Bow~절하기|Swim~수영하기|Jump~뛰기|Clap~박수 치기
+M|Which rice cake do people eat at Chuseok?|추석에 먹는 떡은 무엇인가요?|Songpyeon~송편|Bread~빵|Pancake~팬케이크|Pizza~피자
+M|How many sticks are used in yutnori?|윷놀이에는 윷가락이 몇 개 있나요?|Four~네 개|Two~두 개|Six~여섯 개|Eight~여덟 개
+M|When is Children's Day in Korea?|한국의 어린이날은 언제인가요?|May 5~5월 5일|May 1~5월 1일|June 5~6월 5일|December 5~12월 5일
+M|What does Hangul Day celebrate?|한글날은 무엇을 기념하나요?|Korean letters~한글|Korean food~한국 음식|Korean sports~한국 스포츠|Korean clothes~한국 옷
+M|What might children receive after sebae?|세배 후 아이들이 받을 수 있는 것은 무엇인가요?|New Year's money~세뱃돈|Homework~숙제|A school test~시험|A school bell~학교 종
+M|What do you say in Korea at the start of a new year?|한국에서 새해가 시작될 때 어떤 인사를 하나요?|Happy New Year!~새해 복 많이 받으세요!|Good morning!~좋은 아침!|Happy birthday!~생일 축하해요!|Good night!~잘 자요!
+M|What flower is often given on Parents' Day in Korea?|한국 어버이날에 흔히 드리는 꽃은 무엇인가요?|Carnation~카네이션|Sunflower~해바라기|Tulip~튤립|Daisy~데이지
+M|On Chuseok, people may visit family graves. Who do they remember?|추석에 가족 묘를 찾기도 해요. 누구를 기억하는 건가요?|Family members who died~돌아가신 가족|New teachers~새 선생님|Football players~축구 선수|Cartoon characters~만화 인물
+M|What can you fly on a windy New Year holiday?|바람 부는 설날에 무엇을 날릴 수 있나요?|A kite~연|A cup~컵|A shoe~신발|A plate~접시
+H|May 8 is Parents' Day in Korea. Who do we thank?|한국에서 5월 8일은 어버이날이에요. 누구에게 감사하나요?|Parents~부모님|Football players~축구 선수|Singers~가수|Police officers~경찰
+H|We eat rice cakes on holidays. What are they made from?|명절에 먹는 떡은 무엇으로 만드나요?|Rice~쌀|Chocolate~초콜릿|Cheese~치즈|Meat~고기
+H|Seollal is the Korean Lunar New Year. What is it celebrating?|설날은 한국의 음력 새해예요. 무엇을 축하하나요?|A new year~새해|A new school~새 학교|A new book~새 책|The end of summer~여름의 끝
+H|August 15 celebrates Korea's freedom. What is its name?|8월 15일은 한국의 해방을 기념해요. 무슨 날인가요?|Liberation Day~광복절|Hangul Day~한글날|Parents' Day~어버이날|Children's Day~어린이날
+H|School is closed on a public holiday. Do you have lessons that day?|공휴일에 학교가 쉬어요. 그날 수업이 있나요?|No, there are no school lessons.~아니요, 학교 수업이 없어요.|Yes, all day.~네, 하루 종일 있어요.|Only at midnight.~자정에만 있어요.|Only on the bus.~버스에서만 있어요.
 `],
-['Korean → English','한국어 → 영어',`
-E|Which English word means 겨울?|겨울은 영어로 무엇인가요?|Winter|Summer|Spring|Autumn
-E|Which English word means 눈사람?|눈사람은 영어로 무엇인가요?|Snowman|Snowflake|Snowball|Snowstorm
-E|Which English word means 선물?|선물은 영어로 무엇인가요?|Gift|Game|Glove|Gate
-E|Which English word means 춥다?|춥다는 영어로 무엇인가요?|Cold|Cooler|Warm|Hot
-E|Which English word means 눈?|날씨에서 눈은 영어로 무엇인가요?|Snow|Rain|Sun|Wind
-M|Which English word means 장갑?|장갑은 영어로 무엇인가요?|Gloves|Boots|Socks|Scarves
-M|Which English word means 얼음?|얼음은 영어로 무엇인가요?|Ice|Water|Juice|Steam
-M|Which English word means 별?|별은 영어로 무엇인가요?|Star|Sky|Moon|Cloud
-M|Which English word means 휴일?|휴일은 영어로 무엇인가요?|Holiday|Homework|History|Hospital
-M|Which English word means 목도리?|목도리는 영어로 무엇인가요?|Scarf|Skirt|Shirt|Shoes
-M|Which English word means 썰매?|썰매는 영어로 무엇인가요?|Sled|Bed|Sail|Slide
-M|Which English word means 순록?|순록은 영어로 무엇인가요?|Reindeer|Rabbit|Raccoon|Penguin
-M|Which English word means 눈송이?|눈송이는 영어로 무엇인가요?|Snowflake|Snowman|Raindrop|Rainbow
-M|Which English word means 구름?|구름은 영어로 무엇인가요?|Cloud|Crowd|Cold|Clown
-M|Which English word means 바람이 부는?|바람이 부는 날씨는 영어로 무엇인가요?|Windy|Snowy|Rainy|Sunny
-H|Which English phrase means 따뜻하게 지내세요?|따뜻하게 지내세요는 영어로 무엇인가요?|Stay warm.|Stay up.|Sit down.|Stand still.
-H|Which English word means 녹다?|녹다는 영어로 무엇인가요?|Melt|Freeze|Throw|Catch
-H|Which English phrase means 눈싸움?|눈싸움은 영어로 무엇인가요?|Snowball fight|Snow angel|Ice skating|Ski jump
-H|Which English phrase means 선물을 포장하다?|선물을 포장하다는 영어로 무엇인가요?|Wrap a gift|Open a gift|Buy a gift|Hide a gift
-H|Which English phrase means 얼어붙은 호수?|얼어붙은 호수는 영어로 무엇인가요?|Frozen lake|Sunny beach|Deep forest|Hot spring
+["Korean → English","한국어에서 영어로",`
+E|Which English word means 모자?|모자를 영어로 무엇이라고 하나요?|Hat|Boots|Coat|Socks
+E|Which English word means 장갑?|장갑을 영어로 무엇이라고 하나요?|Gloves|Shoes|Belt|Shirt
+E|Which English word means 양말?|양말을 영어로 무엇이라고 하나요?|Socks|Trousers|Coat|Hat
+E|Which English word means 외투?|외투를 영어로 무엇이라고 하나요?|Coat|Shoes|Bag|Tie
+E|Which English word means 부츠?|부츠를 영어로 무엇이라고 하나요?|Boots|Gloves|Shorts|Scarf
+M|Which English word means 양초?|양초를 영어로 무엇이라고 하나요?|Candle|Clock|Cup|Card
+M|Which English word means 사탕?|사탕을 영어로 무엇이라고 하나요?|Candy|Soup|Bread|Rice
+M|Which English word means 휴일?|휴일을 영어로 무엇이라고 하나요?|Holiday|Homework|Lesson|Test
+M|Which English word means 가족?|가족을 영어로 무엇이라고 하나요?|Family|Classroom|Village|School
+M|Which English word means 달력?|달력을 영어로 무엇이라고 하나요?|Calendar|Notebook|Menu|Camera
+M|Which English word means 담요?|담요를 영어로 무엇이라고 하나요?|Blanket|Window|Door|Table
+M|Which English word means 눈송이?|눈송이를 영어로 무엇이라고 하나요?|Snowflake|Snowman|Snowball|Rainbow
+M|Which English word means 벽난로?|벽난로를 영어로 무엇이라고 하나요?|Fireplace|Fridge|Window|Mirror
+M|Which English word means 장식하다?|장식하다를 영어로 무엇이라고 하나요?|Decorate|Clean|Wash|Open
+M|Which English word means 리본?|리본을 영어로 무엇이라고 하나요?|Ribbon|Button|Ticket|Stamp
+H|Which English phrase means 좋은 휴일 보내세요?|좋은 휴일 보내세요를 영어로 어떻게 말하나요?|Happy holidays!|Good morning!|See you at school!|Good night!
+H|Which English phrase means 얼음 위에서 스케이트 타기?|얼음 위에서 스케이트 타기를 영어로 어떻게 말하나요?|Ice skating|Playing football|Flying a kite|Riding a bike
+H|Which English phrase means 눈싸움?|눈싸움을 영어로 무엇이라고 하나요?|Snowball fight|Water fight|Dance party|Football match
+H|Which English phrase means 밖에 나가다?|밖에 나가다를 영어로 어떻게 말하나요?|Go outside|Come inside|Sit down|Wake up
+H|Which English phrase means 미끄러워요?|미끄러워요를 영어로 어떻게 말하나요?|It's slippery.|It's sunny.|It's loud.|It's soft.
 `],
-['Holidays around the world','세계의 명절',`
-E|Which holiday is known for costumes and trick-or-treating?|분장하고 사탕을 받는 명절은?|Halloween~핼러윈|New Year's Day~새해 첫날|Chuseok~추석|Christmas~크리스마스
-E|Which day celebrates the start of a new year?|새해의 시작을 축하하는 날은?|New Year's Day~새해 첫날|Valentine's Day~밸런타인데이|Children's Day~어린이날|Halloween~핼러윈
-E|Which holiday is often connected with hearts?|하트와 관련된 날은?|Valentine's Day~밸런타인데이|Halloween~핼러윈|Thanksgiving~추수감사절|Earth Day~지구의 날
-E|What do many people watch in the sky on New Year's Eve?|새해 전날 밤 하늘에서 사람들이 흔히 보는 것은?|Fireworks~불꽃놀이|Rainbows~무지개|Kites~연|Snowballs~눈덩이
-E|Which holiday is often associated with coloured eggs?|알록달록한 달걀과 관련된 명절은?|Easter~부활절|Christmas~크리스마스|Chuseok~추석|Halloween~핼러윈
-M|Which country has a famous holiday called Diwali, the festival of lights?|빛의 축제 디왈리가 유명한 나라는?|India~인도|Canada~캐나다|Brazil~브라질|Norway~노르웨이
-M|What do people often decorate with during Diwali?|디왈리에 흔히 사용하는 장식은?|Lamps~등불|Snowballs~눈덩이|Pumpkins~호박|Easter eggs~부활절 달걀
-M|Which country is famous for the Rio Carnival?|리우 카니발이 유명한 나라는?|Brazil~브라질|Korea~한국|Egypt~이집트|Japan~일본
-M|Which activity is associated with Lunar New Year in China?|중국의 음력 새해와 관련된 활동은?|Dragon dance~용춤|Egg hunt~달걀 찾기|Snowman contest~눈사람 대회|Trick-or-treating~사탕 받기
-M|What do red envelopes often contain during Lunar New Year?|음력 새해 빨간 봉투에는 흔히 무엇이 들어 있나요?|Money~돈|Snow~눈|Water~물|Leaves~나뭇잎
-M|What do many families in the US eat at Thanksgiving?|미국에서 추수감사절에 많은 가족이 먹는 음식은?|Turkey~칠면조|Songpyeon~송편|Sushi~초밥|Tteokguk~떡국
-M|What is celebrated on Earth Day?|지구의 날에는 무엇을 기념하나요?|Caring for Earth~지구를 아끼기|Winning a game~게임에서 이기기|Making candy~사탕 만들기|Starting school~학교 시작하기
-M|Many people in Mexico celebrate Día de Muertos. Who do they remember?|멕시코의 죽은 자의 날에는 누구를 기억하나요?|Loved ones who have died~세상을 떠난 소중한 사람|New classmates~새 반 친구|Famous athletes~유명한 운동선수|Farm animals~농장 동물
-M|What is a parade?|퍼레이드는 무엇인가요?|A procession in the street~거리에서 하는 행렬|A meal at home~집에서 먹는 식사|A snowstorm~눈보라|A type of cake~케이크 종류
-M|What do many people give to show kindness on a holiday?|명절에 친절한 마음을 보여 주기 위해 무엇을 줄 수 있나요?|A card~카드|A parking ticket~주차 위반 딱지|An old receipt~오래된 영수증|A broken pencil~부러진 연필
-H|In Australia, which season is Christmas in?|호주에서 크리스마스는 어느 계절인가요?|Summer~여름|Winter~겨울|Spring~봄|Autumn~가을
-H|Why do holiday dates sometimes differ between countries?|명절 날짜가 나라별로 다른 이유는?|Different calendars and traditions~서로 다른 달력과 전통|Everyone has the same traditions~모두 전통이 같아요|There are no calendars~달력이 없어요|All countries have snow~모든 나라에 눈이 와요
-H|Which holiday is celebrated at the end of Ramadan?|라마단이 끝날 때 기념하는 명절은?|Eid al-Fitr~이드 알피트르|Halloween~핼러윈|Easter~부활절|Chuseok~추석
-H|Why do people celebrate harvest festivals?|사람들이 수확 축제를 여는 이유는?|To give thanks for food~먹을 것에 감사하기|To make snow~눈 만들기|To take exams~시험 보기|To start winter sports~겨울 운동 시작하기
-H|If a friend celebrates a holiday you don't know, what is a good thing to say?|모르는 명절을 기념하는 친구에게 어떤 말을 하면 좋을까요?|Can you tell me about it?~어떤 날인지 알려 줄래?|That is wrong.~그건 틀렸어.|Stop celebrating.~기념하지 마.|I don't care.~관심 없어.
+["Holidays around the world","세계의 명절",`
+E|Which holiday marks the first day of the year?|한 해의 첫날을 기념하는 휴일은 무엇인가요?|New Year's Day~새해 첫날|Christmas~크리스마스|Easter~부활절|Children's Day~어린이날
+E|Which holiday is often celebrated with hearts?|하트로 자주 기념하는 날은 무엇인가요?|Valentine's Day~밸런타인데이|New Year's Day~새해 첫날|Christmas~크리스마스|Earth Day~지구의 날
+E|What lights up the sky at many New Year parties?|많은 새해 행사에서 하늘을 밝히는 것은 무엇인가요?|Fireworks~불꽃놀이|Books~책|Chairs~의자|Shoes~신발
+E|Which holiday often has colourful eggs?|색칠한 달걀로 유명한 명절은 무엇인가요?|Easter~부활절|Thanksgiving~추수감사절|New Year's Day~새해 첫날|Valentine's Day~밸런타인데이
+E|What can people do to celebrate a birthday?|생일을 축하하려면 무엇을 할 수 있나요?|Blow out candles~촛불 끄기|Take a school test~시험 보기|Wash a bus~버스 닦기|Buy a ruler~자 사기
+M|Diwali is a festival of lights in India. What do people light?|디왈리는 인도의 빛 축제예요. 무엇에 불을 밝히나요?|Lamps~등불|Books~책|Shoes~신발|Coats~외투
+M|At Chinese New Year, dancers hold a long dragon. What are they doing?|중국 설날에 긴 용 모양을 들고 움직여요. 무엇을 하는 걸까요?|A dragon dance~용춤|A snowball fight~눈싸움|A swimming race~수영 경주|A school test~학교 시험
+M|In China, red New Year envelopes often hold what?|중국 새해의 빨간 봉투에는 흔히 무엇이 들어 있나요?|Money~돈|Water~물|Soup~수프|Sand~모래
+M|Which bird is often eaten at Thanksgiving in the US?|미국 추수감사절에 흔히 먹는 새는 무엇인가요?|Turkey~칠면조|Penguin~펭귄|Parrot~앵무새|Eagle~독수리
+M|What planet do we care for on Earth Day?|지구의 날에 우리가 소중히 여기는 행성은 무엇인가요?|Earth~지구|Mars~화성|Jupiter~목성|Venus~금성
+M|In Japan, people enjoy pink cherry trees in spring. What are they looking at?|일본에서 봄에 분홍색 벚나무를 구경해요. 무엇을 보고 있나요?|Flowers~꽃|Snowmen~눈사람|Ice~얼음|Presents~선물
+M|What do you call a line of people celebrating in the street?|거리를 행진하며 축하하는 사람들의 행렬을 무엇이라고 하나요?|A parade~퍼레이드|A lesson~수업|A race~경주|A picnic~소풍
+M|In the UK, Boxing Day is the day after Christmas. Which date?|영국 박싱 데이는 크리스마스 다음 날이에요. 날짜는 언제인가요?|December 26~12월 26일|December 23~12월 23일|July 26~7월 26일|January 26~1월 26일
+M|What do people count down to on New Year's Eve?|새해 전날 밤 사람들은 무엇을 기다리며 숫자를 세나요?|Midnight~자정|Lunch~점심|Sunrise~일출|Breakfast~아침 식사
+M|At a lantern festival, what shines in the dark?|등불 축제에서 어둠 속에 빛나는 것은 무엇인가요?|Lanterns~등불|Chairs~의자|Trees~나무|Shoes~신발
+H|In Australia, December is a summer month. Is Christmas hot or cold there?|호주에서 12월은 여름이에요. 크리스마스는 덥나요, 춥나요?|Usually hot~보통 더워요|Always snowy~항상 눈이 와요|Always freezing~항상 얼어붙어요|Always autumn~항상 가을이에요
+H|In Thailand, Songkran is a water festival. What might people splash?|태국의 송크란은 물 축제예요. 사람들이 무엇을 뿌리나요?|Water~물|Flour~밀가루|Leaves~잎|Rice~쌀
+H|Many Americans say thanks at Thanksgiving. What are they doing?|미국 추수감사절에 많은 사람들이 감사를 표현해요. 무엇을 하는 걸까요?|Giving thanks~감사하기|Taking a test~시험 보기|Buying shoes~신발 사기|Going to school~등교하기
+H|At Holi in India, people throw bright coloured powder. What fills the air?|인도의 홀리 축제에서 밝은 색 가루를 던져요. 무엇이 공중에 가득할까요?|Colours~색깔|Ice cubes~얼음 조각|Books~책|Toys~장난감
+H|Your friend celebrates a holiday you don't know. What can you ask?|친구가 모르는 명절을 기념해요. 어떤 질문을 할 수 있나요?|How do you celebrate?~어떻게 축하하나요?|Where is my shoe?~내 신발은 어디 있나요?|What is for lunch?~점심은 무엇인가요?|What time is class?~수업은 몇 시예요?
 `],
-['Christmas traditions','크리스마스 풍습',`
-E|What might US families hang by a fireplace at Christmas?|미국 가족들이 크리스마스에 벽난로 옆에 무엇을 걸 수 있나요?|Stockings~크리스마스 양말|School uniforms~교복|Towels~수건|Umbrellas~우산
-E|What sweet food is often left for Santa in the US?|미국에서 산타를 위해 흔히 남겨 두는 단 음식은?|Cookies~쿠키|Rice~밥|Seaweed~김|Kimchi~김치
-E|What do many people send friends for Christmas?|크리스마스에 친구에게 흔히 무엇을 보내나요?|Christmas cards~크리스마스 카드|Maths tests~수학 시험지|Shopping lists~쇼핑 목록|Bus schedules~버스 시간표
-E|What drink is often left with Santa's cookies in US stories?|미국 이야기에서 산타의 쿠키와 함께 흔히 놓는 음료는?|Milk~우유|Cola~콜라|Lemonade~레모네이드|Orange juice~오렌지 주스
-E|What can people build from gingerbread at Christmas?|크리스마스에 진저브레드로 무엇을 만들 수 있나요?|A little house~작은 집|A real car~진짜 자동차|A pencil~연필|A snow shovel~눈삽
-M|In Korea and the US, what decoration can be seen at Christmas?|한국과 미국에서 크리스마스에 볼 수 있는 장식은?|Christmas trees~크리스마스트리|School flags~학교 깃발|Summer umbrellas~여름 우산|Halloween masks~핼러윈 가면
-M|What dessert is often sold in Korean bakeries around Christmas?|한국의 빵집에서 크리스마스 무렵 흔히 파는 디저트는?|Christmas cake~크리스마스 케이크|Pumpkin soup~호박 수프|Fried rice~볶음밥|Sandwiches~샌드위치
-M|In many US homes, when do children open Christmas gifts?|미국의 많은 가정에서 아이들은 언제 크리스마스 선물을 열어 보나요?|Christmas morning~크리스마스 아침|Halloween night~핼러윈 밤|Thanksgiving afternoon~추수감사절 오후|First day of school~학교 첫날
-M|What might families do together on Christmas Eve?|크리스마스이브에 가족이 함께 할 수 있는 일은?|Watch a holiday film~명절 영화 보기|Take a school test~학교 시험 보기|Study for finals~기말고사 공부하기|Go to a lesson~수업 받기
-M|Which activity is popular in some US neighbourhoods at Christmas?|미국의 일부 동네에서 크리스마스에 하는 인기 활동은?|Looking at holiday lights~크리스마스 조명 보기|Harvesting rice~벼 수확하기|Hunting Easter eggs~부활절 달걀 찾기|Playing yutnori~윷놀이 하기
-M|What do people call a gift exchange where you secretly choose a person?|몰래 한 사람을 정해 선물을 주는 놀이를 무엇이라고 하나요?|Secret Santa~비밀 산타|Hot seat~핫 시트|Hide and seek~숨바꼭질|Ice fishing~얼음낚시
-M|Which food may be served at an American Christmas dinner?|미국 크리스마스 저녁에 나올 수 있는 음식은?|Roast ham~구운 햄|Snow~눈|Uncooked flour~날 밀가루|Ice cubes~얼음 조각
-M|What might shoppers see in Korean city streets in December?|12월 한국의 도시 거리에서 무엇을 볼 수 있나요?|Festive lights~축제 조명|Spring blossoms~봄꽃|Autumn harvest~가을 수확|Beach umbrellas~해변 우산
-M|What is the purpose of a Christmas greeting card?|크리스마스 인사 카드의 목적은?|Send good wishes~좋은 마음을 전하기|Give a test~시험 보기|Order a pizza~피자 주문하기|Book a flight~비행기 예약하기
-M|What can children do with stockings on Christmas morning?|크리스마스 아침 아이들은 양말 장식으로 무엇을 할 수 있나요?|Look for small gifts~작은 선물 찾기|Wear them to swim~신고 수영하기|Use them as plates~접시로 쓰기|Fill them with soup~수프 담기
-H|Which statement about Christmas is true?|크리스마스에 관한 설명 중 맞는 것은?|Different families celebrate in different ways~가족마다 축하 방식이 달라요|Everyone has the same dinner~모두 저녁이 같아요|Everyone has snow~모두 눈이 와요|Everyone celebrates it~모두 기념해요
-H|What do people often put in an Advent calendar?|대림절 달력에는 흔히 무엇이 들어 있나요?|Small surprises~작은 깜짝 선물|School grades~학교 성적|Bus tickets~버스표|Maps~지도
-H|If your friend doesn't celebrate Christmas, what should you do?|친구가 크리스마스를 기념하지 않는다면 어떻게 해야 할까요?|Respect their traditions~친구의 전통 존중하기|Tell them they must celebrate~꼭 기념하라고 하기|Laugh at them~비웃기|Ignore them~무시하기
-H|Which tradition can happen in both Korea and the US at Christmas?|한국과 미국 모두에서 볼 수 있는 크리스마스 풍습은?|Decorating a tree~트리 장식하기|Eating tteokguk at every home~모든 집에서 떡국 먹기|Snow in every city~모든 도시에 눈 오기|A school exam~학교 시험 보기
-H|What does it mean to have a 'white Christmas'?|'화이트 크리스마스'는 무슨 뜻인가요?|There is snow at Christmas~크리스마스에 눈이 있어요|Everyone wears white~모두 흰 옷을 입어요|All gifts are white~모든 선물이 흰색이에요|It is very hot~날씨가 아주 더워요
+["Christmas traditions","크리스마스 풍습",`
+E|What may US families hang by the fireplace for small gifts?|미국 가정에서 작은 선물을 담으려고 벽난로 옆에 무엇을 걸 수 있나요?|Stockings~크리스마스 양말|Hats~모자|Bags~가방|Belts~벨트
+E|What sweet snack do some US children leave for Santa?|미국의 일부 어린이가 산타에게 남겨 두는 달콤한 간식은 무엇인가요?|Cookies~쿠키|Noodles~국수|Salad~샐러드|Rice~밥
+E|What can you send to a friend with a Christmas message?|크리스마스 인사를 담아 친구에게 무엇을 보낼 수 있나요?|A card~카드|A plate~접시|A chair~의자|A fork~포크
+E|What drink often goes with Santa's cookies in US stories?|미국 이야기에서 산타의 쿠키와 함께 두는 음료는 무엇인가요?|Milk~우유|Cola~콜라|Coffee~커피|Tea~차
+E|What can people build from gingerbread at Christmas?|크리스마스에 진저브레드로 무엇을 만들 수 있나요?|A little house~작은 집|A real car~진짜 차|A school bus~스쿨버스|A tree~나무
+M|What dessert is popular in Korean shops at Christmas?|크리스마스에 한국 가게에서 인기 있는 후식은 무엇인가요?|Christmas cake~크리스마스 케이크|Rice soup~떡국|Kimbap~김밥|Fried rice~볶음밥
+M|When do many US children open Christmas presents?|미국의 많은 아이들이 크리스마스 선물을 언제 여나요?|Christmas morning~크리스마스 아침|Halloween night~핼러윈 밤|Summer holiday~여름방학|New Year's Eve~새해 전날
+M|What could a family watch together on Christmas Eve?|크리스마스 이브에 가족이 함께 무엇을 볼 수 있나요?|A holiday film~명절 영화|A Maths test~수학 시험|A school lesson~학교 수업|A bus ticket~버스표
+M|What can you see at a Christmas light show?|크리스마스 조명 행사에서 무엇을 볼 수 있나요?|Bright decorations~빛나는 장식|Dark classrooms~어두운 교실|Blank paper~빈 종이|Empty plates~빈 접시
+M|In Secret Santa, you give a present without saying your name. Who is it from?|시크릿 산타에서는 이름을 밝히지 않고 선물을 줘요. 누구에게서 온 선물일까요?|A secret giver~비밀의 선물 주는 사람|A doctor~의사|A bus driver~버스 기사|A football team~축구팀
+M|In some US homes, Christmas dinner includes mashed potatoes. Which vegetable is used?|미국의 일부 가정에서는 크리스마스 저녁에 으깬 감자를 먹어요. 어떤 채소를 쓰나요?|Potato~감자|Carrot~당근|Cucumber~오이|Lettuce~상추
+M|Some Korean friends go out at Christmas. Where can they eat together?|한국의 일부 친구들은 크리스마스에 외출해요. 어디에서 함께 식사할 수 있나요?|A restaurant~식당|A library~도서관|A bus~버스|A bank~은행
+M|A family puts their presents in a pile. What does a pile mean?|가족이 선물을 한곳에 쌓아요. pile은 어떤 뜻인가요?|A stack~더미|A hole~구멍|A line~줄|A circle~원
+M|What do families often do together at a holiday dinner?|가족이 명절 저녁에 함께 무엇을 하나요?|Share a meal~함께 식사하기|Take an exam~시험 보기|Clean a bus~버스 청소하기|Play alone~혼자 놀기
+M|A family takes a picture at Christmas. What do they keep?|가족이 크리스마스에 사진을 찍어요. 무엇이 남나요?|A photo~사진|A meal~식사|A ticket~표|A pencil~연필
+H|An Advent calendar has a small door for each day. What can you open?|대림절 달력에는 날마다 작은 문이 있어요. 무엇을 열 수 있나요?|One small door~작은 문 하나|A school gate~학교 문|A car door~차 문|A window~창문
+H|Some families celebrate Christmas and some do not. Is that OK?|크리스마스를 기념하는 가족도 있고 아닌 가족도 있어요. 괜찮나요?|Yes, it is.~네, 괜찮아요.|No, all must celebrate.~아니요, 모두 해야 해요.|Only children can choose.~아이들만 선택해요.|Only adults celebrate.~어른만 기념해요.
+H|What does white Christmas mean?|화이트 크리스마스는 무슨 뜻인가요?|Snow at Christmas~크리스마스에 눈|White clothes~흰 옷|White gifts~흰 선물|Hot weather~더운 날씨
+H|Some US families hang mistletoe over a doorway. Where is it?|미국의 일부 가정은 문 입구 위에 겨우살이 장식을 달아요. 어디에 있나요?|Above the door~문 위|Under the bed~침대 밑|Inside the fridge~냉장고 안|Behind the sofa~소파 뒤
+H|A friend gives you a handmade Christmas gift. What does handmade mean?|친구가 직접 만든 크리스마스 선물을 줘요. handmade는 무슨 뜻인가요?|Made by hand~손으로 만든|Bought online~온라인으로 산|Made of ice~얼음으로 만든|Lost outside~밖에서 잃어버린
 `]
 ];
 const difficulties={E:'easy',M:'medium',H:'hard'};

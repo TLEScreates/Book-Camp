@@ -2,8 +2,8 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.FarmFrenzy=api;})(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
 const ANIMALS=['cow','pig','sheep','duck'];
-const plural={cow:'cows',pig:'pigs',sheep:'sheep',duck:'ducks',apple:'apples',hay:'bales of hay',corn:'ears of corn',watering:'watering cans',carrot:'carrots',book:'books',pencil:'pencils',notebook:'notebooks',backpack:'backpacks',ruler:'rulers',envelope:'envelopes',folder:'folders',briefcase:'briefcases',coffee:'cups of coffee',papers:'stacks of paper',blanket:'blankets',ballot:'ballots',placard:'signs',microphone:'microphones',medal:'medals'};
-const names={cow:'cow',pig:'pig',sheep:'sheep',duck:'duck',apple:'apple',hay:'bale of hay',corn:'ear of corn',watering:'watering can',carrot:'carrot',book:'book',pencil:'pencil',notebook:'notebook',backpack:'backpack',ruler:'ruler',envelope:'envelope',folder:'folder',briefcase:'briefcase',coffee:'cup of coffee',papers:'stack of paper',blanket:'blanket',ballot:'ballot',placard:'sign',microphone:'microphone',medal:'medal'};
+const plural={cow:'cows',pig:'pigs',sheep:'sheep',duck:'ducks',apple:'apples',hay:'hay bales',corn:'corn cobs',watering:'watering cans',carrot:'carrots',book:'books',pencil:'pencils',notebook:'notebooks',backpack:'backpacks',ruler:'rulers',envelope:'envelopes',folder:'folders',briefcase:'briefcases',coffee:'cups of coffee',papers:'paper stacks',blanket:'blankets',ballot:'voting slips',placard:'signs',microphone:'microphones',medal:'medals'};
+const names={cow:'cow',pig:'pig',sheep:'sheep',duck:'duck',apple:'apple',hay:'hay bale',corn:'corn cob',watering:'watering can',carrot:'carrot',book:'book',pencil:'pencil',notebook:'notebook',backpack:'backpack',ruler:'ruler',envelope:'envelope',folder:'folder',briefcase:'briefcase',coffee:'cup of coffee',papers:'paper stack',blanket:'blanket',ballot:'voting slip',placard:'sign',microphone:'microphone',medal:'medal'};
 const STAGES=[
  {id:'farm',title:'The Farm',short:'Farm',ko:'농장',subtitle:'Keep the farm running together.',items:['apple','hay','corn','watering','carrot'],places:['Barn','Pond','Pen','Shed'],landmarks:['Barn','Pond'],sort:['Food basket','Tool shed'],sortGroups:[['apple','hay','corn','carrot'],['watering']],collection:'Supply cart',switches:[{name:'Farm gate',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Barn door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Water tap',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Barn light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Feed and help the animals.',advance:'The animals are ready for school!'},
  {id:'school',title:'Animal School',short:'School',ko:'학교',subtitle:'Learn together and share the supplies.',items:['book','pencil','notebook','backpack','ruler'],places:['Reading area','Art corner','Play area','Classroom'],landmarks:['Reading area','Art corner'],sort:['Storage shelf','Pencil case'],sortGroups:[['book','notebook','backpack'],['pencil','ruler']],collection:'Teacher’s desk',switches:[{name:'Classroom door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Classroom light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Fan',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Cupboard',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'}],receive:'Share school supplies.',advance:'School is finished. Time for work!'},
@@ -56,13 +56,13 @@ function buildTask(stageIndex,difficulty,attempt,seed,team=0,forcedKind=null){
   for(let i=0;i<2;i++){const group=keys.filter(k=>stage.sortGroups[i].includes(k));instructions.push(sentence('Put '+join(group.map(k=>'the '+names[k]))+putPrep(stage.sort[i])+place(stage.sort[i])));}
   items.filter(k=>!keys.includes(k)).slice(0,1).forEach(k=>piece(k));
  }else if(kind==='queue'){
-  const ordinals=['first','second','third','fourth'];
+  const ordinals=['1st','2nd','3rd','4th'];
   ['1st','2nd','3rd','4th'].forEach((label,i)=>target('z'+i,label));
   const order=shuffled([0,1,2,3],r);
   animals.forEach(a=>piece(a));
   for(let i=0;i<level;i++){
     need(animals[i],'z'+order[i]);
-    instructions.push(sentence('Put the '+animals[i]+(difficulty==='easy'?' in spot '+(order[i]+1):' in '+ordinals[order[i]]+' place')));
+    instructions.push(sentence('Put the '+animals[i]+' in '+ordinals[order[i]]+' place'));
   }
  }else if(kind==='sequence'){
   const n=level+1;target('z0',stage.collection);target('z1',stage.sort[0]);
@@ -83,8 +83,8 @@ function buildTask(stageIndex,difficulty,attempt,seed,team=0,forcedKind=null){
   const recipients=level===3?animals:animals.slice(0,n);
   const key=stage.id==='government'?(['blanket','ballot'][(team+attempt+seed)%2]):items[0];
   piece(key,n);recipients.forEach(a=>need(key,'a-'+a));
-  if(n===4)instructions.push(sentence('Give every animal '+amount(key,1)+(stage.id==='government'?(key==='ballot'?' so everyone can vote':' to keep everyone warm'):'')));
-  else instructions.push(sentence('Give '+join(recipients.map(a=>'the '+a))+' '+amount(key,1)+' each'));
+  if(n===4)instructions.push(sentence('Give each animal '+amount(key,1)));
+  else recipients.forEach(a=>instructions.push(sentence('Give the '+a+' '+amount(key,1))));
   piece(items.find(k=>k!==key));
  }
  pieces=shuffled(pieces,r);

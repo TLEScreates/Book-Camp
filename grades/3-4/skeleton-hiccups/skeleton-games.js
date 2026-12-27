@@ -7,14 +7,14 @@ const bones = [
  ['ribs','Ribs','갈비뼈'],
  ['spine','Spine','척추'],
  ['pelvis','Hip bone','골반뼈'],
- ['femur','Thigh bone','허벅지뼈'],
+ ['femur','Upper leg bone','허벅지뼈'],
  ['lower-leg','Lower leg bones','아랫다리뼈'],
  ['humerus','Upper arm bone','위팔뼈'],
- ['forearm','Forearm bones','아래팔뼈'],
+ ['forearm','Lower arm bones','아래팔뼈'],
  ['hand','Hand bones','손뼈'],
  ['foot','Foot bones','발뼈'],
- ['shoulder','Shoulder blade','어깨뼈'],
- ['jaw','Jawbone','턱뼈'],
+ ['shoulder','Shoulder bone','어깨뼈'],
+ ['jaw','Jaw bone','턱뼈'],
 ].map(([id,en,ko])=>({id,en,ko,src:ASSET+'bones/'+id+'.webp'}));
 const creatures = [
  ['cat','Cat','고양이'],['elephant','Elephant','코끼리'],['giraffe','Giraffe','기린'],
@@ -27,9 +27,9 @@ const fossils = [
  ['plate',340,300],['vertebra',344,336],['tail',364,171],['horn',313,328],['hand',313,336]
 ].map(([id,width,height])=>({id,width,height,src:ASSET+'fossils/'+id+'.webp'}));
 const modes = {
- 'guess-the-bone':{title:'Guess the Bone',pool:bones,preview:bones[1].src,prompt:'What bone is it?',kprompt:'무슨 뼈일까요?',instructions:'Watch the image slowly become clear. Write the number of the answer on your whiteboard.',kinstructions:'그림을 보고 정답 번호를 화이트보드에 쓰세요.',rounds:[6,10,12],def:10},
- 'bone-trouble':{title:'Bone Trouble',pool:fossils,preview:fossils[0].src,prompt:'Remember the bones!',kprompt:'화석과 번호를 기억하세요!',instructions:'Remember all ten fossils and their numbers. When one disappears, write its number on your whiteboard.',kinstructions:'화석과 번호를 기억하고 사라진 화석의 번호를 쓰세요.',rounds:[5,8,10],def:8},
- 'guess-the-creature':{title:'Guess the Creature',pool:creatures,preview:creatures[2].src,prompt:'What creature is it?',kprompt:'어떤 동물일까요?',instructions:'Look at the skeleton. Write the number of the animal or fantasy creature on your whiteboard.',kinstructions:'뼈를 보고 정답 번호를 화이트보드에 쓰세요.',rounds:[6,10,12],def:10}
+ 'guess-the-bone':{title:'Guess the Bone',pool:bones,preview:bones[1].src,prompt:'What bone is it?',kprompt:'무슨 뼈일까요?',instructions:'Look at the bone. Write the answer number.',kinstructions:'그림을 보고 정답 번호를 화이트보드에 쓰세요.',rounds:[6,10,12],def:10},
+ 'bone-trouble':{title:'Bone Trouble',pool:fossils,preview:fossils[0].src,prompt:'Remember the bones!',kprompt:'화석과 번호를 기억하세요!',instructions:'Remember the ten bones and numbers. Write the missing number.',kinstructions:'화석과 번호를 기억하고 사라진 화석의 번호를 쓰세요.',rounds:[5,8,10],def:8},
+ 'guess-the-creature':{title:'Guess the Creature',pool:creatures,preview:creatures[2].src,prompt:'What is it?',kprompt:'어떤 동물일까요?',instructions:'Look at the bones. Write the answer number.',kinstructions:'뼈를 보고 정답 번호를 화이트보드에 쓰세요.',rounds:[6,10,12],def:10}
 };
 const mode = document.body.dataset.game, config=modes[mode], play=document.getElementById('play');
 const progress=document.getElementById('progress'), roundLabel=document.getElementById('round'), restart=document.getElementById('restart');
