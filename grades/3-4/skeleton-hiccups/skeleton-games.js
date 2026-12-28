@@ -1,7 +1,7 @@
 /* Classroom games: no network calls; all assets and question banks are local. */
 (() => {
 'use strict';
-const ASSET = '../../../assets/kawaii/';
+const ASSET = '../../../assets/kawaii/classroom/';
 const bones = [
  ['skull','Skull','머리뼈'],
  ['ribs','Ribs','갈비뼈'],
