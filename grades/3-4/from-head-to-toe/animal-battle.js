@@ -12,6 +12,7 @@ const kinds=['Basic','Defence','Special','Ultimate'],kindsKo=['기본 공격','�
 let phase='menu',n=3,pickTeam=0,picks=Array(6).fill(null),preview=null,maxHp=100,state=null,correct=new Set(),choices={},cue='',cueKo='',manualEnd=false,epoch=0,arena=null,tutorialIndex=0,music=null,audio=null,singResolver=null,activeSide=null,castMoves=[],powerUsers=[],powerResolver=null,abilityInfo=null,hold=null,suppressUntil=0;
 function saved(key,def){try{const v=window.localStorage?.getItem(key);return v===null||v===undefined?def:Number(v);}catch(_){return def;}}
 const volume=(key,d)=>{const v=saved(key,d);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):d;};
+let classroomMusicUnlocked=false;
 let sound=saved('camp-battle-sound',1)!==0,musicVolume=volume('camp-battle-music',.22),effectsVolume=volume('camp-battle-effects',.65);
 function persist(key,v){try{window.localStorage?.setItem(key,String(v));}catch(_){}}
 const groupSide=i=>Math.floor(i/n),groupName=i=>'Team '+(i+1);
@@ -20,7 +21,7 @@ const ARENAS=[['jungle','Jungle','정글'],['savanna','Savanna','사바나'],['t
 function randomArena(){const pool=ARENAS.filter(a=>a!==arena);arena=pool[Math.floor(Math.random()*pool.length)];}
 function musicControl(){
  try{
-  if(!window.Audio)return;const active=sound&&musicVolume>0&&['ready','question','mark','choose','coin','acting','power'].includes(phase);
+  if(!window.Audio)return;const active=classroomMusicUnlocked&&!document.hidden&&sound&&musicVolume>0;
   if(active){if(!music){music=new window.Audio(artPath+'battle-theme.mp3');music.loop=true;}music.volume=musicVolume;if(music.paused)music.play().catch(()=>{});}
   else if(music){music.pause();if(['menu','mode','setup','won'].includes(phase))music.currentTime=0;}
  }catch(_){}
@@ -268,6 +269,7 @@ const musicSlider=document.getElementById('music-volume'),effectsSlider=document
 if(musicSlider){musicSlider.value=Math.round(musicVolume*100);musicSlider.addEventListener('input',()=>{musicVolume=Number(musicSlider.value)/100;persist('camp-battle-music',musicVolume);musicControl();});}
 if(effectsSlider){effectsSlider.value=Math.round(effectsVolume*100);effectsSlider.addEventListener('input',()=>{effectsVolume=Number(effectsSlider.value)/100;persist('camp-battle-effects',effectsVolume);});}
 function syncSound(){soundButton.textContent=sound?'Sound on':'Sound off';soundButton.setAttribute('aria-pressed',String(sound));}
+document.addEventListener('pointerdown',()=>{classroomMusicUnlocked=true;musicControl();},{once:true});document.addEventListener('visibilitychange',musicControl);window.addEventListener?.('pagehide',()=>music?.pause());
 syncSound();soundButton.addEventListener('click',()=>{sound=!sound;persist('camp-battle-sound',sound?1:0);syncSound();musicControl();if(sound)playSound('pick');});
 restart.addEventListener('click',()=>{if(!['coin','acting','power','sing'].includes(phase)&&window.confirm('Restart Animal Battle?'))reset();});
 function openAbility(el){if(!state||!['ready','choose'].includes(phase)||abilityInfo)return;const id=Number(el.dataset.team),move=Number(el.dataset.move);if(!state.fighters[id]||![1,2,3,4].includes(move))return;abilityInfo={id,move};render();ui.querySelector('[data-action="close-info"]')?.focus();}

@@ -32,6 +32,6 @@
  document.addEventListener('keydown',e=>{if(!controls.contains(e.target))play();},true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){saveTime();audio.pause();}else if(started)play();});
  window.addEventListener('pagehide',()=>{saveTime();audio.pause();});
- window.addEventListener('pageshow',()=>{if(started)play();});
- sync();if(started)play();
+ window.addEventListener('pageshow',e=>{if(e.persisted&&started)play();});
+ sync();
 })();

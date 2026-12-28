@@ -6,7 +6,7 @@ const ko=s=>'<span lang="ko">'+esc(s)+'</span>';
 const tStyle=id=>'--team-color:'+C.TEAMS[id].color;
 const button=(act,en,k='',cls='',extra='')=>'<button class="snow-button '+cls+'" data-act="'+act+'" '+extra+'>'+esc(en)+(k?' '+ko(k):'')+'</button>';
 const artPath='../../../assets/snowball/';
-let teamCount=6;
+let teamCount=6,roundLimit=3,regularShotsLeft=2,isBonusShot=false,ghostSince=0;
 const teamIds=()=>Array.from({length:match?.scores.length||teamCount},(_,i)=>i);
 let match=null,phase='menu',active=null,correct=new Set(),tutorial=0,canvas=null,ctx=null,bg=null,deadline=0,settleAt=0,pointer=null,aim=null,effects=[],toastUntil=0,lastFrame=0,acc=0,shotResult='',collectedPower=null,lastSecond=-1;
 let audioCtx=null,music=null,unlocked=false;
@@ -18,7 +18,7 @@ function saveSound(){try{localStorage.setItem('snowball-sound',JSON.stringify({s
 function syncSound(){
  soundButton.textContent=sound?'Sound on':'Sound off';soundButton.setAttribute('aria-pressed',String(sound));
  if(!music&&typeof Audio==='function'){music=new Audio(artPath+'winter-theme.mp3');music.loop=true;music.preload='auto';}
- if(music){music.volume=sound?musicVolume/100*.65:0;if(unlocked&&sound&&musicVolume>0)music.play().catch(()=>{});else music.pause();}
+ if(music){music.volume=sound?musicVolume/100*.65:0;if(unlocked&&!document.hidden&&sound&&musicVolume>0)music.play().catch(()=>{});else music.pause();}
 }
 function unlock(){if(unlocked)return;unlocked=true;try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume().catch(()=>{});}catch(e){}syncSound();}
 function sfx(type){
@@ -38,11 +38,11 @@ function setPhase(p){phase=p;restart.hidden=!match;ui.dataset.phase=p;}
 function clearBoard(){pointer=null;aim=null;canvas=null;ctx=null;bg=null;active=null;effects=[];deadline=0;acc=0;collectedPower=null;lastSecond=-1;}
 function menu(){
  match=null;clearBoard();setPhase('menu');
- ui.innerHTML='<section class="snow-menu"><div class="snow-menu-heading"><h1>Snowball Fight</h1><p>'+ko('눈싸움')+' · 2–6 teams · First to 3 points</p></div><div class="snow-menu-preview"><img src="'+artPath+'winter-field.webp?v=20261223-1" alt="Pixel-art snowmen and presents on snowy hills" width="1200" height="450"></div><div class="snow-menu-buttons">'+button('tutorial','How to play','게임 방법')+button('play','Play','시작','gold')+'</div></section>';
+ ui.innerHTML='<section class="snow-menu"><div class="snow-menu-heading"><h1>Snowball Fight</h1><p>'+ko('눈싸움')+' · 2–6 teams · 1–3 rounds or endless</p></div><div class="snow-menu-preview"><img src="'+artPath+'winter-field.webp?v=20261223-1" alt="Pixel-art snowmen and presents on snowy hills" width="1200" height="450"></div><div class="snow-menu-buttons">'+button('tutorial','How to play','게임 방법')+button('play','Play','시작','gold')+'</div></section>';
 }
 function mapMenu(){
  match=null;clearBoard();setPhase('map');
- ui.innerHTML='<section class="snow-map-menu"><header class="snow-menu-heading"><h1>Choose your game</h1><p>'+ko('게임 설정을 선택하세요')+'</p></header><div class="snow-team-setup"><h2>Number of teams '+ko('팀 수')+'</h2><div class="snow-team-choices">'+[2,3,4,5,6].map(n=>button('choose-teams',n+' teams','',teamCount===n?'gold selected':'','data-n="'+n+'" aria-pressed="'+(teamCount===n)+'"')).join('')+'</div></div><h2 class="snow-map-label">Map size '+ko('맵 크기')+'</h2><div class="snow-map-grid">'+Object.values(C.MAPS).map(m=>'<button class="snow-map-card" data-act="choose-map" data-map="'+m.id+'"><canvas id="map-preview-'+m.id+'" width="600" height="225" aria-hidden="true"></canvas><div class="snow-map-copy"><h2>'+m.en+' '+ko(m.ko)+'</h2><p>'+esc(m.description)+' '+ko(m.descriptionKo)+'</p></div></button>').join('')+'</div><div class="snow-map-foot">'+button('menu','‹ Back','뒤로')+'</div></section>';
+ ui.innerHTML='<section class="snow-map-menu"><header class="snow-menu-heading"><h1>Choose your game</h1><p>'+ko('게임 설정을 선택하세요')+'</p></header><div class="snow-team-setup"><h2>Number of teams '+ko('팀 수')+'</h2><div class="snow-team-choices">'+[2,3,4,5,6].map(n=>button('choose-teams',n+' teams','',teamCount===n?'gold selected':'','data-n="'+n+'" aria-pressed="'+(teamCount===n)+'"')).join('')+'</div></div><div class="snow-team-setup"><h2>Rounds '+ko('라운드 수')+'</h2><div class="snow-team-choices">'+[1,3,0].map(n=>button('choose-rounds',n?n+' round'+(n===1?'':'s'):'Endless',n?'':'무제한',roundLimit===n?'gold selected':'','data-n="'+n+'" aria-pressed="'+(roundLimit===n)+'"')).join('')+'</div></div><h2 class="snow-map-label">Map size '+ko('맵 크기')+'</h2><div class="snow-map-grid">'+Object.values(C.MAPS).map(m=>'<button class="snow-map-card" data-act="choose-map" data-map="'+m.id+'"><canvas id="map-preview-'+m.id+'" width="600" height="225" aria-hidden="true"></canvas><div class="snow-map-copy"><h2>'+m.en+' '+ko(m.ko)+'</h2><p>'+esc(m.description)+' '+ko(m.descriptionKo)+'</p></div></button>').join('')+'</div><div class="snow-map-foot">'+button('menu','‹ Back','뒤로')+'</div></section>';
  for(const m of Object.values(C.MAPS)){
   let z=321;const rng=()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296);
   const r=C.createRound(1,rng,null,C.LOCATIONS[0],null,m.id,teamCount),c=$('#map-preview-'+m.id).getContext('2d');c.save();c.scale(600/r.map.width,225/r.map.height);A.scene(c,r,{labels:false});c.restore();
@@ -50,11 +50,11 @@ function mapMenu(){
 }
 const tutorialSlides=[
  ['2–6 teams','2~6팀','Each team has one snowman with 5 HP. You cannot move your snowman. Team colours stay the same, but positions change after every question.','각 팀의 눈사람은 체력 5로 시작해요. 눈사람은 움직일 수 없어요. 팀 색은 같고 문제마다 위치가 바뀌어요.','field'],
- ['Answer the question','문제를 풀어요','Write 1, 2, 3 or 4 on your whiteboard. Emma teacher reveals the answer and selects the correct teams. Correct teams shoot in random order.','화이트보드에 1, 2, 3, 4 중 하나를 쓰세요. Emma teacher가 정답을 공개해요. 맞힌 팀은 무작위 순서로 눈덩이를 던져요.','quiz'],
+ ['Answer the question','문제를 풀어요','Write 1, 2, 3 or 4 on your whiteboard. Emma teacher reveals the answer and selects the correct teams. Correct teams take two shots in random order.','화이트보드에 1, 2, 3, 4 중 하나를 쓰세요. Emma teacher가 정답을 공개해요. 맞힌 팀은 무작위 순서로 눈덩이를 두 번 던져요.','quiz'],
  ['Pull, aim, release','당기고 조준하고 놓아요','When your team is called, tap Ready. Drag backwards from your snowman to aim and choose power. Release within 10 seconds. The dots show only the start of the path.','내 팀 차례에 준비 버튼을 누르세요. 눈사람을 뒤로 당겨 방향과 힘을 정해요. 10초 안에 손을 놓으세요. 점선은 시작 방향만 보여 줘요.','aim'],
- ['Melt a snowman','눈사람을 녹여요','A normal direct hit removes 1 HP. At 0 HP the round ends. The team that melts an opponent gets 1 point. Melting your own snowman earns no point.','맞으면 체력이 1 줄어요. 체력이 0이면 라운드가 끝나요. 상대 눈사람을 녹인 팀은 1점을 얻어요. 자기 눈사람을 녹이면 점수가 없어요.','melt'],
+ ['Melt a snowman','눈사람을 녹여요','A normal direct hit removes 1 HP. At 0 HP the round ends. A hit earns 1 point; melting an opponent earns 2 points total. Hitting yourself earns no points.','맞으면 체력이 1 줄어요. 체력이 0이면 라운드가 끝나요. 상대를 맞히면 1점, 상대 눈사람을 녹이면 총 2점을 얻어요. 자기 눈사람을 맞히면 점수가 없어요.','melt'],
  ['Collect presents','선물을 모아요','Two presents appear far away on your turn. Hit one to make the other disappear and earn ONE bonus shot. Heal and Shield work right away.','내 차례에 멀리 선물 두 개가 나타나요. 하나를 맞히면 다른 선물은 사라지고 추가 발사를 한 번 얻어요. 회복과 보호막은 바로 사용돼요.','powers'],
- ['First to three','먼저 3점','After a snowman melts, everyone gets 5 HP again. The next question changes the battlefield. Points stay. First to 3 wins!','눈사람이 녹으면 모두 체력 5로 돌아와요. 다음 문제에서 경기장이 바뀌어요. 점수는 그대로예요. 먼저 3점을 얻는 팀이 이겨요!','win']
+ ['Highest score wins','가장 높은 점수가 승리','After a snowman melts, everyone gets 5 HP again. The next question changes the battlefield. Points stay. Play 1 round, 3 rounds or endless. The highest score wins!','눈사람이 녹으면 모두 체력 5로 돌아와요. 다음 문제에서 경기장이 바뀌어요. 점수는 그대로예요. 1라운드, 3라운드 또는 무제한으로 플레이해요. 점수가 가장 높은 팀이 이겨요!','win']
 ];
 function tutorialView(){
  clearBoard();setPhase('tutorial');
@@ -66,8 +66,8 @@ function tutorialView(){
   v='<div class="tutorial-demo"><h3>'+esc(q.en)+' '+ko(q.ko)+'</h3><div class="snow-options">'+optionsHTML(opts,true)+'</div><div class="snow-mark-grid">'+[0,1,2,3,4,5].map(id=>'<div class="snow-mark '+([0,2,4].includes(id)?'selected':'')+'" style="'+tStyle(id)+'">Team '+(id+1)+' <span class="mark-symbol">'+([0,2,4].includes(id)?'✓':'+')+'</span></div>').join('')+'</div></div>';
  }
  if(visual==='melt')v='<div class="tutorial-melt">'+[5,3,1,0].map((hp,i)=>'<div><canvas class="tut-snowman" data-hp="'+hp+'" width="120" height="120"></canvas><p>'+hp+' / 5 HP</p></div>'+(i<3?'<b aria-hidden="true">→</b>':'')).join('')+'</div>';
- if(visual==='powers')v='<div class="tutorial-power-grid">'+Object.entries(C.POWERS).map(([key,p])=>'<div class="tutorial-power"><canvas class="tut-gift" data-type="'+key+'" width="48" height="48"></canvas><div><strong>'+esc(p.en)+'</strong>'+ko(p.ko)+'<p>'+esc(p.desc)+ko(p.descKo)+'</p></div></div>').join('')+'</div>';
- if(visual==='win')v='<div class="tutorial-demo"><h3 class="snow-title" style="text-align:center;color:'+C.TEAMS[1].color+'">Team 2 wins!</h3><div class="snow-winner-scores">'+[0,1,2,3,4,5].map(id=>'<div class="snow-winner-score" style="'+tStyle(id)+'">Team '+(id+1)+' · '+[1,3,0,2,0,1][id]+' / 3</div>').join('')+'</div><h3 style="text-align:center">3 / 3 '+ko('3점')+'</h3></div>';
+ if(visual==='powers')v='<div class="tutorial-power-grid camp-always-ko">'+Object.entries(C.POWERS).map(([key,p])=>'<div class="tutorial-power"><canvas class="tut-gift" data-type="'+key+'" width="48" height="48"></canvas><div><strong>'+esc(p.en)+'</strong>'+ko(p.ko)+'<p>'+esc(p.desc)+ko(p.descKo)+'</p></div></div>').join('')+'</div>';
+ if(visual==='win')v='<div class="tutorial-demo"><h3 class="snow-title" style="text-align:center;color:'+C.TEAMS[1].color+'">Team 2 wins!</h3><div class="snow-winner-scores">'+[0,1,2,3,4,5].map(id=>'<div class="snow-winner-score" style="'+tStyle(id)+'">Team '+(id+1)+' · '+[2,7,1,4,0,3][id]+' pts</div>').join('')+'</div><h3 style="text-align:center">7 points '+ko('7점')+'</h3></div>';
  ui.innerHTML='<section class="snow-tutorial"><header class="tutorial-heading"><div><h1 class="snow-title">'+esc(title)+'</h1><p>'+ko(kt)+'</p></div><span class="snow-tutorial-count">'+(tutorial+1)+' / '+tutorialSlides.length+'</span></header><div class="snow-tutorial-visual">'+v+'</div><div class="snow-tutorial-caption">'+esc(caption)+ko(kcap)+'</div><footer class="tutorial-foot">'+button('tut-back','‹ Back','뒤로')+'<div class="tutorial-dots">'+tutorialSlides.map((_,i)=>'<i class="'+(i===tutorial?'current':'')+'"></i>').join('')+'</div><div>'+button('play','Skip','건너뛰기')+button(tutorial===tutorialSlides.length-1?'play':'tut-next',tutorial===tutorialSlides.length-1?'Play →':'Next →',tutorial===tutorialSlides.length-1?'시작':'다음','gold')+'</div></footer></section>';
  if(visual==='field'||visual==='aim'){let z=31;const r=C.createRound(1,()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296));r.loc=C.LOCATIONS[0];const s=r.snowmen[2],p=C.muzzle(s);C.spawnTurnGifts(r,s.id);A.scene($('#tutorial-field').getContext('2d'),r,{active:visual==='aim'?s.id:null,aim:visual==='aim'?{x:p.x-75,y:p.y+65}:null,seconds:visual==='aim'?8:null});}
  document.querySelectorAll('.tut-snowman').forEach(el=>paintSnowman(el,1,Number(el.dataset.hp)));
@@ -75,7 +75,7 @@ function tutorialView(){
 }
 function paintSnowman(el,id,hp=5){const c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);c.save();c.scale(1.26,1.26);A.drawSnowman(c,{id,x:el.width/2.52,y:el.height/1.26-5,hp,shield:false},{labels:false});c.restore();}
 function start(mapId){
- clearBoard();match=C.createMatch(Q,Math.random,mapId,teamCount);setPhase('ready');mount();renderReady(true);sfx('correct');
+ clearBoard();match=C.createMatch(Q,Math.random,mapId,teamCount,roundLimit);setPhase('ready');mount();renderReady(true);sfx('correct');
 }
 function mount(){
  ui.innerHTML='<section class="snow-battle"><div class="snow-round-line"><div class="round-name" id="round-name"></div><div class="round-place" id="round-place"></div><div class="snow-turn-status" id="snow-footer"></div></div><div id="scores" class="snow-scoreboard" style="--team-count:'+match.scores.length+'" aria-label="Team scores and life"></div><div class="snow-field" id="snow-field"><canvas id="arena" width="'+match.round.map.width+'" height="'+match.round.map.height+'" aria-label="Snowball battlefield. Pull back from the active snowman and release to fire."></canvas><div id="snow-toast" class="snow-toast" role="status" hidden></div></div><div class="snow-overlay" id="snow-overlay" hidden></div></section>';
@@ -86,13 +86,13 @@ function mount(){
 function makeBackground(){bg=document.createElement('canvas');bg.width=match.round.map.width;bg.height=match.round.map.height;A.backdrop(bg.getContext('2d'),match.round);}
 function updateRoundLine(){
  $('#round-name').textContent='ROUND '+match.round.number;
- $('#round-place').innerHTML=esc(match.round.map.en)+' · '+esc(match.round.loc.en)+' '+ko(match.round.loc.ko)+' · '+(match.questionIndex?'Q '+match.questionIndex+' / '+Q.length:'First to 3');
+ $('#round-place').innerHTML=esc(match.round.map.en)+' · '+esc(match.round.loc.en)+' '+ko(match.round.loc.ko)+' · '+(match.questionIndex?'Q '+match.questionIndex:'Ready')+' · '+(match.roundLimit?match.round.number+' / '+match.roundLimit:'Endless');
 }
 function scoreCard(id){
- const s=match.round.snowmen.find(x=>x.id===id);const hasPower=s.powers.length>0;let effect=s.shield?'Shield':hasPower?C.POWERS[s.powers[0]].en:'';
- if(s.shield&&hasPower)effect='Shield · '+C.POWERS[s.powers[0]].en;
+ const s=match.round.snowmen.find(x=>x.id===id);const hasPower=s.powers.length>0;let effect=s.shield?'Shield · 보호막':hasPower?C.POWERS[s.powers[0]].en+' · '+C.POWERS[s.powers[0]].ko:'';
+ if(s.shield&&hasPower)effect='Shield · 보호막 · '+C.POWERS[s.powers[0]].en+' · '+C.POWERS[s.powers[0]].ko;
  if(s.powers.length>1)effect+=' +'+(s.powers.length-1);
- return '<div class="score-tile '+(id===active?'active':'')+' '+(s.hp===0?'dead':'')+'" style="'+tStyle(id)+'" aria-label="Team '+(id+1)+', '+match.scores[id]+' points, '+s.hp+' health'+(s.shield?', shield active':'')+'"><div class="score-title">Team '+(id+1)+' '+ko((id+1)+'팀')+'</div><div class="score-main"><strong>'+match.scores[id]+'<small>/3</small></strong><span class="score-dots" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i<match.scores[id]?'on':'')+'"></i>').join('')+'</span></div><div class="life-bar '+(s.shield?'shield':'')+'" aria-label="'+s.hp+' of 5 HP">'+[0,1,2,3,4].map(i=>'<i class="'+(i<s.hp?'alive':'')+'"></i>').join('')+'</div><div class="score-power">'+(effect?'◆ '+esc(effect):'HP '+s.hp+'/5')+'</div></div>';
+ return '<div class="score-tile '+(id===active?'active':'')+' '+(s.hp===0?'dead':'')+'" style="'+tStyle(id)+'" aria-label="Team '+(id+1)+', '+match.scores[id]+' points, '+s.hp+' health'+(s.shield?', shield active':'')+'"><div class="score-title">Team '+(id+1)+' '+ko((id+1)+'팀')+'</div><div class="score-main"><strong>'+match.scores[id]+'<small> pts</small></strong></div><div class="life-bar '+(s.shield?'shield':'')+'" aria-label="'+s.hp+' of 5 HP">'+[0,1,2,3,4].map(i=>'<i class="'+(i<s.hp?'alive':'')+'"></i>').join('')+'</div><div class="score-power">'+(effect?'◆ '+esc(effect):'HP '+s.hp+'/5')+'</div></div>';
 }
 function updateScores(){$('#scores').innerHTML=teamIds().map(scoreCard).join('');}
 function setFooter(en,k,actions=''){$('#snow-footer').innerHTML=(en||k?'<div class="snow-status">'+esc(en)+' '+(k?ko(k):'')+'</div>':'')+(actions?'<div class="snow-footer-actions">'+actions+'</div>':'')}
@@ -100,7 +100,7 @@ function hideOverlay(){const d=$('#snow-overlay');d.hidden=true;d.innerHTML='';}
 function overlay(html){const d=$('#snow-overlay');d.innerHTML=html;d.hidden=false;d.scrollTop=0;}
 function renderReady(first=false,reason=''){
  active=null;aim=null;pointer=null;setPhase('ready');hideOverlay();$('#snow-field').classList.remove('aiming');updateScores();updateRoundLine();
- setFooter(reason||'','',button('question',first?'First question →':'Next question →','다음 문제','gold small'));
+ setFooter(reason||'','',button('question',first?'First question →':'Next question →','다음 문제','gold small')+(match.questionIndex?button('end-match','End game','게임 종료','small'):''));
 }
 function optionsHTML(options,reveal){
  return options.map((o,i)=>'<div class="snow-option '+(reveal?(o.correct?'is-answer':'dimmed'):'')+'"><span class="choice-no">'+(i+1)+'</span><span class="choice-label">'+esc(o.en)+(o.ko?' '+ko(o.ko):'')+'</span>'+(reveal&&o.correct?'<span class="tick" aria-label="Correct">✓</span>':'')+'</div>').join('');
@@ -124,17 +124,17 @@ function beginTurns(ids){
 function nextTurn(){
  active=null;aim=null;pointer=null;deadline=0;collectedPower=null;$('#snow-field').classList.remove('aiming');
  if(!match.queue.length){renderReady();return;}
- active=match.queue.shift();C.spawnTurnGifts(match.round,active);$('#snow-toast').hidden=true;setPhase('turn');updateScores();
+ active=match.queue.shift();regularShotsLeft=2;isBonusShot=false;C.spawnTurnGifts(match.round,active);$('#snow-toast').hidden=true;setPhase('turn');updateScores();
  const s=match.round.snowmen.find(x=>x.id===active);
- let grant=s.powers.length?'<p style="color:#ffdb83">◆ '+esc(C.POWERS[s.powers[0]].en)+' '+ko(C.POWERS[s.powers[0]].descKo)+'</p>':'';
+ let grant=s.powers.length?'<p style="color:#ffdb83">◆ '+esc(C.POWERS[s.powers[0]].en+' · '+C.POWERS[s.powers[0]].desc)+' '+'<span lang="ko" class="camp-always-ko">'+esc(C.POWERS[s.powers[0]].ko+' · '+C.POWERS[s.powers[0]].descKo)+'</span>'+'</p>':'';
  setFooter('Next team is ready.','다음 팀 차례예요!');
  overlay('<section class="snow-dialog snow-center-dialog" role="dialog" aria-modal="true" style="'+tStyle(active)+'"><p>'+ko('다음 차례')+'</p><h2 class="snow-next-team">Team '+(active+1)+'</h2><canvas id="next-snowman" class="snow-team-preview" width="120" height="120" aria-hidden="true"></canvas>'+grant+'<p>Come to the screen! '+ko('화면 앞으로 나오세요!')+'</p>'+(match.queue.length?'<div class="snow-turn-order">'+match.queue.map(id=>'<span class="turn-chip" style="'+tStyle(id)+'">Team '+(id+1)+'</span>').join('')+'</div>':'')+button('ready-shot','Ready →','준비','gold')+'</section>');
  paintSnowman($('#next-snowman'),active,s.hp);
  sfx('tick');
 }
 function readyShot(bonus=false){
- const power=bonus?collectedPower:null;collectedPower=null;hideOverlay();setPhase('aim');$('#snow-field').classList.add('aiming');deadline=performance.now()+C.TURN_SECONDS*1000;aim=null;pointer=null;lastSecond=C.TURN_SECONDS;
- setFooter((bonus?'Bonus shot! ':'')+'Team '+(active+1)+' — pull back and release!',bonus?'추가 발사!':'당기고 놓으세요!');
+ const power=bonus?collectedPower:null;collectedPower=null;isBonusShot=bonus;ghostSince=performance.now();hideOverlay();setPhase('aim');$('#snow-field').classList.add('aiming');deadline=performance.now()+C.TURN_SECONDS*1000;aim=null;pointer=null;lastSecond=C.TURN_SECONDS;
+ setFooter((bonus?'Bonus shot! ':'Shot '+(3-regularShotsLeft)+' of 2 · ')+'Team '+(active+1)+' — pull back and release!',bonus?'추가 발사!':'당기고 놓으세요!');
  if(bonus&&power){const p=C.POWERS[power];toast('BONUS SHOT! · '+p.en+' · '+p.ko,2100);}
  sfx(bonus?'correct':'tick');
 }
@@ -164,39 +164,40 @@ function pointerUp(e){
  if(!v)return;
  const shot=C.fire(match.round,active,v);if(!shot)return;
  setPhase('flight');deadline=0;acc=0;$('#snow-field').classList.remove('aiming');updateScores();shotResult='Nice try!';collectedPower=null;
- setFooter('Snowball in flight…','눈덩이가 날아가요!',shot.type==='normal'?'':'<span class="snow-status" style="color:#ffda83">◆ '+esc(C.POWERS[shot.type].en)+' '+ko(C.POWERS[shot.type].ko)+'</span>');
+ setFooter('Snowball in flight…','눈덩이가 날아가요!',shot.type==='normal'?'':'<span class="snow-status" style="color:#ffda83">◆ '+esc(C.POWERS[shot.type].en)+' '+'<span lang="ko" class="camp-always-ko">'+esc(C.POWERS[shot.type].ko)+'</span>'+'</span>');
  sfx('fire');
 }
 function toast(message,ms=2300){const el=$('#snow-toast');if(!el)return;el.textContent=message;el.hidden=false;toastUntil=performance.now()+ms;}
 function applyEvents(ev){
  for(const e of ev){effects.push({...e,age:0});
-  if(e.type==='hit'){shotResult='Direct hit!';sfx('hit');}
+  if(e.type==='hit'){shotResult=e.points?'Nice hit! +'+e.points+' point'+(e.points===1?'':'s'):'Snowball hit!';sfx('hit');}
   if(e.type==='blocked'){shotResult='Shield blocked the hit!';sfx('blocked');}
-  if(e.type==='gift'){collectedPower=e.power;let p=C.POWERS[e.power];toast('Team '+(e.team+1)+' · '+p.en+' · '+p.ko+' · '+p.descKo,2800);shotResult='Present collected — bonus shot!';sfx('gift');}
+  if(e.type==='gift'){collectedPower=e.power;let p=C.POWERS[e.power];toast('Team '+(e.team+1)+' · '+p.en+' · '+p.desc+' · '+p.ko+' · '+p.descKo,2800);shotResult='Present collected — bonus shot!';sfx('gift');}
   if(e.type==='blast')sfx('hit');
   if(e.type==='melt')sfx('melt');
   if(e.type==='bounce')sfx('bounce');
  }
- if(ev.some(e=>['hit','blocked','gift','melt'].includes(e.type)))updateScores();
+ if(ev.some(e=>['hit','blocked','gift','melt'].includes(e.type))){C.collectPoints(match);updateScores();}
 }
 function finishTurn(timedOut=false){
- C.clearGifts(match.round);aim=null;pointer=null;deadline=0;setPhase('settling');$('#snow-field').classList.remove('aiming');
+ if(!isBonusShot)regularShotsLeft--;if(match.round.ended||regularShotsLeft<=0||collectedPower)C.clearGifts(match.round);aim=null;pointer=null;deadline=0;setPhase('settling');$('#snow-field').classList.remove('aiming');
  setFooter(timedOut?'Time is up!':match.round.ended?'Snowman melted!':shotResult||'Turn complete.',timedOut?'시간 초과!':match.round.ended?'눈사람이 녹았어요!':collectedPower?'추가 발사!':'차례 끝!');
  if(timedOut)sfx('tick');settleAt=performance.now()+(match.round.ended?1150:collectedPower?700:timedOut?850:950);
 }
 function afterSettling(){
- if(match.round.ended){C.settle(match);updateScores();showRoundResult();}
- else if(collectedPower){C.advanceTurn(match);readyShot(true);}
- else {C.advanceTurn(match);nextTurn();}
+ C.advanceTurn(match);if(match.round.ended){C.settle(match);updateScores();showRoundResult();}
+ else if(collectedPower){readyShot(true);}
+ else if(regularShotsLeft>0){readyShot(false);}
+ else {nextTurn();}
 }
-function scoreSummary(){return '<div class="snow-winner-scores" style="--team-count:'+match.scores.length+'">'+teamIds().map(id=>'<div class="snow-winner-score" style="'+tStyle(id)+'">Team '+(id+1)+' · '+match.scores[id]+' / 3</div>').join('')+'</div>';}
+function scoreSummary(){return '<div class="snow-winner-scores" style="--team-count:'+match.scores.length+'">'+teamIds().map(id=>'<div class="snow-winner-score" style="'+tStyle(id)+'">Team '+(id+1)+' · '+match.scores[id]+' pts</div>').join('')+'</div>';}
 function showRoundResult(){
  active=null;updateScores();
- if(match.winner!==null){setPhase('won');sfx('win');let id=match.winner;setFooter('Match complete!','게임 종료!');
-  overlay('<section class="snow-dialog snow-center-dialog" role="dialog" aria-modal="true" style="'+tStyle(id)+'"><h2 class="snow-next-team">Team '+(id+1)+' wins!</h2><p>'+ko((id+1)+'팀 승리!')+' · 3 / 3</p><canvas class="snow-team-preview" id="win-snowman" width="120" height="120"></canvas>'+scoreSummary()+'<div class="snow-menu-buttons">'+button('menu','Menu','메뉴')+button('play','Play again','다시 시작','gold')+'</div></section>');paintSnowman($('#win-snowman'),id);return;
+ if(match.finished){setPhase('won');sfx('win');let id=match.winner,title=id===null?'It’s a tie!':'Team '+(id+1)+' wins!';setFooter('Match complete!','게임 종료!');
+  overlay('<section class="snow-dialog snow-center-dialog" role="dialog" aria-modal="true" '+(id!==null?'style="'+tStyle(id)+'"':'')+'><h2 class="snow-next-team">'+title+'</h2><p>'+ko(id===null?'무승부!':(id+1)+'팀 승리!')+'</p>'+scoreSummary()+'<div class="snow-menu-buttons">'+button('menu','Menu','메뉴')+button('play','Play again','다시 시작','gold')+'</div></section>');return;
  }
  setPhase('roundend');const scorer=match.round.scorer,melt=match.round.melted;const title=scorer===null?'No point!':'Team '+(scorer+1)+' scores!';
- overlay('<section class="snow-dialog snow-center-dialog" role="dialog" aria-modal="true" '+(scorer!==null?'style="'+tStyle(scorer)+'"':'')+'><h2 '+(scorer!==null?'class="snow-next-team"':'')+'>'+title+'</h2><p>Team '+(melt+1)+' melted. '+ko((melt+1)+'팀 눈사람이 녹았어요!')+'</p>'+(scorer===null?'<p>Melting your own snowman earns no point. '+ko('자기 눈사람을 녹이면 점수가 없어요.')+'</p>':'<p>+1 point '+ko('1점 획득')+'</p>')+scoreSummary()+button('new-round','New round →','다음 라운드','gold')+'</section>');
+ overlay('<section class="snow-dialog snow-center-dialog" role="dialog" aria-modal="true" '+(scorer!==null?'style="'+tStyle(scorer)+'"':'')+'><h2 '+(scorer!==null?'class="snow-next-team"':'')+'>'+title+'</h2><p>Team '+(melt+1)+' melted. '+ko((melt+1)+'팀 눈사람이 녹았어요!')+'</p>'+(scorer===null?'<p>Melting your own snowman earns no point. '+ko('자기 눈사람을 녹이면 점수가 없어요.')+'</p>':'<p>+2 points '+ko('2점 획득')+'</p>')+scoreSummary()+button('new-round','New round →','다음 라운드','gold')+button('end-match','End game','게임 종료','small')+'</section>');
  if(scorer!==null)sfx('correct');
 }
 function newRound(){C.nextRound(match);effects=[];active=null;makeBackground();renderReady(true);}
@@ -211,7 +212,7 @@ function frame(now){
   if(phase==='settling'&&now>=settleAt)afterSettling();
   effects=effects.map(e=>({...e,age:e.age+dt})).filter(e=>e.age<.85);
   const t=$('#snow-toast');if(t&&!t.hidden&&now>toastUntil)t.hidden=true;
-  A.scene(ctx,match.round,{bg,active,aim,effects,snowTime:now/1000,seconds:phase==='aim'?Math.max(0,Math.ceil((deadline-now)/1000)):null});
+  A.scene(ctx,match.round,{bg,active,aim,effects,snowTime:now/1000,seconds:phase==='aim'?Math.max(0,Math.ceil((deadline-now)/1000)):null,ghost:phase==='aim'&&pointer===null?Math.max(0,(now-ghostSince)/1000):null});
  }
  requestAnimationFrame(frame);
 }
@@ -220,6 +221,8 @@ ui.addEventListener('click',e=>{
  if(act==='menu'){menu();return;}
  if(act==='play'&&['menu','tutorial','won'].includes(phase)){mapMenu();return;}
  if(act==='choose-teams'&&phase==='map'&&[2,3,4,5,6].includes(Number(b.dataset.n))){teamCount=Number(b.dataset.n);mapMenu();return;}
+ if(act==='choose-rounds'&&phase==='map'&&[0,1,3].includes(Number(b.dataset.n))){roundLimit=Number(b.dataset.n);mapMenu();return;}
+ if(act==='end-match'&&['ready','roundend'].includes(phase)){C.finishMatch(match);showRoundResult();return;}
  if(act==='choose-map'&&phase==='map'&&C.MAPS[b.dataset.map]){start(b.dataset.map);return;}
  if(act==='tutorial'&&phase==='menu'){tutorial=0;tutorialView();return;}
  if(act==='tut-back'&&phase==='tutorial'){if(tutorial>0){tutorial--;tutorialView();}else menu();return;}
@@ -234,5 +237,6 @@ ui.addEventListener('click',e=>{
  if(act==='new-round'&&phase==='roundend'){newRound();}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&music)music.pause();else if(unlocked)syncSound();});
+window.addEventListener?.('pagehide',()=>music?.pause());
 menu();requestAnimationFrame(frame);
 })();

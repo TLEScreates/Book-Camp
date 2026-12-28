@@ -25,7 +25,7 @@ function run(book){
  a.d.hidden=false;a.handlers.visibilitychange();await Promise.resolve();assert.equal(a.audio.paused,false);
  assert.ok(fs.statSync(path.join(root,'assets/music/pizza-arcade.mp3')).size>100000);
  let b=run('pizza');assert.ok(b.audio.url.includes('pizza-arcade.mp3'));assert.equal(b.audio.volume,.24);assert.equal(b.audio.paused,true);b.handlers.click({target:{}});await Promise.resolve();assert.equal(b.audio.paused,false);
- for(const book of ['skeleton-hiccups','petes-a-pizza'])for(const file of fs.readdirSync(path.join(root,'grades/3-4',book)).filter(f=>f.endsWith('.html'))){const s=fs.readFileSync(path.join(root,'grades/3-4',book,file),'utf8');assert.match(s,/book-music\.js\?v=/);assert.match(s,/book-music\.css\?v=/);if(book==='petes-a-pizza')assert.match(s,/book-music\.js\?v=20261227-pizza-arcade/);}
+ for(const book of ['skeleton-hiccups','petes-a-pizza'])for(const file of fs.readdirSync(path.join(root,'grades/3-4',book)).filter(f=>f.endsWith('.html'))){const s=fs.readFileSync(path.join(root,'grades/3-4',book,file),'utf8');if(file==='index.html'){assert.doesNotMatch(s,/book-music\.js/);continue;}assert.match(s,/book-music\.js\?v=20261228-classroom/);assert.match(s,/book-music\.css\?v=/);}
  const shelf=fs.readFileSync(path.join(root,'grades/3-4/index.html'),'utf8');assert.equal((shelf.match(/class="story-card /g)||[]).length,5);assert.equal((shelf.match(/<a class="story-card /g)||[]).length,4);
- console.log('PASS: music play/pause, loop settings, volume, visibility, saved position, independent book settings, all 8 page links, five book cards.');
+ console.log('PASS: music play/pause, loop settings, volume, visibility, saved position, independent book settings, six game pages and two silent hubs, five book cards.');
 })().catch(e=>{console.error(e);process.exit(1)});

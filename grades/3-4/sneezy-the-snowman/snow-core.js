@@ -1,6 +1,6 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SnowCore=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const W=1200,H=450,GRAVITY=690,HP=5,GOAL=3,TURN_SECONDS=10,MAX_PULL=110,MAX_SPEED=1040,MIN_SPEED=145,BLAST_RADIUS=135;
+const W=1200,H=450,GRAVITY=690,HP=5,TURN_SECONDS=10,MAX_PULL=110,MAX_SPEED=1040,MIN_SPEED=145,BLAST_RADIUS=135;
 const MAPS={
  small:{id:'small',en:'Small',ko:'작은 맵',scale:1,description:'Close-range battles',descriptionKo:'가까운 거리'},
  medium:{id:'medium',en:'Medium',ko:'중간 맵',scale:1.5,description:'More space to aim',descriptionKo:'더 넓은 경기장'},
@@ -67,7 +67,7 @@ function createRound(number,rng=Math.random,previous=null,keepLocation=null,oldR
  }
  const profile=scale===1?terrain:Array.from({length:map.width},(_,x)=>Math.round(terrain[Math.min(W-1,Math.round(x/scale))]*scale));
  const snowmen=occupied.map((s,i)=>{const prev=oldRound&&oldRound.snowmen.find(a=>a.id===order[i]),x=Math.round(s.x*scale);return {id:order[i],x,y:profile[x],hp:prev?prev.hp:HP,shield:prev?prev.shield:false,powers:prev?[...prev.powers]:[]};});
- return {number,loc,map,seed:Math.round(rng()*1000000),terrain:profile,snowmen,gifts:[],giftOwner:null,bonusGranted:false,shot:null,ended:false,melted:null,scorer:null};
+ return {number,loc,map,seed:Math.round(rng()*1000000),terrain:profile,snowmen,gifts:[],giftOwner:null,bonusGranted:false,shot:null,ended:false,melted:null,scorer:null,hitScores:oldRound?.hitScores?.slice()||Array(teamCount).fill(0)};
 }
 function shuffleField(match,rng=Math.random){
  const old=match.round;
@@ -75,9 +75,9 @@ function shuffleField(match,rng=Math.random){
  match.round=createRound(old.number,rng,old.changeLocation?old.loc.id:null,old.changeLocation?null:old.loc,old);
  return match.round;
 }
-function createMatch(questions,rng=Math.random,mapId='small',teamCount=6){
+function createMatch(questions,rng=Math.random,mapId='small',teamCount=6,roundLimit=3){
  teamCount=clamp(Math.round(Number(teamCount)||6),2,6);
- return {scores:Array(teamCount).fill(0),round:createRound(1,rng,null,null,null,mapId,teamCount),deck:makeDeck(questions,rng),questionIndex:0,question:null,queue:[],winner:null,shots:0};
+ return {scores:Array(teamCount).fill(0),round:createRound(1,rng,null,null,null,mapId,teamCount),deck:makeDeck(questions,rng),questions,roundLimit:[0,1,3].includes(roundLimit)?roundLimit:3,finished:false,winners:[],questionIndex:0,question:null,queue:[],winner:null,shots:0};
 }
 function makeDeck(questions,rng=Math.random){
  // A mixed deck, with a gentle progression. All 120 appear exactly once.
@@ -87,7 +87,7 @@ function makeDeck(questions,rng=Math.random){
  while(e.length+m.length+h.length){for(const d of seq)if(pool[d].length)out.push(pool[d].pop());}
  return out;
 }
-function nextQuestion(match,rng=Math.random){if(!match.deck.length)return null;
+function nextQuestion(match,rng=Math.random){if(!match.deck.length){if(!match.questions?.length)return null;match.deck=makeDeck(match.questions,rng);}
  const q=match.deck.shift();match.questionIndex++;shuffleField(match,rng);match.question={...q,options:shuffle(q.options,rng)};return match.question;}
 function qualify(match,ids,rng=Math.random){
  match.queue=shuffle([...new Set(ids)].filter(id=>match.round.snowmen.some(s=>s.id===id&&s.hp>0)),rng);return match.queue;
@@ -95,7 +95,7 @@ function qualify(match,ids,rng=Math.random){
 function nextRound(match){
  // Reset HP and powers without relocating anyone until the next question.
  const old=match.round;
- match.round={...old,number:old.number+1,changeLocation:true,snowmen:old.snowmen.map(s=>({...s,hp:HP,shield:false,powers:[]})),gifts:[],giftOwner:null,bonusGranted:false,shot:null,ended:false,melted:null,scorer:null,settled:false};
+ match.round={...old,number:old.number+1,changeLocation:true,snowmen:old.snowmen.map(s=>({...s,hp:HP,shield:false,powers:[]})),gifts:[],giftOwner:null,bonusGranted:false,shot:null,ended:false,melted:null,scorer:null,settled:false,hitScores:Array(match.scores.length).fill(0)};
  match.queue=[];return match.round;
 }
 function giftRadius(round){return 22*Math.sqrt(mapOf(round).scale);}
@@ -198,7 +198,7 @@ function fire(round,id,vector){
 function hurt(round,target,owner,events,amount=1){
  if(!target||target.hp<=0)return;
  if(target.shield){target.shield=false;events.push({type:'blocked',x:target.x,y:target.y-28,team:target.id});return;}
- const damage=Math.min(target.hp,amount);target.hp-=damage;events.push({type:'hit',x:target.x,y:target.y-27,team:target.id,hp:target.hp,damage});
+ const damage=Math.min(target.hp,amount);target.hp-=damage;const points=target.id===owner?0:target.hp===0?2:1;round.hitScores??=Array(round.snowmen.length).fill(0);round.hitScores[owner]+=points;events.push({type:'hit',x:target.x,y:target.y-27,team:target.id,hp:target.hp,damage,owner,points});
  if(!target.hp&&!round.ended){round.ended=true;round.melted=target.id;round.scorer=target.id===owner?null:owner;events.push({type:'melt',x:target.x,y:target.y-12,team:target.id,scorer:round.scorer});}
 }
 function grant(round,id,gift,events){
@@ -265,12 +265,19 @@ function step(round,dt){
  if(done)round.shot=null;
  return {done,events};
 }
+function collectPoints(match){
+ const points=match.round.hitScores||[];
+ points.forEach((p,id)=>{if(p)match.scores[id]+=p;});match.round.hitScores=Array(match.scores.length).fill(0);
+}
+function finishMatch(match){
+ collectPoints(match);match.finished=true;const best=Math.max(...match.scores);match.winners=match.scores.map((n,i)=>n===best?i:-1).filter(i=>i>=0);match.winner=match.winners.length===1?match.winners[0]:null;return match.winner;
+}
 function settle(match){
  if(!match.round.ended)return null;
  if(match.round.settled)return match.winner;
- match.round.settled=true;const id=match.round.scorer;
- if(id!==null){match.scores[id]++;if(match.scores[id]>=GOAL)match.winner=id;}
- match.queue=[];return match.winner;
+ match.round.settled=true;collectPoints(match);match.queue=[];
+ if(match.roundLimit&&match.round.number>=match.roundLimit)finishMatch(match);
+ return match.winner;
 }
-return {W,H,MAPS,mapConfig,mapOf,giftRadius,spawnTurnGifts,clearGifts,canReachGift,GRAVITY,HP,GOAL,TURN_SECONDS,MAX_PULL,MAX_SPEED,MIN_SPEED,BLAST_RADIUS,TEAMS,POWERS,LOCATIONS,shuffle,clamp,terrainAt,createRound,shuffleField,createMatch,makeDeck,nextQuestion,qualify,nextRound,advanceTurn,vectorFor,snowSize,muzzle,fire,step,settle,hurt,grant};
+return {W,H,MAPS,mapConfig,mapOf,giftRadius,spawnTurnGifts,clearGifts,canReachGift,GRAVITY,HP,TURN_SECONDS,MAX_PULL,MAX_SPEED,MIN_SPEED,BLAST_RADIUS,TEAMS,POWERS,LOCATIONS,shuffle,clamp,terrainAt,createRound,shuffleField,createMatch,makeDeck,nextQuestion,qualify,nextRound,advanceTurn,vectorFor,snowSize,muzzle,fire,step,settle,collectPoints,finishMatch,hurt,grant};
 });

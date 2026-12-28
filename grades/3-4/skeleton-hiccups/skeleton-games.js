@@ -120,10 +120,15 @@ function drawQuiz(){
    setView(prompt('Answer: '+correctNumber+'. '+answer.en,answer.ko)+'<div class="quiz-layout"><div class="pair-panel"><div class="pair-card">'+htmlImg(answer.src,answer.en+' skeleton')+'<div class="pair-caption">Skeleton '+korean('뼈')+'</div></div><div class="pair-card">'+htmlImg(answer.real,answer.en)+'<div class="pair-caption">'+answer.en+' '+korean(answer.ko)+'</div></div></div></div>'+toolbar('Check your whiteboards.',round===total-1?'Finish':'Next round'));
    return;
  }
- const imageClass=(mode==='guess-the-bone'&&!revealed)?'mystery-image':'';
+ const tileReveal=mode==='guess-the-bone'&&!revealed, imageClass='';
  const heading=revealed?'Answer: '+(options.findIndex(item=>item.id===answer.id)+1)+'. '+answer.en:config.prompt;
- setView(prompt(heading,revealed?answer.ko:config.kprompt)+'<div class="quiz-layout"><div class="image-panel">'+htmlImg(answer.src,revealed?answer.en:'Mystery illustration',imageClass)+'</div>'+choicesMarkup(revealed)+'</div>'+toolbar(revealed?'Check your whiteboards.':'Write 1, 2, 3 or 4.',revealed?(round===total-1?'Finish':'Next round'):'Reveal answer',(!revealed&&mode==='guess-the-bone')?'<button class="secondary" id="clear-image">Show image</button>':''));
- const clear=$('#clear-image');if(clear)clear.addEventListener('click',()=>{$('.mystery-image').classList.add('clear');clear.disabled=true;clear.textContent='Image shown'});
+ setView(prompt(heading,revealed?answer.ko:config.kprompt)+'<div class="quiz-layout"><div class="image-panel">'+htmlImg(answer.src,revealed?answer.en:'Mystery illustration',imageClass)+(tileReveal?'<div class="tile-cover" aria-hidden="true">'+Array.from({length:24},()=>'<i></i>').join('')+'</div>':'')+'</div>'+choicesMarkup(revealed)+'</div>'+toolbar(revealed?'Check your whiteboards.':'Write 1, 2, 3 or 4.',revealed?(round===total-1?'Finish':'Next round'):'Reveal answer',(!revealed&&mode==='guess-the-bone')?'<button class="secondary" id="clear-image">Show image</button>':''));
+ clearTimeout(imageTimer);
+ const cover=$('.tile-cover'),clear=$('#clear-image');
+ if(cover){const tiles=shuffle([...cover.children]);const showAll=()=>{clearTimeout(imageTimer);tiles.forEach(t=>t.classList.add('tile-open'));if(clear){clear.disabled=true;clear.textContent='Image shown';}};
+ if(clear)clear.addEventListener('click',showAll);
+ const step=()=>{if(!cover.isConnected)return;const t=tiles.find(t=>!t.classList.contains('tile-open'));if(t){t.classList.add('tile-open');imageTimer=setTimeout(step,440);}else showAll();};
+ imageTimer=setTimeout(step,650);}
 }
 function drawDig(){
  const missing=digItems.find(item=>item.id===missingId);

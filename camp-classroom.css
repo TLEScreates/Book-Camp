@@ -1,0 +1,35 @@
+/* Shared classroom controls. Existing game-specific controls and IDs are preserved. */
+.camp-tools{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px!important}
+.camp-tools>a,.camp-tools>button,.camp-tools .book-music-toggle{min-height:36px!important;padding:6px 11px!important;box-sizing:border-box;border-radius:9px!important;font-size:14px!important;font-weight:800!important;white-space:nowrap}
+.camp-tools .camp-assist{border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.camp-tools .camp-assist[aria-pressed=true]{background:#166746;color:white;border-color:#36c993;box-shadow:0 0 0 1px #36c993}
+.camp-tools [data-fullscreen]{order:90}.camp-tools #restart{order:95}.camp-tools .camp-assist{order:10}
+.camp-tools label input[type=range],.camp-tools .book-music input{width:clamp(50px,5vw,92px)}
+.camp-tools [hidden]{display:none!important}
+html[data-camp-assist="off"] body.camp-game [lang="ko"]:not(.camp-always-ko):not(.camp-always-ko *),html[data-camp-assist="off"] body.camp-game .question-ko,html[data-camp-assist="off"] body.camp-game .snow-question-ko{display:none!important}
+/* The answer choices stay in English regardless of Assist. Reveal screens may show vocabulary. */
+body.camp-game .choice:not(.correct) .choice-label [lang=ko],body.camp-game .snow-option:not(.is-answer) .choice-label [lang=ko],body.camp-game .delivery-option:not(.correct) .option-text [lang=ko],body.camp-game .battle-option:not(.correct) strong [lang=ko]{display:none!important}
+.camp-translation{display:block;font-weight:650;font-size:.85em;line-height:1.3;margin-top:.15em}
+.camp-tools .camp-translation{display:inline;font-size:.82em;margin-left:4px}
+body.camp-game :is(.round-prompt,.snow-question-title,.question-modal h2,.delivery-question h2,.battle-quiz h2){font-size:clamp(25px,min(3.2vw,5.3vh),48px)!important;line-height:1.15}
+body.camp-game :is(.round-prompt,.snow-question-ko,.question-ko,.delivery-question,.battle-quiz .quiz-head) [lang=ko],body.camp-game :is(.question-ko,.snow-question-ko,.delivery-question p[lang=ko],.battle-quiz .quiz-head p[lang=ko]){font-size:clamp(20px,min(2.6vw,4.1vh),36px)!important;line-height:1.25}
+body.camp-game :is(.choice-label .english,.snow-option .choice-label,.delivery-option .option-text strong,.battle-option strong,.question-modal .answer){font-size:clamp(20px,min(2.6vw,4.5vh),37px)!important;line-height:1.15}
+body.camp-game :is(.setup p,.snow-tutorial-caption,.tutorial-text,.how-to-copy,.guide-copy,.touch-instructions,.memory-instruction p,.tutorial-caption){font-size:clamp(19px,min(2.45vw,3.7vh),32px)!important;line-height:1.32}
+body.camp-game :is(.setup p,.snow-tutorial-caption,.tutorial-text,.touch-instructions,.memory-instruction p) [lang=ko]{font-size:.93em!important}
+body.camp-game .heist-quiz .question-text,body.camp-game .question-text{font-size:clamp(18px,1.7vw,30px);line-height:1.2}
+body.camp-game .heist-question-ko{font-size:clamp(14px,1.3vw,23px);line-height:1.25;margin:.25em 0}
+.frenzy-header .camp-tools{gap:4px!important}
+#instructions [lang=ko]{display:block;font-size:.86em;line-height:1.25;font-weight:650;margin-top:2px}
+.tile-cover{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);pointer-events:none;overflow:hidden;z-index:2}
+.tile-cover i{display:block;background:#453050;border:1px solid #80698c;transition:opacity .32s ease,transform .32s ease;box-shadow:inset 0 0 12px #34233e}
+.tile-cover i.tile-open{opacity:0;transform:scale(.75)}
+@media(max-width:900px){.camp-tools>a,.camp-tools>button,.camp-tools .book-music-toggle{font-size:12px!important;padding:5px 7px!important}}
+
+body.camp-game :is(.guide-step p,.guide-footer p,.heist-guide>p,.tutorial-copy){font-size:clamp(18px,min(2.15vw,3.2vh),29px)!important;line-height:1.3}
+body.camp-game .guide-step h2{font-size:clamp(22px,2.5vw,32px)!important}
+body.camp-game .guide-content{overflow-y:auto;min-height:0}
+
+.camp-tools>a:first-of-type{order:-20}.camp-tools .camp-assist{order:-10}.camp-tools button[id$="restart"]{order:95}
+body.camp-game :is(.pizza-prompt,.memory-instruction h1){font-size:clamp(25px,min(3.2vw,5.1vh),44px)!important;line-height:1.15}
+body.camp-game :is(.time-setup-content>p,.delivery-setup-art>p,.heist-setup-art>p,.mode-info){font-size:clamp(18px,min(2.15vw,3.3vh),29px)!important;line-height:1.3}
+body.camp-game .pizza-choice .en{font-size:clamp(18px,min(2.3vw,4vh),34px)!important}

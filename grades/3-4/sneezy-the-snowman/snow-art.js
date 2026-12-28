@@ -125,7 +125,7 @@ function gift(ctx,g,{label=true,map=C.mapConfig()}={}){
  const size=Math.sqrt(map.scale),ls=map.scale;
  const p=C.POWERS[g.type];ctx.save();ctx.translate(Math.round(g.x),Math.round(g.y));ctx.scale(1.28*size,1.28*size);
  rect(ctx,-16,-13,32,28,'#172f48');rect(ctx,-14,-11,28,24,p.color);rect(ctx,-14,8,28,5,'#00000030');rect(ctx,-2,-10,4,23,p.ribbon);rect(ctx,-16,-13,32,7,p.ribbon);rect(ctx,-15,-11,30,3,p.color);rect(ctx,-3,-12,6,4,p.ribbon);rect(ctx,-9,-18,8,5,p.ribbon);rect(ctx,1,-18,8,5,p.ribbon);rect(ctx,-6,-16,4,2,p.color);rect(ctx,2,-16,4,2,p.color);ctx.restore();
- if(label){powerIcon(ctx,g.type,g.x,g.y-23*size-20*ls,1.05*ls);ctx.save();ctx.translate(g.x,g.y+18*size+3*ls);ctx.scale(ls,ls);ctx.font='bold 13px Nunito, sans-serif';ctx.textAlign='center';rect(ctx,-34,0,68,17,'#172d43');ctx.fillStyle='#fff5da';ctx.fillText(powerShort[g.type],0,13);ctx.restore();}
+ if(label){powerIcon(ctx,g.type,g.x,g.y-23*size-20*ls,1.05*ls);ctx.save();ctx.translate(g.x,g.y+18*size+3*ls);ctx.scale(ls,ls);ctx.font='bold 13px Nunito, sans-serif';ctx.textAlign='center';rect(ctx,-40,0,80,32,'#172d43');ctx.fillStyle='#fff5da';ctx.fillText(powerShort[g.type],0,13);ctx.font='bold 12px sans-serif';ctx.fillText(C.POWERS[g.type].ko,0,27);ctx.restore();}
 }
 function ball(ctx,b,type,map){
  const scale=Math.sqrt(map.scale);
@@ -153,6 +153,8 @@ function scene(ctx,round,opts={}){
  for(const g of round.gifts){gift(ctx,g,{map});if(opts.snowTime!=null){const phase=(opts.snowTime*2+g.x)%1;star(ctx,g.x-22,g.y-8-phase*8,'#ffe694');star(ctx,g.x+22,g.y-18+phase*6,'#fff5d3');}}
  for(const s of round.snowmen)drawSnowman(ctx,s,{active:s.id===opts.active,labels:opts.labels!==false,labelScale:ls});
  if(opts.seconds!=null&&opts.active!=null){const s=round.snowmen.find(a=>a.id===opts.active),p=s&&C.muzzle(s),v=p&&opts.aim?C.vectorFor(opts.aim.x-p.x,opts.aim.y-p.y,map):null;if(s)aimHud(ctx,s,v,opts.seconds,s.powers[0],map);}
+ // A faint moving hand demonstrates the pull, not the actual aim or target.
+ if(opts.ghost!=null&&opts.active!=null&&!opts.aim){const s=round.snowmen.find(x=>x.id===opts.active);if(s){const p=C.muzzle(s),d=s.x>map.width/2?1:-1,f=(opts.ghost%1.8)/1.8,x=p.x+d*(12+f*80)*ls,y=p.y+(12+f*44)*ls;ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle='#ffffff';ctx.lineWidth=3*ls;ctx.setLineDash([5*ls,7*ls]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);ctx.font=''+Math.round(29*ls)+'px sans-serif';ctx.textAlign='center';ctx.fillText('👆',x,y+10*ls);ctx.restore();}}
  if(opts.aim&&opts.active!=null){const s=round.snowmen.find(x=>x.id===opts.active);if(s){let p=C.muzzle(s),a=opts.aim;const v=C.vectorFor(a.x-p.x,a.y-p.y,map);if(v){
   ctx.save();ctx.strokeStyle='#ffffffe0';ctx.lineWidth=2*ls;ctx.setLineDash([5*ls,6*ls]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(a.x,a.y);ctx.stroke();ctx.setLineDash([]);
   const speed=Math.hypot(v.vx,v.vy);for(let i=1;i<=6;i++){const t=i*10*ls/speed;disk(ctx,p.x+v.vx*t,p.y+v.vy*t+.5*C.GRAVITY*t*t,Math.round(2*ls),'#fff7d1');}

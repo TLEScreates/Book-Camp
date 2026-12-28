@@ -11,7 +11,7 @@ for(let i=0;i<600;i++){let r=C.createRound(i+1,rng,last);assert.notEqual(r.loc.i
  for(const s of r.snowmen){assert.equal(s.hp,5);assert.equal(s.y,r.terrain[s.x]);assert.equal(r.terrain[s.x-25],s.y);assert.equal(r.terrain[s.x+25],s.y);assert.ok(s.x>=40&&s.x<C.W-40);}
 }
 assert.equal(locs.size,5);assert.ok(positions.size>100);
-let m=C.createMatch(Q,rng);const ids=new Set();for(let i=0;i<120;i++){let q=C.nextQuestion(m,rng);ids.add(q.id);assert.equal(q.options.filter(o=>o.correct).length,1);}assert.equal(ids.size,120);assert.equal(C.nextQuestion(m,rng),null);
+let m=C.createMatch(Q,rng);const ids=new Set();for(let i=0;i<120;i++){let q=C.nextQuestion(m,rng);ids.add(q.id);assert.equal(q.options.filter(o=>o.correct).length,1);}assert.equal(ids.size,120);assert.ok(C.nextQuestion(m,rng));assert.equal(m.questionIndex,121);
 assert.deepEqual(C.qualify(m,[5,1,5,2],rng).sort(),[1,2,5]);assert.equal(C.qualify(m,[],rng).length,0);
 function flat(){const r=C.createRound(1,rng);r.terrain.fill(320);r.snowmen=[0,1,2,3,4,5].map((id)=>({id,x:80+id*150,y:320,hp:5,shield:false,powers:[]}));return r;}
 function launch(r,owner,vec){assert.ok(C.fire(r,owner,vec));const all=[];for(let i=0;i<1500;i++){let a=C.step(r,1/120);all.push(...a.events);if(a.done)return all;}throw Error('shot never settled');}
@@ -27,7 +27,7 @@ r=flat();r.snowmen[0].hp=3;for(const type of Object.keys(C.POWERS)){
 }
 assert.equal(r.snowmen[0].hp,4);assert.equal(r.snowmen[0].shield,true);assert.deepEqual(r.snowmen[0].powers,['homing','bounce','blast','triple']);
 r=flat();r.giftOwner=0;r.gifts=[{type:'shield',x:155,y:197},{type:'blast',x:600,y:100}];ev=launch(r,0,aim(r,0,1));assert.ok(ev.some(e=>e.type==='gift'));assert.equal(r.snowmen[0].shield,true);assert.equal(r.snowmen[1].hp,5);assert.equal(r.gifts.length,0);assert.equal(r.bonusGranted,true);
-m=C.createMatch(Q,rng);m.round=flat();m.scores[0]=2;m.round.snowmen[1].hp=1;ev=launch(m.round,0,aim(m.round,0,1));assert.equal(m.round.ended,true);assert.equal(m.round.melted,1);assert.equal(C.settle(m),0);assert.equal(m.scores[0],3);C.settle(m);assert.equal(m.scores[0],3);
+m=C.createMatch(Q,rng);m.round=flat();m.scores[0]=2;m.round.snowmen[1].hp=1;ev=launch(m.round,0,aim(m.round,0,1));assert.equal(m.round.ended,true);assert.equal(m.round.melted,1);assert.equal(C.settle(m),null);assert.equal(m.scores[0],4);C.settle(m);assert.equal(m.scores[0],4);
 m=C.createMatch(Q,rng);m.round=flat();m.round.snowmen[0].hp=1;ev=launch(m.round,0,{vx:0,vy:-300});assert.equal(m.round.melted,0);assert.equal(m.round.scorer,null);assert.equal(C.settle(m),null);assert.equal(m.scores[0],0);m.scores[2]=2;const resetLayout=m.round.snowmen.map(s=>[s.id,s.x,s.y]);const resetTerrain=m.round.terrain;C.nextRound(m,rng);assert.deepEqual(m.round.snowmen.map(s=>[s.id,s.x,s.y]),resetLayout);assert.equal(m.round.terrain,resetTerrain);assert.equal(m.scores[2],2);assert.ok(m.round.snowmen.every(s=>s.hp===5&&!s.shield&&!s.powers.length));
 for(let i=0;i<1500;i++){const r=C.createRound(i+1,rng,null,null,null,Object.keys(C.MAPS)[i%3]);let id=Math.floor(rng()*6);r.snowmen.find(s=>s.id===id).powers=[C.shuffle(['normal','triple','blast','bounce','homing'],rng)[0]];const v=C.vectorFor((rng()-.5)*300*r.map.scale,(rng()-.2)*180*r.map.scale,r.map);if(v)launch(r,id,v);assert.ok(r.snowmen.every(s=>s.hp>=0&&s.hp<=5));}
 m=C.createMatch(Q,rng);const old=m.round;old.snowmen[0].hp=2;old.snowmen[0].shield=true;old.snowmen[0].powers=["blast"];const oldId=old.snowmen[0].id;m.scores[oldId]=2;C.nextQuestion(m,rng);assert.ok(m.round.snowmen.every((s,i)=>s.id!==old.snowmen[i].id));const moved=m.round.snowmen.find(s=>s.id===oldId);assert.equal(moved.hp,2);assert.ok(moved.shield);assert.deepEqual(moved.powers,["blast"]);assert.equal(m.scores[oldId],2);assert.equal(m.round.loc.id,old.loc.id);assert.notDeepEqual(m.round.terrain,old.terrain);assert.equal(m.round.gifts.length,0);
@@ -59,7 +59,7 @@ function element(id){if(els.has(id))return els.get(id);
  els.set(id,e);return e;
 }
 const ui=element('snow-ui'),doc={querySelector(sel){return element(sel.startsWith('#')?sel.slice(1):sel)},getElementById:element,createElement(){return element('background')},querySelectorAll(){return []},addEventListener(type,fn){listeners['doc:'+type]=fn}};
-const c2={...C,createMatch(q,random,size,count){captured=C.createMatch(q,rng,size,count);return captured;}};
+const c2={...C,createMatch(q,random,size,count,limit){captured=C.createMatch(q,rng,size,count,limit);return captured;}};
 const c={window:{SnowCore:c2,SnowQuestions:Q,SnowArt:{backdrop(){},scene(){},drawSnowman(){},gift(){}},confirm(){return true}},document:doc,performance:{now:()=>clock},requestAnimationFrame(fn){raf=fn},localStorage:{getItem(){return null},setItem(){}},console,Math};
 vm.runInNewContext(fs.readFileSync(path.join(dir,'snow-game.js'),'utf8'),c);
 function click(act,extra={}){const b={dataset:{act,...extra},disabled:false,classList:{toggle(){}},setAttribute(){},querySelector(){return element('symbol')}};listeners['snow-ui:click']({target:{closest(){return b;}}});}
@@ -68,7 +68,7 @@ function advance(ms){clock+=ms;raf(clock);}
 assert.equal(phase(),'menu');click('tutorial');for(let i=1;i<=6;i++){assert.ok(ui.innerHTML.includes(i+' / 6'));if(i<6)click('tut-next');}
 click('play');assert.equal(phase(),'map');assert.match(ui.innerHTML,/Small/);assert.match(ui.innerHTML,/Medium/);assert.match(ui.innerHTML,/Large/);click('choose-map',{map:'small'});assert.equal(phase(),'ready');assert.equal((element('scores').innerHTML.match(/class="score-tile /g)||[]).length,6);
 click('question');assert.equal(phase(),'question');assert.match(element('snow-overlay').innerHTML,/snow-option/);click('reveal');assert.equal(phase(),'mark');assert.match(element('snow-overlay').innerHTML,/All Correct/);assert.match(element('snow-overlay').innerHTML,/All Wrong/);click('all-wrong');assert.equal(phase(),'ready');assert.equal(captured.round.gifts.length,0);
-click('question');click('reveal');click('mark',{id:'3'});click('accept');assert.equal(phase(),'turn');assert.match(element('snow-overlay').innerHTML,/Team 4/);assert.equal(captured.round.gifts.length,2);advance(20000);assert.equal(phase(),'turn');click('ready-shot');assert.equal(phase(),'aim');advance(9999);assert.equal(phase(),'aim');advance(2);assert.equal(phase(),'settling');assert.equal(captured.round.gifts.length,0);advance(1000);assert.equal(phase(),'ready');
+click('question');click('reveal');click('mark',{id:'3'});click('accept');assert.equal(phase(),'turn');assert.match(element('snow-overlay').innerHTML,/Team 4/);assert.equal(captured.round.gifts.length,2);advance(20000);assert.equal(phase(),'turn');click('ready-shot');assert.equal(phase(),'aim');advance(9999);assert.equal(phase(),'aim');advance(2);assert.equal(phase(),'settling');assert.equal(captured.round.gifts.length,2);advance(1000);assert.equal(phase(),'aim');advance(10001);assert.equal(phase(),'settling');assert.equal(captured.round.gifts.length,0);advance(1000);assert.equal(phase(),'ready');
 click('question');click('reveal');click('all-correct');assert.equal(phase(),'turn');assert.equal(captured.queue.length,5);click('ready-shot');
 let shooter=captured.round.snowmen.find(s=>!captured.queue.includes(s.id));
 const evPtr=(x,y)=>({pointerId:1,clientX:x/C.mapOf(captured.round).scale,clientY:y/C.mapOf(captured.round).scale,preventDefault(){}});
@@ -92,10 +92,10 @@ listeners['arena:pointermove'](evPtr(shooter.x-70,shooter.y+40));
 listeners['arena:pointerup'](evPtr(shooter.x-70,shooter.y+40));
 assert.equal(phase(),'flight');assert.equal(captured.round.shot.type,'blast');
 for(let i=0;i<900&&phase()==='flight';i++)advance(17);
-assert.equal(phase(),'settling');advance(1200);assert.equal(phase(),'turn');assert.equal(captured.queue.length,4);assert.equal(captured.round.gifts.length,2);
+assert.equal(phase(),'settling');advance(1200);assert.equal(phase(),'aim');advance(10001);advance(1200);assert.equal(phase(),'turn');assert.equal(captured.queue.length,4);assert.equal(captured.round.gifts.length,2);
 // Every size starts and uses the correct touch-to-world transform.
 for(const size of ['medium','large']){listeners['restart:click']();assert.equal(phase(),'menu');click('play');click('choose-map',{map:size});assert.equal(captured.round.map.id,size);assert.ok(ui.innerHTML.includes('width=\"'+captured.round.map.width+'\"'));click('question');click('reveal');click('all-correct');const s=captured.round.snowmen.find(s=>!captured.queue.includes(s.id));click('ready-shot');const p=C.muzzle(s),d=s.x>captured.round.map.width/2?1:-1;listeners['arena:pointerdown'](evPtr(p.x,p.y));listeners['arena:pointermove'](evPtr(p.x+50*d,p.y+50));listeners['arena:pointerup'](evPtr(p.x+50*d,p.y+50));assert.equal(phase(),'flight');assert.ok(captured.round.shot);}
-console.log('PASS: 120 unique questions, five arenas, 600 randomized spawn layouts, all six power-ups, first-to-three scoring, self-melt, 1500 simulated shots, six tutorial steps, terrain re-roll/state preservation, three sizes, 12,600 reachable distant presents, position changes only on questions, one bonus shot, teacher reveal/mark/turn/timeout/touch-fire flow.');
+console.log('PASS: 120 unique questions, five arenas, 600 randomized spawn layouts, all six power-ups, hit and melt scoring, self-melt, 1500 simulated shots, six tutorial steps, terrain re-roll/state preservation, three sizes, 12,600 reachable distant presents, position changes only on questions, one bonus shot, teacher reveal/mark/turn/timeout/touch-fire flow.');
 
 // Every allowed team count works on every map, including question reshuffles and distant presents.
 for(let count=2;count<=6;count++) for(const size of Object.keys(C.MAPS)){
@@ -133,3 +133,21 @@ for(let count=2;count<=6;count++){
  click('all-correct');assert.equal(captured.queue.length,count-1);
 }
 console.log('PASS: all 2–6 team configurations on all three map sizes; team-specific scoreboards, marking, turn queues, reshuffles and distant presents.');
+
+// Score hits exactly once, melt ends round, fixed round limits and endless mode.
+for(const limit of [1,3,0]){
+ const game=C.createMatch(Q,rng,'small',6,limit);
+ const n=limit||5;
+ for(let i=1;i<=n;i++){
+   game.round=flat();game.round.number=i;
+   C.hurt(game.round,game.round.snowmen[1],0,[],1); C.collectPoints(game);assert.equal(game.scores[0],(i-1)*3+1);
+   C.collectPoints(game);assert.equal(game.scores[0],(i-1)*3+1);
+   game.round.snowmen[1].hp=1;
+   C.hurt(game.round,game.round.snowmen[1],0,[],1);C.settle(game);
+   assert.equal(game.scores[0],i*3);assert.equal(game.finished,!!limit&&i===limit);
+   if(!game.finished)C.nextRound(game);
+ }
+ if(!limit)C.finishMatch(game);
+ assert.equal(game.winner,0);
+}
+console.log('PASS: 1/3/endless round limits, +1/+2 scoring and no duplicate scoring.');

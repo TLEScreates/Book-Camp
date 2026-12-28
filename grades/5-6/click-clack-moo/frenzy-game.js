@@ -7,7 +7,7 @@ const stages=C.STAGES,animal=C.ANIMALS;
 const colors=['#b75f55','#4f85a9','#5b985c','#b98b39','#9270ad','#c07847'];
 const inks=['#913b35','#32658c','#367343','#8d5e20','#6b4793','#9c542d'];
 const names=C.names;
-const placeKeys={Barn:'farm-barn',Pond:'farm-pond',Pen:'farm-pen',Shed:'farm-shed','Reading area':'school-reading','Art corner':'school-art','Play area':'school-play',Classroom:'school-classroom','Meeting room':'office-meeting',Reception:'office-reception','Break room':'office-break','Manager’s desk':'office-desk','Town hall':'government-hall','Voting booth':'government-voting','Peaceful rally':'government-rally','Speaker’s platform':'government-podium','Food basket':'food-basket','Tool shed':'farm-shed','Storage shelf':'school-reading','Pencil case':'pencil-case','Teacher’s desk':'teacher-desk','Mail tray':'mail-tray','Supply cabinet':'supply-cabinet','Reception desk':'office-reception','Voting table':'voting-table','Supply cart':'supply-cart','Community table':'community-table'};
+const placeKeys={Barn:'farm-barn',Pond:'farm-pond',Pen:'farm-pen',Shed:'farm-shed','Reading corner':'school-reading','Art corner':'school-art','Play area':'school-play',Classroom:'school-classroom','Meeting room':'office-meeting','Front desk':'office-reception','Break room':'office-break','Boss’s desk':'office-desk','Town hall':'government-hall','Vote booth':'government-voting','Meeting area':'government-rally','Stage':'government-podium','Food basket':'food-basket','Tool shed':'farm-shed','Shelf':'school-reading','Pencil case':'pencil-case','Teacher’s desk':'teacher-desk','Mail box':'mail-tray','Cupboard':'supply-cabinet','Front desk':'office-reception','Vote table':'voting-table','Cart':'supply-cart','Big table':'community-table'};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const img=(key,alt='',cls='')=>'<img '+(cls?'class="'+cls+'" ':'')+'src="'+ASSET+key+'.webp'+VERSION+'" alt="'+esc(alt)+'" draggable="false">';
 const scene=i=>ASSET+stages[i].id+'-scene.webp'+VERSION;
@@ -24,8 +24,8 @@ function syncSound(){
  song.volume=muted?0:musicVolume/100;
  $('#mute').textContent=muted?'Sound off':'Sound on';
  $('#mute').setAttribute('aria-pressed',String(muted));
- if(musicStarted&&!muted&&musicVolume>0&&musicStage>=0)song.play().catch(()=>{});
- else if(muted||!musicVolume)song.pause();
+ if(musicStarted&&!document.hidden&&!muted&&musicVolume>0&&musicStage>=0)song.play().catch(()=>{});
+ else song.pause();
 }
 function music(i){
  if(i!==musicStage){musicStage=i;song.src=ASSET+stages[i].id+'-music.mp3'+VERSION;song.load();}
@@ -58,7 +58,7 @@ function selectGroups(){
  return groups.map(([key,label,opts])=>'<section class="setting"><span class="setting-label" id="label-'+key+'">'+label+'</span><div role="group" aria-labelledby="label-'+key+'" class="setting-options" style="--n:'+opts.length+'">'+opts.map(([v,text,sub])=>'<button type="button" class="setting-option" data-setting="'+key+'" data-value="'+v+'" aria-pressed="'+(options[key]===v)+'">'+text+(sub?'<small>'+sub+'</small>':'')+'</button>').join('')+'</div></section>').join('');
 }
 function setup(){
- haltClock();clearTransition();cancelDrags();hideModal();stopMusic();mode='setup';phase='setup';match=null;task=null;board=null;setStage(0);
+ haltClock();clearTransition();cancelDrags();hideModal();if(musicStarted)music(0);mode='setup';phase='setup';match=null;task=null;board=null;setStage(0);
  $('#restart').hidden=true;
  app.innerHTML='<div class="frz-setup-wrap"><section class="frz-setup-art"><div class="frz-setup-title"><h1>Farmyard<br>Frenzy</h1><p>Read the instructions. Work together. Build a fair world for the animals!</p></div><div class="frz-setup-cast">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><div class="frz-setup-eras">'+stages.map((s,i)=>'<div class="frz-setup-era"><img src="'+scene(i)+'" alt=""><strong>'+s.short+'</strong></div>').join('')+'</div></section><section class="frz-setup-panel"><h2>Get ready to work!</h2>'+selectGroups()+'<div class="frz-setup-actions"><button class="primary" id="start">Start game →</button></div></section></div>';
  app.querySelectorAll('[data-setting]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.setting;options[k]=k==='difficulty'?b.dataset.value:+b.dataset.value;app.querySelectorAll('[data-setting="'+k+'"]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));}));
@@ -137,7 +137,7 @@ function renderTask(t){
  html+=taskMarkup()+'<div class="board-status" id="board-status" hidden></div>';
  board.innerHTML=html;
  const ins=$('#instructions');ins.className='instructions typing '+(t.instructions.length>1?'multi':'');
- ins.innerHTML=t.instructions.map(s=>'<p>'+esc(s)+'</p>').join('');
+ ins.innerHTML=t.instructions.map((s,i)=>'<p>'+esc(s)+'<span lang="ko">'+esc(t.instructionsKo?.[i]||'')+'</span></p>').join('');
  announceText(t.instructions.join(' '));refreshPositions();fitWriter();
 
  if(mode==='match'){const help=$('#action-help');if(help)help.textContent=t.kind==='switch'?'Tap the objects to follow the instructions.':t.sequence?'Follow the steps in order.':t.kind==='queue'?'Use the numbered spots.':'Drag, or tap to select and place.';}
@@ -153,7 +153,7 @@ function fitWriter(){
   size-=.5;ins.style.setProperty('--instruction-size',size+'px');
  }
 }
-if(window.addEventListener)window.addEventListener('resize',fitWriter);
+if(window.addEventListener)window.addEventListener('resize',fitWriter);document.addEventListener('camp-assist-change',()=>requestAnimationFrame(fitWriter));
 if(document.fonts?.ready)document.fonts.ready.then(fitWriter);
 function refreshPositions(){
  if(!board||!task)return;
@@ -304,13 +304,14 @@ function pauseGame(){
  modal('<h2>Paused</h2><p>Take a moment. The timer is stopped.</p><div class="modal-actions"><button class="secondary" data-modal="end">End this turn</button><button class="primary" data-modal="resume">Resume →</button></div>',{resume:()=>{hideModal();phase='playing';syncSound();runClock();},end:()=>{hideModal();finishTurn();}});
 }
 function results(){
- haltClock();clearTransition();cancelDrags();mode='results';phase='results';stopMusic();const ranked=C.ranking(match),top=ranked[0].score,winners=ranked.filter(t=>t.score===top),title=match.num===1?'Great work!':winners.length===1?teamName(winners[0])+' wins!':'It’s a tie!';
+ haltClock();clearTransition();cancelDrags();mode='results';phase='results';const ranked=C.ranking(match),top=ranked[0].score,winners=ranked.filter(t=>t.score===top),title=match.num===1?'Great work!':winners.length===1?teamName(winners[0])+' wins!':'It’s a tie!';
  modal('<div class="result-medal">'+img('medal','Medal')+'</div><h2>'+esc(title)+'</h2><p>'+(winners.length>1?esc(winners.map(teamName).join(' & '))+' finished with '+top+' points.':'Every completed task helped the animals move forward.')+'</p><div class="summary">'+ranked.map(t=>'<div class="result-row '+(t.score===top?'winner':'')+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'"><div><strong>'+esc(teamName(t))+'</strong><span>'+esc(stages[t.stage].title)+' · '+t.score+' tasks</span></div><b>'+t.score+' pts</b></div>').join('')+'</div><div class="modal-actions"><a class="secondary" href="index.html">Book hub</a><button class="primary" data-modal="again">Play again</button></div>',{again:setup});
 }
 $('#restart').addEventListener('click',()=>{
  if(mode!=='match'||phase!=='playing')return;haltClock();cancelDrags();phase='paused';
  modal('<h2>Restart the game?</h2><p>All teams will return to the farm and lose their current scores.</p><div class="modal-actions"><button class="secondary" data-modal="cancel">Cancel</button><button class="danger" data-modal="restart">Restart</button></div>',{cancel:()=>{hideModal();phase='playing';runClock();},restart:setup});
 });
+document.addEventListener('pointerdown',()=>{if(!musicStarted)music(0)},{once:true});window.addEventListener?.('pagehide',()=>song.pause());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='match'&&phase==='playing')pauseGame();song.pause();}else if(musicStarted&&phase!=='paused')syncSound();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
