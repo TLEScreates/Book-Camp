@@ -10,20 +10,21 @@
 /* Classroom hotfix: keep animal sprites and hit targets stationary. */
 .frenzy-game .piece.animal,.frenzy-game .piece.animal img,.frenzy-game .zone.actor .zone-icon{animation:none!important}
 </style>
-<link rel="stylesheet" href="frenzy.css?v=20261227-3">
-<script src="frenzy-core.js?v=20261228-classroom" defer></script>
-<script src="frenzy-game.js?v=20261228-classroom" defer></script>
+<link rel="stylesheet" href="frenzy.css?v=20261228-5">
+<script src="frenzy-core.js?v=20261228-5" defer></script>
+<script src="frenzy-game.js?v=20261228-5" defer></script>
 <script src="../../../site.js" defer></script>
 <link rel="stylesheet" href="../../../camp-classroom.css?v=20261228-3"><script src="../../../camp-classroom.js?v=20261228-3" defer></script></head>
 <body class="frenzy-game" data-stage="farm">
 <header class="frenzy-header">
- <a href="index.html" class="frenzy-brand"><img src="../../../assets/farmyard/farm-cow.webp" alt=""><span>Farmyard Frenzy</span></a>
+ <a href="index.html?v=20261228-5" class="frenzy-brand"><img src="../../../assets/farmyard/farm-cow.webp" alt=""><span>Farmyard Frenzy</span></a>
  <nav class="game-tools" aria-label="Game tools">
- <a href="index.html" class="tool-button">‹ Book hub</a>
+ <a href="index.html?v=20261228-5" class="tool-button">‹ Book hub</a>
  <button class="tool-button" data-fullscreen type="button">Full screen</button>
  <label class="volume">Music <input type="range" min="0" max="100" value="38" id="music-volume" aria-label="Music volume"></label>
  <label class="volume">Effects <input type="range" min="0" max="100" value="65" id="effect-volume" aria-label="Effects volume"></label>
  <button class="tool-button" id="mute" type="button" aria-pressed="false">Sound on</button>
+ <button class="tool-button" id="pause-game" type="button" hidden>Pause</button>
  <button class="tool-button" id="restart" type="button" hidden>Restart</button>
  </nav>
 </header>

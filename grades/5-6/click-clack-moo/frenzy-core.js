@@ -19,159 +19,161 @@ const koCount=(k,n)=>koItem(k)+(n===1?' 하나': ' '+n+'개');
 const objectParticle=s=>s+((s.charCodeAt(s.length-1)-0xac00)%28?'을':'를');
 const koAnimalCount=(k,n)=>koItem(k)+' '+n+'마리';
 
-const LEVELS={easy:1,medium:2,hard:3};
-const SCHEDULE=['move','deliver','switch','sort','queue','sequence','count','share'];
+// A task contains independent instruction lines, each linked to its own actions.
+// The same score always selects the same family/complexity, with different nouns
+// and permutations per team. A fresh heat replaces unfinished tasks, not scores.
+const LEVELS=5, MODES={1:2,2:4,3:6}, SCHEDULE=['move','touch','give','switch','collect','count','position','sort','sequence','match','queue','mixed'];
 function rng(seed){let x=(seed>>>0)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};}
 function shuffled(list,r){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function join(a){return a.length===0?'':a.length===1?a[0]:a.length===2?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];}
-function sentence(s){return s.charAt(0).toUpperCase()+s.slice(1)+'.';}
-function amount(key,n){if(n===1&&key==='hay')return 'some hay';if(n===1&&key==='papers')return 'a piece of paper';return n===1?('a'+(/^[aeiou]/.test(names[key])?'n':'')+' '+names[key]):(['','one','two','three','four','five','six'][n]||n)+' '+plural[key];}
-function place(s){return 'the '+s.toLowerCase();}
-function putPrep(label){return /basket|shed|case|cabinet|tray|cart|box|cupboard/i.test(label)?' in ':' on ';}
-function buildTask(stageIndex,difficulty,attempt,seed,team=0,forcedKind=null){
- const stage=STAGES[stageIndex],level=Math.min(3,(LEVELS[difficulty]||2));
- // Same objective family and number of actions at the same index for every team,
- // but independent, deterministic shuffles of the animals, objects and locations.
- const kind=forcedKind||SCHEDULE[(attempt+(seed>>>0)%SCHEDULE.length)%SCHEDULE.length];
- const r=rng((seed>>>0) ^ Math.imul(attempt+1,0x9e3779b1) ^ Math.imul(stageIndex+1,0x85ebca6b) ^ Math.imul(team+1,0xc2b2ae35));
- const animals=shuffled(ANIMALS,r),items=shuffled(stage.items,r),places=shuffled(stage.places,r);
- if(stageIndex===0&&(kind==='deliver'||kind==='share')){const k=items.indexOf('watering');items.push(...items.splice(k,1));}
- let pieces=[],targets=[],needs=[],switches=[],landmarks=[],instructions=[],instructionsKo=[],sequence=false;
- let count=0;
- const say=(en,ko)=>{instructions.push(sentence(en));instructionsKo.push(ko);};
- const verb=attempt%2?'Put':'Move';
- const piece=(key,n=1)=>{for(let k=0;k<n;k++)pieces.push({id:'p'+count++,key});};
- const target=(id,label,actor=null)=>targets.push({id,label,actor});
- const need=(key,to,n=1)=>needs.push({key,to,count:n});
- const actorTargets=()=>{shuffled(ANIMALS,r).forEach(a=>target('a-'+a,names[a],a));};
- if(kind==='move'){
-  places.slice(0,3).forEach((p,i)=>target('z'+i,p));
-  animals.forEach(a=>piece(a));
-  for(let i=0;i<level;i++){need(animals[i],'z'+i);say(verb+' the '+animals[i]+' '+(verb==='Put'?'in ':'to ')+place(places[i]),objectParticle(koItem(animals[i]))+' '+koPlace(places[i])+'에 옮기세요.');}
- }else if(kind==='deliver'){
-  actorTargets();
-  for(let i=0;i<level;i++){piece(items[i]);need(items[i],'a-'+animals[i]);say(attempt%2?'Give '+amount(items[i],1)+' to the '+animals[i]:'Give the '+animals[i]+' '+amount(items[i],1),koItem(animals[i])+'에게 '+koItem(items[i])+' 하나를 주세요.');}
-  items.slice(level,Math.min(5,level+2)).forEach(k=>piece(k));
+const rotate=(a,n)=>a.map((_,i)=>a[(i+n)%a.length]);
+const levelOf=score=>Math.min(5,1+Math.floor(score/5));
+const stageOf=level=>Math.min(3,level-1);
+const amount=(k,n)=>n===1?(k==='hay'?'some hay':k==='papers'?'a piece of paper':(/^[aeiou]/.test(names[k])?'an ':'a ')+names[k]):(['','one','two','three','four'][n]||n)+' '+plural[k];
+const the=k=>'the '+names[k];
+const preposition=label=>/desk|table|shelf|stage/i.test(label)?'on':'in';
+const hint=(...words)=>[...new Set(words.filter(Boolean))].join(' · ');
+function buildTask(level,score,seed,team=0,variant=0,forcedKind=null){
+ level=Math.max(1,Math.min(5,level));const stageIndex=stageOf(level),stage=STAGES[stageIndex];
+ const pool=level===1?['move','touch','give','switch','collect','sort']:level===2?['count','position','queue','match','move','touch','give','switch','collect','sort']:SCHEDULE;
+ const kind=forcedKind||pool[(score+(seed>>>0)%pool.length)%pool.length];
+ const common=rng((seed>>>0)^Math.imul(score+1,0x9e3779b1)^Math.imul(variant+1,0x85ebca6b));
+ const r=rng((seed>>>0)^Math.imul(score+1,0x85ebca6b)^Math.imul(variant+1,0x9e3779b1)^Math.imul(team+1,0xc2b2ae35));
+ const animals=rotate(shuffled(ANIMALS,common),team%4);
+ const items=rotate(shuffled(stage.items,common),team%5);
+ const places=rotate(shuffled(stage.places,common),team%4);
+ const n=[0,1,2,2,3,4][level],pieces=[],targets=[],switches=[],steps=[];
+ const addPiece=(key,count=1)=>{for(let j=0;j<count;j++)pieces.push({id:'p'+pieces.length,key,used:false});};
+ const zone=(id,label,extra={})=>{if(!targets.some(z=>z.id===id))targets.push({id,label,...extra});return id;};
+ const action=(kind,key,to=null,left=1)=>({kind,key,to,left,total:left});
+ const say=(text,ko,actions)=>steps.push({id:'st'+steps.length,text:text+'.',hint:ko,actions});
+ const actors=()=>animals.forEach(a=>zone('a-'+a,names[a],{actor:a}));
+ const destinations=()=>places.forEach((p,i)=>zone('z'+i,p));
+ const addSwitch=(s,i,required)=>{const initial=(i+score+team+variant)%2===0,id='s'+i,verb=initial?s.offVerb:s.onVerb;
+ switches.push({...s,id,value:initial,initial,required,done:false});return {id,verb};};
+ const deliver=(k,a)=>{addPiece(k);say('Give '+amount(k,1)+' to '+the(a),hint(koItem(k),koItem(a),'give: 주기'),[action('drop',k,'a-'+a)]);};
+ let sequence=false;
+ if(kind==='touch'){
+  animals.forEach(a=>addPiece(a));items.slice(0,2).forEach(k=>addPiece(k));
+  for(let i=0;i<n;i++){const k=animals[i];say('Touch '+the(k),hint(koItem(k),'touch: 누르기'),[action('tap',k)]);}
+ }else if(kind==='move'){
+  destinations();animals.forEach(a=>addPiece(a));
+  for(let i=0;i<n;i++)say('Move '+the(animals[i])+' to the '+places[i].toLowerCase(),hint(koItem(animals[i]),koPlace(places[i]),'move: 옮기기'),[action('drop',animals[i],'z'+i)]);
+ }else if(kind==='give'||kind==='match'){
+  actors();
+  // Semantic farm matching; other scenes use the supplied items.
+  const foods={cow:'hay',pig:'carrot',sheep:'hay',duck:'corn'};
+  const keys=kind==='match'&&stageIndex===0?animals.map(a=>foods[a]):items;
+  for(let i=0;i<n;i++)deliver(keys[i],animals[i]);
+  const decoy=items.find(k=>!keys.slice(0,n).includes(k));if(decoy)addPiece(decoy);
  }else if(kind==='switch'){
-  const order=shuffled(stage.switches,r);
-  order.forEach((s,i)=>{const initial=r()<.5,required=i<level+1;switches.push({...s,id:'s'+i,initial,value:initial,required});if(required){const v=initial?s.offVerb:s.onVerb;say(v+' the '+s.name.toLowerCase(),objectParticle(koPlace(s.name))+' '+({'Open':'여세요.','Close':'닫으세요.','Turn on':'켜세요.','Turn off':'끄세요.'}[v]));}});
-  switches=shuffled(switches,r);
+  const order=rotate(stage.switches,team%4);
+  order.forEach((s,i)=>{const {id,verb}=addSwitch(s,i,i<n);
+   if(i<n)say(verb+' the '+s.name.toLowerCase(),hint(koPlace(s.name),({'Open':'open: 열기','Close':'close: 닫기','Turn on':'turn on: 켜기','Turn off':'turn off: 끄기'})[verb]),[action('switch',id)]);
+  });
+ }else if(kind==='collect'||kind==='count'){
+  const count=level>=3?3:2;
+  const collection=kind==='collect'?stage.collection:places[0];
+  zone('z0',collection);zone('z1',kind==='collect'?stage.sort[0]:places[1]);
+  const keys=kind==='collect'?items:animals;
+  // Counts are equal across teams, with manageable sprite counts.
+  addPiece(keys[0],count);
+  say((kind==='count'?'Move ':'Put ')+amount(keys[0],count)+(kind==='count'?' to the ':' '+preposition(collection)+' the ')+collection.toLowerCase(),hint(koItem(keys[0]),koPlace(collection)),[action('drop',keys[0],'z0',count)]);
+  for(let i=1;i<n;i++){addPiece(keys[i]);say((kind==='count'?'Move ':'Put ')+the(keys[i])+(kind==='count'?' to the ':' '+preposition(collection)+' the ')+collection.toLowerCase(),hint(koItem(keys[i]),koPlace(collection)),[action('drop',keys[i],'z0')]);}
+  if(n<keys.length)addPiece(keys[n]);
+ }else if(kind==='position'){
+  // Fixed visible reference animals flanking three slots.
+  const a=animals[0],b=animals[1];
+  zone('left','Left of '+a,{relation:true,ref:a,side:'left'});
+  zone('middle','Between',{relation:true,ref:a,ref2:b,side:'middle'});
+  zone('right','Right of '+b,{relation:true,ref:b,side:'right'});
+  const choices=[{id:'left',txt:'to the left of '+the(a),ko:'left: 왼쪽'},{id:'middle',txt:'between '+the(a)+' and '+the(b),ko:'between: 사이'},{id:'right',txt:'to the right of '+the(b),ko:'right: 오른쪽'}];
+  const order=rotate(choices,team%3),keys=animals.slice(2).concat(items.slice(0,2));
+  for(let i=0;i<n;i++){const k=keys[i],c=order[i%3];addPiece(k);say('Put '+the(k)+' '+c.txt,hint(koItem(k),c.ko,koItem(a),koItem(b)),[action('drop',k,c.id)]);}
  }else if(kind==='sort'){
-  stage.sort.forEach((name,i)=>target('z'+i,name));
-  const selected=stage.sortGroups.map(g=>shuffled(g,r));
-  // One from each group plus a second/third object from the larger group.
-  const keys=[selected[0][0],selected[1][0]];
-  const rest=items.filter(k=>!keys.includes(k));
-  keys.push(...rest.slice(0,level-1));
-  keys.forEach(k=>{piece(k);const g=stage.sortGroups[0].includes(k)?0:1;need(k,'z'+g);});
-  for(let i=0;i<2;i++){const group=keys.filter(k=>stage.sortGroups[i].includes(k));say('Put '+join(group.map(k=>'the '+names[k]))+putPrep(stage.sort[i])+place(stage.sort[i]),objectParticle(group.map(koItem).join(', '))+' '+koPlace(stage.sort[i])+'에 넣으세요.');}
-  items.filter(k=>!keys.includes(k)).slice(0,1).forEach(k=>piece(k));
+  stage.sort.forEach((label,i)=>zone('z'+i,label));
+  const keys=[...rotate(stage.sortGroups[0],team%stage.sortGroups[0].length).slice(0,1),...rotate(stage.sortGroups[1],team%stage.sortGroups[1].length).slice(0,1)];
+  keys.push(...items.filter(k=>!keys.includes(k)));
+  for(let i=0;i<n;i++){const k=keys[i],z=stage.sortGroups[0].includes(k)?0:1;addPiece(k);say('Put '+the(k)+' '+preposition(stage.sort[z])+' the '+stage.sort[z].toLowerCase(),hint(koItem(k),koPlace(stage.sort[z])),[action('drop',k,'z'+z)]);}
+  if(n<keys.length)addPiece(keys[n]);
  }else if(kind==='queue'){
-  const ordinals=['1st','2nd','3rd','4th'];
-  ['1st','2nd','3rd','4th'].forEach((label,i)=>target('z'+i,label));
-  const order=shuffled([0,1,2,3],r);
-  animals.forEach(a=>piece(a));
-  for(let i=0;i<level;i++){
-    need(animals[i],'z'+order[i]);
-    say(attempt%2?'The '+animals[i]+' goes in '+ordinals[order[i]]+' place':'Put the '+animals[i]+' in '+ordinals[order[i]]+' place',objectParticle(koItem(animals[i]))+' '+(order[i]+1)+'번째 자리에 놓으세요.');
-  }
+  const ord=['1st','2nd','3rd','4th'];ord.forEach((label,i)=>zone('z'+i,label,{number:i+1}));
+  const order=rotate([0,1,2,3],(team+score)%4);animals.forEach(a=>addPiece(a));
+  for(let i=0;i<n;i++)say('Put '+the(animals[i])+' in '+ord[order[i]]+' place',hint(koItem(animals[i]),(order[i]+1)+'번째'),[action('drop',animals[i],'z'+order[i])]);
  }else if(kind==='sequence'){
-  const n=level+1;target('z0',stage.collection);target('z1',stage.sort[0]);
-  items.forEach(k=>piece(k));
-  sequence=true;
-  const labels=[];
-  for(let i=0;i<n;i++){need(items[i],'z0');labels.push((i===0?'First':i===n-1?'Finally':'Then')+' put the '+names[items[i]]+putPrep(stage.collection)+place(stage.collection));instructionsKo.push((i===0?'먼저 ':i===n-1?'마지막으로 ':'다음으로 ')+objectParticle(koItem(items[i]))+' '+koPlace(stage.collection)+'에 놓으세요.');}
-  instructions=labels.map(sentence);
- }else if(kind==='count'){
-  places.slice(0,3).forEach((p,i)=>target('z'+i,p));
-  let n=level===3?3:2;piece(animals[0],n);need(animals[0],'z0',n);
-  say((attempt%2?'Take ':'Move ')+amount(animals[0],n)+' to '+place(places[0]),koAnimalCount(animals[0],n)+'를 '+koPlace(places[0])+'에 옮기세요.');
-  if(level>1){piece(animals[1],2);need(animals[1],'z1',2);say('Move '+amount(animals[1],2)+' to '+place(places[1]),koAnimalCount(animals[1],2)+'를 '+koPlace(places[1])+'에 옮기세요.');}
-  piece(animals[2]);piece(animals[3]);
- }else if(kind==='share'){
-  actorTargets();
-  const n=level===1?2:level===2?3:4;
-  const recipients=level===3?animals:animals.slice(0,n);
-  const key=stage.id==='government'?(['blanket','ballot'][(team+attempt+seed)%2]):items[0];
-  piece(key,n);recipients.forEach(a=>need(key,'a-'+a));
-  if(n===4)say('Give each animal '+amount(key,1),'모든 동물에게 '+koItem(key)+' 하나씩 주세요.');
-  else recipients.forEach(a=>say('Give the '+a+' '+amount(key,1),koItem(a)+'에게 '+koItem(key)+' 하나 주세요.'));
-  piece(items.find(k=>k!==key));
+  sequence=true;zone('z0',stage.collection);zone('z1',stage.sort[0]);items.forEach(k=>addPiece(k));
+  for(let i=0;i<n;i++){const lead=i===0?'First':i===n-1?'Finally':'Then';say(lead+', put '+the(items[i])+' '+preposition(stage.collection)+' the '+stage.collection.toLowerCase(),hint(koItem(items[i]),koPlace(stage.collection),lead==='First'?'먼저':lead==='Finally'?'마지막으로':'그다음'),[action('drop',items[i],'z0')]);}
+ }else if(kind==='mixed'){
+  sequence=true;if(n>1){places.slice(0,Math.max(2,n-1)).forEach((p,i)=>zone('z'+i,p));animals.forEach(a=>addPiece(a));}
+  const s=stage.switches[team%stage.switches.length];
+  const id='s0';switches.push({...s,id,initial:false,value:false,required:true,done:false});
+  say(s.onVerb+' the '+s.name.toLowerCase(),hint(koPlace(s.name),s.icon==='gate'?'open: 열기':'turn on: 켜기'),[action('switch',id)]);
+  for(let i=1;i<n;i++)say('Then move '+the(animals[i-1])+' to the '+places[i-1].toLowerCase(),hint(koItem(animals[i-1]),koPlace(places[i-1])),[action('drop',animals[i-1],'z'+(i-1))]);
  }
- pieces=shuffled(pieces,r);
- return {stage:stageIndex,kind,instructions,instructionsKo,pieces,targets,switches,landmarks,needs,sequence,placed:[],solved:false};
+ return {stage:stageIndex,level,kind,steps,pieces:shuffled(pieces,r),targets,switches,sequence,placed:[],solved:false};
 }
-function remaining(task,need){return need.count-task.placed.filter(p=>p.key===need.key&&p.target===need.to).length;}
-function totalActions(task){return task.kind==='switch'?task.switches.filter(s=>s.required).length:task.needs.reduce((a,n)=>a+n.count,0);}
-function completedActions(task){return task.kind==='switch'?task.switches.filter(s=>s.required&&s.value!==s.initial).length:task.placed.length;}
-function drop(task,pieceId,targetId){
- if(task.solved)return {status:'ignored'};
- const p=task.pieces.find(x=>x.id===pieceId);
- if(!p||task.placed.some(x=>x.id===pieceId)||!task.targets.some(t=>t.id===targetId))return {status:'ignored'};
- let need=task.sequence?task.needs.find(n=>remaining(task,n)>0):task.needs.find(n=>n.key===p.key&&n.to===targetId&&remaining(task,n)>0);
- if(!need||need.key!==p.key||need.to!==targetId)return {status:'wrong'};
- task.placed.push({id:p.id,key:p.key,target:targetId});
- task.solved=completedActions(task)===totalActions(task);
- return {status:'ok',complete:task.solved};
+const pending=t=>t.steps.filter(s=>s.actions.some(a=>a.left>0));
+const totalActions=t=>t.steps.reduce((n,s)=>n+s.actions.reduce((x,a)=>x+a.total,0),0);
+const completedActions=t=>totalActions(t)-t.steps.reduce((n,s)=>n+s.actions.reduce((x,a)=>x+a.left,0),0);
+function apply(t,kind,id,target=null){
+ if(t.solved)return {status:'ignored'};
+ const p=kind!=='switch'?t.pieces.find(x=>x.id===id):null,s=kind==='switch'?t.switches.find(x=>x.id===id):null;
+ if(kind==='switch'?(!s||s.done):(!p||p.used))return {status:'ignored'};
+ if(kind==='drop'&&!t.targets.some(z=>z.id===target))return {status:'ignored'};
+ const lines=pending(t),allowed=t.sequence?lines.slice(0,1):lines;
+ const a=allowed.flatMap(l=>l.actions).find(a=>a.left>0&&a.kind===kind&&a.key===(s?s.id:p.key)&&(kind!=='drop'||a.to===target));
+ if(!a)return {status:'wrong'};
+ a.left--;
+ if(s){s.value=!s.value;s.done=true;}else{p.used=true;if(kind==='drop')t.placed.push({id:p.id,key:p.key,target});}
+ t.solved=pending(t).length===0;
+ return {status:'ok',complete:t.solved};
 }
-function toggle(task,id){
- if(task.solved||task.kind!=='switch')return {status:'ignored'};
- const s=task.switches.find(x=>x.id===id);
- if(!s)return {status:'ignored'};
- if(!s.required)return {status:'wrong'};
- if(s.value!==s.initial)return {status:'ignored'};
- s.value=!s.value;task.solved=completedActions(task)===totalActions(task);
- return {status:'ok',complete:task.solved};
-}
+const drop=(t,p,z)=>apply(t,'drop',p,z),tap=(t,p)=>apply(t,'tap',p),toggle=(t,s)=>apply(t,'switch',s);
+function newTask(g,t){t.task=buildTask(t.level,t.score,g.seed,t.slot??t.id,t.variant);return t.task;}
 function game(options={}){
- const num=[1,2,3,4,5,6].includes(+options.teams)?+options.teams:2;
- const duration=[30,60,90,120].includes(+options.duration)?+options.duration:60;
- const rounds=[1,3,5].includes(+options.rounds)?+options.rounds:3;
- const difficulty=LEVELS[options.difficulty]?options.difficulty:'medium';
+ const mode=[1,2,3].includes(+options.mode)?+options.mode:1,duration=+options.duration===60?60:30,rounds=[1,3,5].includes(+options.rounds)?+options.rounds:3;
  const seed=options.seed===undefined?Math.floor(Math.random()*4294967296):options.seed>>>0;
- const g={num,duration,rounds,difficulty,seed,round:1,active:0,ended:false,teams:[]};
- for(let i=0;i<num;i++){g.teams.push({id:i,stage:0,score:0,attempts:[0,0,0,0],task:buildTask(0,difficulty,0,seed,i)});}
- return g;
+ const g={mode,num:MODES[mode],duration,rounds,seed,round:1,heat:0,ended:false,teams:[],heats:[]};
+ for(let i=0;i<g.num;i++){const t={id:i,score:0,level:1,stage:0,variant:0,task:null,remaining:duration*1000,state:'waiting',ready:false};newTask(g,t);g.teams.push(t);}
+ setHeats(g);return g;
 }
-function active(g){return g.teams[g.active];}
-function newTask(g,t){t.task=buildTask(t.stage,g.difficulty,t.attempts[t.stage],g.seed,t.id);return t.task;}
-function complete(g){
- const t=active(g);if(g.ended||!t.task.solved)return null;
- t.score++;t.attempts[t.stage]++;
- const advanced=t.stage<3&&t.score>=(t.stage+1)*5;
- if(advanced)t.stage++;
- newTask(g,t);
- return {advanced,stage:t.stage,score:t.score};
-}
-function skip(g){const t=active(g);if(g.ended)return;t.attempts[t.stage]++;newTask(g,t);}
-function next(g){if(g.ended)return false;g.active++;if(g.active>=g.num){g.active=0;g.round++;}if(g.round>g.rounds){g.ended=true;g.round=g.rounds;return false;}return true;}
-function ranking(g){return g.teams.slice().sort((a,b)=>b.score-a.score||a.id-b.id);}
-// Board geometry in percentage units. The centre lane (35%–65%) is
-// reserved for the typewriter and paper; only held objects may cross it.
-function flankLayout(n,kind){
- const rects=[];
- const counts=[Math.ceil(n/2),Math.floor(n/2)];
- for(let side=0;side<2;side++){
-  const count=counts[side],start=side===0?2:67,span=31;
-  if(!count)continue;
-  if(kind==='piece'&&n>4){
-   const rows=Math.ceil(count/2);
-   for(let row=0;row<rows;row++){
-    const cols=Math.min(2,count-row*2);
-    const y=rows===1?74:63.5+row*23;
-    for(let i=0;i<cols;i++){
-     const x=start+span*(i+.5)/cols;
-     rects.push([x,y,Math.min(14,span/cols-1.8),21]);
-    }
-   }
-  }else{
-   const w=Math.min(kind==='zone'&&count===1?22:14,span/count-1.8);
-   const y=kind==='zone'?26:kind==='switch'?52:75;
-   const h=kind==='zone'?43:kind==='switch'?68:35;
-   for(let i=0;i<count;i++)rects.push([start+span*(i+.5)/count,y,w,h]);
-  }
+function setHeats(g){
+ const ids=g.teams.map(t=>t.id);
+ let order=g.round===1?ids:shuffled(ids,rng(g.seed^Math.imul(g.round,0x9e3779b1)));
+ const size=g.mode===3?3:2;
+ g.heats=[];for(let i=0;i<order.length;i+=size)g.heats.push(order.slice(i,i+size));
+ // Prevent identical consecutive matchup groups if possible.
+ if(g.round>1&&g.heats.length>1&&g.previousHeats&&g.heats.every(group=>g.previousHeats.some(old=>old.length===group.length&&old.every(id=>group.includes(id))))){
+  const a=g.heats[0],b=g.heats[1];[a[0],b[0]]=[b[0],a[0]];
  }
- return rects;
+ g.previousHeats=g.heats.map(a=>a.slice());
 }
-return {ANIMALS,STAGES,LEVELS,SCHEDULE,names,plural,buildTask,flankLayout,remaining,totalActions,completedActions,drop,toggle,game,active,complete,skip,next,ranking};
+const active=g=>g.heats[g.heat].map(id=>g.teams[id]);
+function startHeat(g){
+ if(g.ended||active(g).some(t=>t.state==='playing'))return false;
+ for(const [slot,t] of active(g).entries()){t.slot=slot;t.remaining=g.duration*1000;t.state='playing';t.ready=false;newTask(g,t);}
+ return true;
+}
+function complete(g,t){
+ if(g.ended||t.state!=='playing'||!t.task.solved)return null;
+ const before=t.level;t.score++;t.level=levelOf(t.score);t.stage=stageOf(t.level);t.variant=0;newTask(g,t);return {advanced:before!==t.level,level:t.level,score:t.score};
+}
+function lock(t){if(t.state!=='playing')return false;t.remaining=0;t.state='sleeping';t.ready=false;t.variant++;return true;}
+function tick(t,elapsed){if(t.state!=='playing')return false;t.remaining=Math.max(0,t.remaining-Math.max(0,elapsed));return t.remaining===0?lock(t):false;}
+const penalty=t=>tick(t,2000);
+function ready(g,t){if(g.ended||!active(g).includes(t)||t.state!=='sleeping')return false;t.ready=true;return true;}
+const allReady=g=>active(g).every(t=>t.state==='sleeping'&&t.ready);
+function upcoming(g){
+ if(g.heat+1<g.heats.length)return g.heats[g.heat+1].slice();
+ if(g.round>=g.rounds)return [];
+ const preview={...g,round:g.round+1};setHeats(preview);return preview.heats[0].slice();
+}
+function next(g){
+ if(g.ended||!allReady(g))return false;
+ for(const t of active(g)){t.state='waiting';t.ready=false;}
+ g.heat++;
+ if(g.heat>=g.heats.length){g.heat=0;if(g.round>=g.rounds){g.ended=true;return false;}g.round++;setHeats(g);}
+ return true;
+}
+const ranking=g=>g.teams.slice().sort((a,b)=>b.score-a.score||a.id-b.id);
+return {ANIMALS,STAGES,LEVELS,MODES,SCHEDULE,names,plural,buildTask,pending,totalActions,completedActions,drop,tap,toggle,game,active,startHeat,complete,lock,tick,penalty,ready,allReady,upcoming,next,ranking,levelOf,stageOf};
 });

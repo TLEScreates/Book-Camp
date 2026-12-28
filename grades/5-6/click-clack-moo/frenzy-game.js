@@ -12,7 +12,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const img=(key,alt='',cls='')=>'<img '+(cls?'class="'+cls+'" ':'')+'src="'+ASSET+key+'.webp'+VERSION+'" alt="'+esc(alt)+'" draggable="false">';
 const scene=i=>ASSET+stages[i].id+'-scene.webp'+VERSION;
 function sprite(key,stage){return animal.includes(key)?stages[stage].id+'-'+key:key;}
-function teamName(t){return match&&match.num===1?'Player':'Team '+(t.id+1);}
+function teamName(t){return 'Team '+(t.id+1);}
 const read=(key,defaultValue)=>{try{return localStorage.getItem('frenzy-'+key)??defaultValue;}catch{return defaultValue;}};
 const write=(key,value)=>{try{localStorage.setItem('frenzy-'+key,String(value));}catch{}};
 const song=new Audio();song.loop=true;song.preload='none';
@@ -48,275 +48,268 @@ $('#music-volume').addEventListener('input',e=>{musicVolume=+e.target.value;writ
 $('#effect-volume').addEventListener('input',e=>{effectVolume=+e.target.value;write('effects',effectVolume);});
 $('#mute').addEventListener('click',()=>{muted=!muted;write('muted',muted);syncSound();});
 syncSound();
-let options={teams:2,duration:60,rounds:3,difficulty:'medium'},match=null,mode='setup',phase='setup',practiceTask=null,practiceIndex=0,board=null,task=null;
-let leftMs=0,deadline=0,timer=null,transitionTimer=null,feedbackTimer=null,generation=0;
-const pointers=new Map(),locks=new Set();let selected=null;
-function setStage(i){document.body.dataset.stage=stages[i].id;}
-function announceText(s){announce.textContent=s;}
-function selectGroups(){
- const groups=[['teams','Players / teams',[[1,'Solo'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']]],['duration','Time per turn',[[30,'30 sec'],[60,'60 sec'],[90,'90 sec'],[120,'120 sec']]],['rounds','Rounds',[[1,'1','Quick'],[3,'3','Normal'],[5,'5','Long']]],['difficulty','Difficulty',[['easy','Easy'],['medium','Medium'],['hard','Hard']]]];
- return groups.map(([key,label,opts])=>'<section class="setting"><span class="setting-label" id="label-'+key+'">'+label+'</span><div role="group" aria-labelledby="label-'+key+'" class="setting-options" style="--n:'+opts.length+'">'+opts.map(([v,text,sub])=>'<button type="button" class="setting-option" data-setting="'+key+'" data-value="'+v+'" aria-pressed="'+(options[key]===v)+'">'+text+(sub?'<small>'+sub+'</small>':'')+'</button>').join('')+'</div></section>').join('');
-}
-function setup(){
- haltClock();clearTransition();cancelDrags();hideModal();if(musicStarted)music(0);mode='setup';phase='setup';match=null;task=null;board=null;setStage(0);
- $('#restart').hidden=true;
- app.innerHTML='<div class="frz-setup-wrap"><section class="frz-setup-art"><div class="frz-setup-title"><h1>Farmyard<br>Frenzy</h1><p>Read the instructions. Work together. Build a fair world for the animals!</p></div><div class="frz-setup-cast">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><div class="frz-setup-eras">'+stages.map((s,i)=>'<div class="frz-setup-era"><img src="'+scene(i)+'" alt=""><strong>'+s.short+'</strong></div>').join('')+'</div></section><section class="frz-setup-panel"><h2>Get ready to work!</h2>'+selectGroups()+'<div class="frz-setup-actions"><button class="primary" id="start">Start game →</button></div></section></div>';
- app.querySelectorAll('[data-setting]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.setting;options[k]=k==='difficulty'?b.dataset.value:+b.dataset.value;app.querySelectorAll('[data-setting="'+k+'"]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));}));
- $('#start').addEventListener('click',startMatch);
-}
-function modal(html,handlers={},cls=''){
- overlay.hidden=false;overlay.innerHTML='<section class="modal '+cls+'" role="dialog" aria-modal="true" aria-label="Farmyard Frenzy">'+html+'</section>';overlay.querySelectorAll('[data-modal]').forEach(b=>b.addEventListener('click',handlers[b.dataset.modal]||(()=>{})));
- const first=overlay.querySelector('button');if(first)first.focus({preventScroll:true});
+let options={mode:1,duration:30,rounds:3},match=null,phase='setup',practice=false,practiceIndex=0,lanes=[],clock=null,countdown=null,lastTick=0,pausedFrom=null;
+const practiceKinds=['move','touch','give','switch','position','sequence','mixed'];
+const ko=(en,k)=>esc(en)+'<span lang="ko" class="camp-translation">'+esc(k)+'</span>';
+function modal(html,handlers={}){
+ overlay.hidden=false;overlay.innerHTML='<section class="modal" role="dialog" aria-modal="true">'+html+'</section>';
+ overlay.querySelectorAll('[data-modal]').forEach(b=>b.addEventListener('click',handlers[b.dataset.modal]||(()=>{})));
+ overlay.querySelector('button')?.focus({preventScroll:true});
 }
 function hideModal(){overlay.hidden=true;overlay.innerHTML='';}
-function clearTransition(){if(transitionTimer!==null){clearTimeout(transitionTimer);transitionTimer=null;}}
-const practiceKinds=['move','deliver','queue','switch'];
-function renderPractice(){
- clearTransition();cancelDrags();hideModal();mode='tutorial';phase='playing';setStage(0);
- practiceTask=C.buildTask(0,practiceIndex===1?'medium':'easy',practiceIndex,1501,0,practiceKinds[practiceIndex]);
- app.innerHTML='<div class="play-layout"><div class="practice-title"><b>Practice '+(practiceIndex+1)+' / '+practiceKinds.length+'</b><span>'+['Drag an animal','Work with a partner','Line up the animals','Tap a switch'][practiceIndex]+'</span><button class="secondary" id="exit-practice">Exit practice</button></div>'+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Practice play area"></div></div><div class="action-bar"><span class="action-help">'+['Drag or tap to place.','Two people can drag at once.','Use the numbered spots.','Tap to change the switch.'][practiceIndex]+'</span><div class="action-buttons"><button class="secondary" id="practice-skip">Skip practice →</button></div></div></div>';
- $('#exit-practice').addEventListener('click',setup);$('#practice-skip').addEventListener('click',nextPractice);
- board=$('#board');bindBoard();renderTask(practiceTask);
+function stopClock(){if(clock!==null)clearInterval(clock);clock=null;if(countdown!==null)clearTimeout(countdown);countdown=null;}
+function clearLanes(){lanes.forEach(l=>cancelDrags(l));lanes=[];}
+function settingsHTML(){
+ const groups=[['mode','Game mode','게임 방식',[[1,'1v1','2 teams / 2 lanes'],[2,'2v2','4 teams / 2 lanes'],[3,'3v3','6 teams / 3 lanes']]],['duration','Time per heat','한 차례 시간',[[30,'30 sec'],[60,'60 sec']]],['rounds','Rounds','라운드 수',[[1,'1'],[3,'3'],[5,'5']]]];
+ return groups.map(([key,label,k,opts])=>'<section class="setting"><span class="setting-label">'+ko(label,k)+'</span><div class="setting-options" style="--n:'+opts.length+'">'+opts.map(([v,txt,sub])=>'<button type="button" class="setting-option" data-setting="'+key+'" data-value="'+v+'" aria-pressed="'+(options[key]===v)+'">'+txt+(sub?'<small>'+sub+'</small>':'')+'</button>').join('')+'</div></section>').join('');
+}
+function setup(){
+ stopClock();clearLanes();hideModal();practice=false;match=null;phase='setup';
+ $('#restart').hidden=true;$('#pause-game').hidden=true;document.body.dataset.stage='farm';
+ if(musicStarted)music(0);
+ app.innerHTML='<div class="frz-setup-wrap"><section class="frz-setup-art"><div class="frz-setup-title"><h1>Farmyard<br>Frenzy</h1><p>'+ko('Read the paper. Race the clock!','종이를 읽고 시간 안에 과제를 끝내요!')+'</p></div><div class="frz-setup-cast">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><div class="frz-setup-eras">'+stages.map((s,i)=>'<div class="frz-setup-era"><img src="'+scene(i)+'" alt=""><strong>'+ko(s.short,s.ko)+'</strong></div>').join('')+'</div></section><section class="frz-setup-panel"><h2>'+ko('Get ready to work!','게임 준비!')+'</h2>'+settingsHTML()+'<p class="setup-note">'+ko('One player per team at the board. Every team plays once per round.','팀마다 한 명씩 나와요. 라운드마다 모든 팀이 한 번씩 게임해요.')+'</p><div class="frz-setup-actions"><button class="primary" id="start">'+ko('Start game →','게임 시작')+'</button><a class="secondary" href="how-to-play.html?v=20261228-5">'+ko('How to play','게임 방법')+'</a></div></section></div>';
+ app.querySelectorAll('[data-setting]').forEach(b=>b.addEventListener('click',()=>{options[b.dataset.setting]=+b.dataset.value;app.querySelectorAll('[data-setting="'+b.dataset.setting+'"]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));}));
+ $('#start').addEventListener('click',()=>{match=C.game(options);practice=false;prepareHeat();});
+}
+function laneMarkup(t){
+ return '<section class="farm-lane" data-lane="'+t.id+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'"><div class="lane-heading"><strong>'+esc(practice?'Practice':teamName(t))+'</strong><span class="lane-score">0 pts</span><span class="lane-clock" aria-label="Time remaining">30s</span></div><div class="lane-progress"><div class="lane-stage"></div><div class="lane-meter"><i></i></div></div><div class="lane-field" role="group" aria-label="'+esc(teamName(t))+' play area"><div class="lane-targets"></div><div class="lane-pieces"></div><div class="lane-feedback" aria-live="polite"></div><div class="lane-lock" hidden></div></div><div class="typewriter-dock"><div class="writer-paper"><div class="paper-heading"><span>TO DO</span><span class="paper-checks"></span></div><div class="instructions"></div></div>'+img('typewriter','','writer-machine')+'</div></section>';
+}
+function drawMatchBar(){
+ if(practice)return;
+ $('#match-info').textContent='Round '+match.round+' / '+match.rounds+' · Heat '+(match.heat+1)+' / '+match.heats.length;
+ $('#team-scores').innerHTML=match.teams.map(t=>'<span class="mini-score '+(C.active(match).includes(t)?'current':'')+'" style="--team:'+colors[t.id]+'">T'+(t.id+1)+' <b>'+t.score+'</b></span>').join('');
+}
+function makeLane(t){
+ const el=app.querySelector('[data-lane="'+t.id+'"]'),q=s=>el.querySelector(s);
+ const l={t,el,field:q('.lane-field'),targets:q('.lane-targets'),pieces:q('.lane-pieces'),paper:q('.instructions'),checks:q('.paper-checks'),status:q('.lane-feedback'),lock:q('.lane-lock'),clock:q('.lane-clock'),score:q('.lane-score'),stage:q('.lane-stage'),meter:q('.lane-meter i'),pointers:new Map(),locks:new Set(),selected:null,generation:0,feedbackToken:0};
+ bindLane(l);renderTask(l);return l;
+}
+function prepareHeat(){
+ stopClock();clearLanes();hideModal();phase='countdown';$('#restart').hidden=false;$('#pause-game').hidden=false;$('#pause-game').textContent='Pause';
+ const ts=C.active(match);ts.forEach(t=>{t.remaining=match.duration*1000;});
+ app.innerHTML='<div class="multi-play"><div class="match-bar"><strong id="match-info"></strong><div id="team-scores"></div></div><div class="lane-grid" style="--lanes:'+ts.length+'">'+ts.map(laneMarkup).join('')+'</div></div>';
+ lanes=ts.map(makeLane);drawMatchBar();
+ // One existing soundtrack at a time. Pick the highest current scene at the
+ // start of a heat, never restart music when another lane advances.
+ music(Math.max(...ts.map(t=>t.stage)));
+ beginCountdown();
+}
+function beginCountdown(){
+ phase='countdown';let seconds=3;
+ const show=()=>{lanes.forEach(l=>showLock(l,'<div class="countdown-number">'+seconds+'</div><strong>'+ko('Get ready!','준비!')+'</strong>'));};
+ show();
+ const step=()=>{seconds--;if(seconds>0){show();countdown=setTimeout(step,1000);return;}countdown=null;C.startHeat(match);phase='playing';for(const l of lanes){l.lock.hidden=true;renderTask(l);}lastTick=performance.now();runClock();};
+ countdown=setTimeout(step,1000);
+}
+function showLock(l,html){l.lock.innerHTML=html;l.lock.hidden=false;}
+function practicePage(){
+ stopClock();clearLanes();hideModal();practice=true;phase='playing';$('#restart').hidden=true;$('#pause-game').hidden=true;
+ const kind=practiceKinds[practiceIndex],level=kind==='sequence'||kind==='mixed'?2:1;
+ const t={id:0,score:0,level,stage:C.stageOf(level),remaining:0,state:'playing',task:C.buildTask(level,practiceIndex,1501,0,0,kind)};
+ app.innerHTML='<div class="multi-play camp-always-ko"><div class="practice-title"><button class="secondary" id="exit-practice">'+ko('Exit practice','연습 종료')+'</button><button class="secondary" id="practice-skip">'+ko('Next practice →','다음 연습')+'</button><strong>Practice '+(practiceIndex+1)+' / '+practiceKinds.length+'</strong></div><div class="lane-grid practice-grid" style="--lanes:1">'+laneMarkup(t)+'</div></div>';
+ lanes=[makeLane(t)];$('#exit-practice').addEventListener('click',setup);$('#practice-skip').addEventListener('click',nextPractice);
 }
 function nextPractice(){
- cancelDrags();clearTransition();practiceIndex++;
- if(practiceIndex<practiceKinds.length){renderPractice();return;}
- phase='tutorial-done';
- modal('<div class="frz-setup-cast" style="height:150px">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><h2>You’re ready!</h2><p>Read carefully, share the screen and race the clock. Earn one point per completed task.</p><div class="modal-actions"><button class="secondary" data-modal="back">Game settings</button><button class="primary" data-modal="start">Start game →</button></div>',{back:setup,start:startMatch});
+ if(!practice)return;
+ if(++practiceIndex<practiceKinds.length){practicePage();return;}
+ phase='practice-end';modal('<h2>'+ko('You’re ready!','준비 완료!')+'</h2><p>'+ko('Now race another team.','이제 다른 팀과 대결해요.')+'</p><div class="modal-actions"><button class="primary" data-modal="back">'+ko('Game settings','게임 설정')+'</button></div>',{back:setup});
 }
-function startMatch(){
- cancelDrags();hideModal();clearTransition();mode='match';phase='ready';match=C.game(options);$('#restart').hidden=false;renderMatch();readyTurn();
-}
-function teamMarkup(t){return '<div class="team-score '+(t.id===match.active?'active':'')+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'" '+(t.id===match.active?'aria-current="true"':'')+'><div class="team-meta"><strong>'+teamName(t)+'</strong><span>'+stages[t.stage].short+'</span></div><b>'+t.score+'<small>pts</small></b></div>';}
-function drawScore(){
- if(mode!=='match'||!match)return;
- $('#match-round').innerHTML='Round '+match.round+' / '+match.rounds+'<small>'+esc(teamName(C.active(match)))+' · '+match.difficulty[0].toUpperCase()+match.difficulty.slice(1)+'</small>';
- $('#team-list').innerHTML=match.teams.map(teamMarkup).join('');
- const t=C.active(match);
- $('#era-trail').innerHTML=stages.map((stage,i)=>{const done=i<t.stage,current=i===t.stage;const n=done?5:current?Math.max(0,Math.min(5,t.score-i*5)):0;return '<div class="era '+(done?'done':current?'current':'future')+'" '+(current?'aria-current="step"':'')+'><img src="'+scene(i)+'" alt=""><div class="era-caption"><b>'+stage.short+(done?' ✓':'')+'</b><span class="era-progress" aria-label="'+n+' of 5 tasks">'+Array.from({length:5},(_,j)=>'<i class="'+(j<n?'filled':'')+'"></i>').join('')+'</span></div></div>';}).join('');
-}
-function taskMarkup(){return '<section class="typewriter-dock" aria-label="Typewriter instructions"><div class="writer-paper"><div class="instructions" id="instructions"></div><div class="task-meta"><span id="task-caption">Task</span><span class="task-checks" id="task-checks"></span></div></div>'+img('typewriter','','writer-machine')+'</section>';}
-function renderMatch(){
- cancelDrags();app.innerHTML='<div class="play-layout"><div class="match-top"><div class="match-round" id="match-round"></div><div class="team-list" style="--teams:'+match.num+'" id="team-list"></div></div><div class="progress-row"><div class="era-trail" id="era-trail" aria-label="Progress through the four locations"></div><div class="timer-group" id="timer-group"><span class="timer-text" id="timer-text">0:00</span><span class="timer-meter"><i id="timer-meter"></i></span></div></div>'+'<div class="board-wrap"><div class="board" id="board" role="group" aria-label="Play area"></div></div><div class="action-bar"><p class="action-help" id="action-help">Drag objects to the right place or tap to select and place.</p><div class="action-buttons"><button type="button" class="secondary" id="pause">Pause</button><button type="button" class="secondary" id="skip">Skip (−5s) →</button></div></div></div>';
- board=$('#board');bindBoard();$('#pause').addEventListener('click',pauseGame);$('#skip').addEventListener('click',skipTask);drawScore();renderTask(C.active(match).task);
-}
-function drawTaskProgress(){
- const all=C.totalActions(task),done=C.completedActions(task);
- $('#task-caption').textContent=task.sequence?'In order':all>1?'Work together':'Task';
- $('#task-checks').innerHTML=Array.from({length:all},(_,i)=>'<i class="'+(i<done?'done':'')+'"></i>').join('');
- $('#task-checks').setAttribute('aria-label',done+' of '+all+' actions completed');
-}
-function styleRect(x,y,w,h){return 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';}
-function zoneProps(t){return C.flankLayout(task.targets.length,'zone')[task.targets.indexOf(t)];}
-function zoneIcon(target){
- if(task.kind==='queue')return '<span class="queue-number">'+(task.targets.indexOf(target)+1)+'</span>';
- if(target.actor)return img(sprite(target.actor,task.stage),'','zone-icon');
- const key=placeKeys[target.label];
- if(key)return img(key,'','zone-icon');
- throw new Error('Missing destination artwork: '+target.label);
-}
-function zoneHTML(t){
- return '<button type="button" class="zone '+(t.actor?'actor':task.kind==='queue'?'queue-zone':'')+'" data-zone="'+t.id+'" aria-label="Place in '+esc(t.label)+'" style="'+styleRect(...zoneProps(t))+'">'+zoneIcon(t)+'<strong class="zone-label">'+esc(t.label)+'</strong><span class="zone-received"></span></button>';
-}
-function renderTask(t){
- cancelDrags();generation++;clearTimeout(feedbackTimer);task=t;setStage(task.stage);
- if(!board)return;
- board.style.setProperty('--scene','url("'+scene(task.stage)+'")');
- board.setAttribute('aria-label',stages[task.stage].title+' play area');
- let html='';
- if(t.kind==='switch'){
-  html=t.switches.map((s,i)=>'<button class="switch-object" type="button" data-switch="'+s.id+'" style="'+styleRect(...C.flankLayout(t.switches.length,'switch')[i])+'"><span class="switch-art"><span class="'+(s.icon==='gate'?'door':'lever')+'"></span></span><strong>'+esc(s.name)+'</strong><span class="state"></span></button>').join('');
- }else{
-  html='';
-  html+=t.targets.map(zoneHTML).join('');
-  const n=t.pieces.length,positions=C.flankLayout(n,'piece');
-  html+=t.pieces.map((p,i)=>{const a=animal.includes(p.key),showLabel=mode==='tutorial'||mode==='match'&&match.difficulty==='easy';
-   return '<button type="button" class="piece '+(a?'animal':'item')+'" data-piece="'+p.id+'" aria-label="Move '+esc(names[p.key])+'" style="'+styleRect(...positions[i])+'">'+img(sprite(p.key,t.stage),names[p.key])+(showLabel?'<span class="piece-label">'+esc(names[p.key])+'</span>':'')+'</button>';
-  }).join('');
+function zoneIcon(t,z){
+ if(z.number)return '<span class="queue-number">'+z.number+'</span>';
+ if(z.relation){
+  const ref=key=>img(sprite(key,t.stage),names[key],'relation-animal'),slot='<span class="relation-slot">↓</span>';
+  return '<div class="relation-art">'+(z.side==='left'?slot+ref(z.ref):z.side==='right'?ref(z.ref)+slot:ref(z.ref)+slot+ref(z.ref2))+'</div>';
  }
- html+=taskMarkup()+'<div class="board-status" id="board-status" hidden></div>';
- board.innerHTML=html;
- const ins=$('#instructions');ins.className='instructions typing '+(t.instructions.length>1?'multi':'');
- ins.innerHTML=t.instructions.map((s,i)=>'<p>'+esc(s)+'<span lang="ko">'+esc(t.instructionsKo?.[i]||'')+'</span></p>').join('');
- announceText(t.instructions.join(' '));refreshPositions();fitWriter();
-
- if(mode==='match'){const help=$('#action-help');if(help)help.textContent=t.kind==='switch'?'Tap the objects to follow the instructions.':t.sequence?'Follow the steps in order.':t.kind==='queue'?'Use the numbered spots.':'Drag, or tap to select and place.';}
+ if(z.actor)return img(sprite(z.actor,t.stage),'','zone-icon');
+ return img(placeKeys[z.label]||'supply-cart','','zone-icon');
 }
-function fitWriter(){
- const ins=$('#instructions');
- if(!ins||!ins.clientHeight||!window.getComputedStyle)return;
- ins.style.removeProperty('--instruction-size');
- const first=ins.querySelector('p');if(!first)return;
- let size=parseFloat(window.getComputedStyle(first).fontSize);
- if(!Number.isFinite(size))return;
- while(size>9&&(ins.scrollHeight>ins.clientHeight+1||ins.scrollWidth>ins.clientWidth+1)){
-  size-=.5;ins.style.setProperty('--instruction-size',size+'px');
- }
+function zoneHTML(t,z){
+ return '<button type="button" class="lane-zone '+(z.actor?'actor ':z.number?'queue-zone ':z.relation?'relation-zone ':'')+'" data-zone="'+z.id+'" aria-label="'+esc(z.label)+'">'+zoneIcon(t,z)+'<strong>'+esc(z.label)+'</strong><span class="zone-received"></span></button>';
 }
-if(window.addEventListener)window.addEventListener('resize',fitWriter);document.addEventListener('camp-assist-change',()=>requestAnimationFrame(fitWriter));
-if(document.fonts?.ready)document.fonts.ready.then(fitWriter);
-function refreshPositions(){
- if(!board||!task)return;
- const placed=new Set(task.placed.map(p=>p.id));board.querySelectorAll('[data-piece]').forEach(el=>{el.hidden=placed.has(el.dataset.piece);});
- board.querySelectorAll('[data-zone]').forEach(zone=>{
-  const id=zone.dataset.zone,list=task.placed.filter(p=>p.target===id);zone.querySelector('.zone-received').innerHTML=list.map(p=>img(sprite(p.key,task.stage),names[p.key])).join('');
-  const required=task.needs.filter(n=>n.to===id);zone.classList.toggle('full',required.length>0&&required.every(n=>C.remaining(task,n)===0));
+function switchHTML(s){return '<button type="button" class="lane-switch '+(s.value?'is-on':'')+'" data-switch="'+s.id+'" aria-label="'+esc(s.name)+'"><span class="switch-art"><span class="'+(s.icon==='gate'?'door':'lever')+'"></span></span><strong>'+esc(s.name)+'</strong><span class="state">'+esc(s.value?s.on:s.off)+'</span></button>';}
+function pieceHTML(t,p){return '<button type="button" class="lane-piece '+(animal.includes(p.key)?'animal':'item')+'" data-piece="'+p.id+'" aria-label="'+esc(names[p.key])+'">'+img(sprite(p.key,t.stage),names[p.key])+'<span>'+esc(names[p.key])+'</span></button>';}
+function renderTask(l){
+ cancelDrags(l);l.generation++;const t=l.t.task;
+ l.field.style.setProperty('--scene','url("'+scene(t.stage)+'")');l.field.dataset.stage=stages[t.stage].id;
+ l.targets.innerHTML=t.targets.map(z=>zoneHTML(t,z)).join('')+t.switches.map(s=>switchHTML(s)).join('');
+ l.targets.style.setProperty('--targets',String(Math.max(1,Math.min(4,t.targets.length+t.switches.length))));
+ l.targets.hidden=!t.targets.length&&!t.switches.length;
+ l.pieces.innerHTML=t.pieces.map(p=>pieceHTML(t,p)).join('');
+ l.pieces.style.setProperty('--pieces',String(Math.max(1,Math.min(4,t.pieces.length))));
+ l.pieces.hidden=!t.pieces.length;
+ l.field.classList.toggle('one-row',l.pieces.hidden||l.targets.hidden);
+ // Each new sheet slides out of the existing typewriter. Reveal ink quickly;
+ // no task is blocked waiting for a decorative typing effect.
+ l.paper.innerHTML=t.steps.map(s=>'<p data-step="'+s.id+'"><span class="ink-line">'+esc(s.text)+'</span><span class="paper-ko" lang="ko">'+esc(s.hint)+'</span><small class="left-count"></small></p>').join('');
+ l.paper.classList.remove('new-sheet');const sheet=l.paper.parentElement;sheet.classList.remove('paper-feed');void l.paper.offsetWidth;l.paper.classList.add('new-sheet');sheet.classList.add('paper-feed');
+ l.paper.style.setProperty('--lines',String(t.steps.length));l.el.dataset.lines=String(t.steps.length);
+ refresh(l);drawProgress(l);
+ if(!practice)drawMatchBar();
+}
+function drawProgress(l){
+ const t=l.t,done=t.level>=5?5:t.score%5;
+ l.score.textContent=t.score+' pts';
+ l.stage.innerHTML='<span>Level '+t.level+' / 5</span><b>'+esc(stages[t.stage].short)+'</b>';
+ l.meter.style.width=(done/5*100)+'%';l.meter.parentElement.setAttribute('aria-label',t.level>=5?'Maximum level':done+' of 5 tasks to next level');
+ drawClock(l);
+}
+function drawClock(l){
+ l.clock.textContent=practice?'∞':Math.ceil(l.t.remaining/1000)+'s';
+ l.clock.classList.toggle('urgent',!practice&&l.t.remaining<=5000);
+}
+function refresh(l){
+ const t=l.t.task,remaining=new Set(C.pending(t).map(s=>s.id));
+ l.paper.querySelectorAll('[data-step]').forEach(p=>{
+  const s=t.steps.find(s=>s.id===p.dataset.step);
+  // Remove a finished instruction, including its Korean vocabulary hint.
+  if(!remaining.has(s.id)){p.remove();return;}
+  const total=s.actions.reduce((n,a)=>n+a.total,0),left=s.actions.reduce((n,a)=>n+a.left,0);
+  p.querySelector('.left-count').textContent=left<total?'('+left+' left)':'';
  });
- board.querySelectorAll('[data-switch]').forEach(b=>{const s=task.switches.find(x=>x.id===b.dataset.switch);b.classList.toggle('is-on',s.value);b.classList.toggle('done',s.required&&s.value!==s.initial);b.querySelector('.state').textContent=s.value?s.on:s.off;b.setAttribute('aria-label',s.name+': '+(s.value?s.on:s.off));b.setAttribute('aria-pressed',String(s.value));});
- drawTaskProgress();
-}
-function feedback(message,kind='good',ms=650){
- const el=$('#board-status');if(!el)return;clearTimeout(feedbackTimer);el.className='board-status '+kind;el.textContent=message;el.hidden=false;
- const token=generation;feedbackTimer=setTimeout(()=>{if(generation===token&&el.isConnected)el.hidden=true;},ms);
-}
-function playable(){if(mode==='match'&&phase==='playing'&&timer!==null&&performance.now()>=deadline){finishTurn();return false;}return phase==='playing'&&task&&!task.solved;}
-function clearSelected(){if(selected&&board){const el=board.querySelector('[data-piece="'+selected+'"]');if(el)el.classList.remove('selected');}selected=null;}
-function selectPiece(id){
- if(!playable()||locks.has(id)||task.placed.some(p=>p.id===id))return;
- if(selected===id){clearSelected();return;}clearSelected();selected=id;const el=board.querySelector('[data-piece="'+id+'"]');if(el)el.classList.add('selected');
-}
-function restoreDrag(d){
- if(!d||!d.el.isConnected)return;d.el.style.left=d.left;d.el.style.top=d.top;d.el.classList.remove('dragging');
-}
-function highlightZones(){
- if(!board)return;const activeZones=new Set(Array.from(pointers.values()).map(d=>d.zone).filter(Boolean));board.querySelectorAll('[data-zone]').forEach(z=>z.classList.toggle('hovered',activeZones.has(z.dataset.zone)));
-}
-function cancelDrags(){
- if(board){for(const [id,d] of pointers){restoreDrag(d);try{if(board.hasPointerCapture(id))board.releasePointerCapture(id);}catch{}}
- pointers.clear();locks.clear();highlightZones();clearSelected();}
- else{pointers.clear();locks.clear();selected=null;}
-}
-function findZone(x,y){
- if(!board)return null;
- for(const z of board.querySelectorAll('[data-zone]')){const r=z.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return z.dataset.zone;}
- return null;
-}
-function pointerDown(e){
- if(!playable()||e.button!==0)return;
- const el=e.target.closest('[data-piece]');if(!el||el.hidden)return;
- const id=el.dataset.piece;
- if(locks.has(id)||pointers.has(e.pointerId))return;
- e.preventDefault();clearSelected();locks.add(id);
- const r=el.getBoundingClientRect();
- const d={id,el,left:el.style.left,top:el.style.top,startX:e.clientX,startY:e.clientY,offsetX:e.clientX-(r.left+r.width/2),offsetY:e.clientY-(r.top+r.height/2),moved:false,zone:null,generation};
- pointers.set(e.pointerId,d);el.classList.add('dragging');
- try{board.setPointerCapture(e.pointerId);}catch{}
-}
-function pointerMove(e){
- const d=pointers.get(e.pointerId);if(!d)return;e.preventDefault();
- if(Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>5)d.moved=true;
- if(!d.moved)return;
- const r=board.getBoundingClientRect();
- d.el.style.left=((e.clientX-d.offsetX-r.left)/r.width*100)+'%';
- d.el.style.top=((e.clientY-d.offsetY-r.top)/r.height*100)+'%';
- d.zone=findZone(e.clientX,e.clientY);highlightZones();
-}
-function endPointer(e,cancelled=false){
- const d=pointers.get(e.pointerId);if(!d)return;
- e.preventDefault();pointers.delete(e.pointerId);locks.delete(d.id);
- restoreDrag(d);highlightZones();try{if(board.hasPointerCapture(e.pointerId))board.releasePointerCapture(e.pointerId);}catch{}
- if(cancelled||d.generation!==generation||!playable())return;
- const target=findZone(e.clientX,e.clientY);
- if(d.moved&&target){perform(C.drop(task,d.id,target));return;}
- if(!d.moved&&!pointers.size)selectPiece(d.id);
-}
-function bindBoard(){
- board.addEventListener('pointerdown',pointerDown);
- board.addEventListener('pointermove',pointerMove);
- board.addEventListener('pointerup',e=>endPointer(e));
- board.addEventListener('pointercancel',e=>endPointer(e,true));
- board.addEventListener('lostpointercapture',e=>endPointer(e,true));
- board.addEventListener('click',e=>{
-  if(!playable())return;
-  const p=e.target.closest('[data-piece]');if(p){if(e.detail===0)selectPiece(p.dataset.piece);return;}
-  const zone=e.target.closest('[data-zone]');
-  if(zone&&selected&&!locks.has(selected)){const id=selected;clearSelected();perform(C.drop(task,id,zone.dataset.zone));return;}
-  const s=e.target.closest('[data-switch]');if(s)perform(C.toggle(task,s.dataset.switch));
+ l.checks.textContent=C.completedActions(t)+' / '+C.totalActions(t);
+ l.pieces.querySelectorAll('[data-piece]').forEach(el=>{el.classList.toggle('used',!!t.pieces.find(p=>p.id===el.dataset.piece)?.used);el.disabled=!!t.pieces.find(p=>p.id===el.dataset.piece)?.used;});
+ l.targets.querySelectorAll('[data-zone]').forEach(el=>{
+  const placed=t.placed.filter(p=>p.target===el.dataset.zone);
+  el.querySelector('.zone-received').innerHTML=placed.map(p=>img(sprite(p.key,t.stage),names[p.key])).join('');
  });
+ l.targets.querySelectorAll('[data-switch]').forEach(el=>{const s=t.switches.find(s=>s.id===el.dataset.switch);el.classList.toggle('is-on',s.value);el.classList.toggle('done',s.done);el.disabled=s.done;el.querySelector('.state').textContent=s.value?s.on:s.off;el.setAttribute('aria-pressed',String(s.value));});
+ fitPaper(l);
 }
-function perform(result){
- if(phase!=='playing')return;
+function fitPaper(l){
+ // Only the paper may shrink, not the game layout. Keep text readable near
+ // the screen and scale modestly when four lines plus Korean are visible.
+ l.paper.style.removeProperty('--paper-font');
+ const p=l.paper.querySelector('p');if(!p)return;
+ let size=parseFloat(getComputedStyle(p).fontSize);
+ while(size>15&&l.paper.scrollHeight>l.paper.clientHeight+1){size-=.5;l.paper.style.setProperty('--paper-font',size+'px');}
+}
+function feedback(l,msg,bad=false){
+ const token=++l.feedbackToken;l.status.textContent=msg;l.status.classList.toggle('bad',bad);l.status.hidden=false;
+ setTimeout(()=>{if(l.feedbackToken===token)l.status.hidden=true;},900);
+}
+function playable(l){
+ if(!practice&&phase==='playing')updateClock();
+ return phase==='playing'&&l.t.state==='playing'&&!l.t.task.solved;
+}
+function perform(l,result){
+ if(result.status==='ignored')return;
  if(result.status==='wrong'){
-  sfx('bad');feedback(mode==='match'?'Try again −2 seconds':'Try again!','bad',900);
-  if(mode==='match')penalty(2);
- }else if(result.status==='ok'){
-  refreshPositions();
-  if(result.complete){taskCompleted();}else{sfx('ok');feedback('Good!', 'good',450);}
+  sfx('bad');if(!practice){C.penalty(l.t);drawClock(l);feedback(l,'−2 seconds',true);if(l.t.state==='sleeping')sleepLane(l);}else feedback(l,'Try again!',true);return;
  }
+ sfx('good');refresh(l);
+ if(!result.complete)return;
+ if(practice){cancelDrags(l);feedback(l,'Great work!');l.t.state='sleeping';showLock(l,'<strong>'+ko('Great work!','잘했어요!')+'</strong><button class="primary" data-practice-next>'+ko('Next →','다음')+'</button>');l.lock.querySelector('button').addEventListener('click',nextPractice);return;}
+ const completion=C.complete(match,l.t);if(!completion)return;
+ sfx(completion.advanced?'advance':'task');renderTask(l);feedback(l,completion.advanced?'Level '+completion.level+'!':'＋1 point');
 }
-function taskCompleted(){
- if(phase!=='playing')return;
- cancelDrags();phase='transition';if(mode==='match')haltClock();sfx('task');feedback(mode==='match'?'Task complete! +1 point':'Task complete!','good',800);
- const token=generation;
- transitionTimer=setTimeout(()=>{
-  transitionTimer=null;if(token!==generation||phase!=='transition')return;
-  if(mode==='tutorial'){nextPractice();return;}
-  const result=C.complete(match);drawScore();
-  if(result.advanced){stageTransition(result.stage);return;}
-  if(leftMs<=0){finishTurn();return;}
-  renderTask(C.active(match).task);phase='playing';runClock();
- },420);
+function action(l,kind,id,target){
+ if(!playable(l))return;
+ const t=l.t.task;
+ perform(l,kind==='switch'?C.toggle(t,id):kind==='tap'?C.tap(t,id):C.drop(t,id,target));
 }
-function stageTransition(stage){
- phase='stage-transition';setStage(stage);music(stage);sfx('advance');
- renderTask(C.active(match).task);
- modal('<img class="modal-art" src="'+scene(stage)+'" alt=""><h2>'+esc(stages[stage].title)+' unlocked!</h2><p>'+esc(stages[stage-1].advance)+' <strong>'+C.active(match).score+' tasks completed.</strong></p><div class="transition-meter"><i></i></div>',{},'stage-modal');
- transitionTimer=setTimeout(()=>{transitionTimer=null;if(phase!=='stage-transition')return;hideModal();if(leftMs<=0){finishTurn();return;}phase='playing';runClock();},1650);
+function setSelected(l,id){
+ l.pieces.querySelectorAll('.selected').forEach(e=>e.classList.remove('selected'));l.selected=id;
+ if(id)l.pieces.querySelector('[data-piece="'+id+'"]')?.classList.add('selected');
 }
-function drawClock(){
- const tt=$('#timer-text'),tm=$('#timer-meter'),tg=$('#timer-group');if(!tt||!match)return;
- const secs=Math.max(0,Math.ceil(leftMs/1000));tt.textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
- tm.style.width=Math.max(0,Math.min(100,leftMs/(match.duration*1000)*100))+'%';tg.classList.toggle('urgent',secs<=10);
+function findZone(l,x,y){
+ for(const z of l.targets.querySelectorAll('[data-zone]')){const r=z.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return z.dataset.zone;}return null;
 }
-function haltClock(){
- if(timer!==null){leftMs=Math.max(0,deadline-performance.now());clearInterval(timer);timer=null;}drawClock();
+function removeDrag(l,id){
+ const d=l.pointers.get(id);if(!d)return null;l.pointers.delete(id);l.locks.delete(d.id);d.ghost?.remove();d.el.classList.remove('held');
+ try{if(l.field.hasPointerCapture(id))l.field.releasePointerCapture(id);}catch{}
+ return d;
 }
-function runClock(){
- if(phase!=='playing'||mode!=='match')return;
- if(leftMs<=0){finishTurn();return;}
- if(timer!==null)clearInterval(timer);
- deadline=performance.now()+leftMs;drawClock();
- timer=setInterval(()=>{leftMs=Math.max(0,deadline-performance.now());drawClock();if(leftMs<=0)finishTurn();},90);
+function cancelDrags(l){for(const id of [...l.pointers.keys()])removeDrag(l,id);setSelected(l,null);l.targets.querySelectorAll('.hovered').forEach(e=>e.classList.remove('hovered'));}
+function bindLane(l){
+ const f=l.field;
+ f.addEventListener('pointerdown',e=>{
+  // Never accept mouse secondary buttons; independent touch pointer IDs
+  // (including non-primary touches) are deliberately allowed.
+  if(e.button!==0||!playable(l))return;
+  const el=e.target.closest('[data-piece],[data-zone],[data-switch]');if(!el||el.disabled||!f.contains(el))return;
+  e.preventDefault();const id=el.dataset.piece;
+  if(id&&l.locks.has(id))return;
+  if(id)l.locks.add(id);
+  const d={el,id:id||null,zone:el.dataset.zone,switchId:el.dataset.switch,startX:e.clientX,startY:e.clientY,moved:false,generation:l.generation,ghost:null};
+  l.pointers.set(e.pointerId,d);try{f.setPointerCapture(e.pointerId);}catch{}
+ });
+ f.addEventListener('pointermove',e=>{
+  const d=l.pointers.get(e.pointerId);if(!d)return;e.preventDefault();
+  if(!d.id||l.t.task.kind==='touch')return;
+  if(Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>7)d.moved=true;
+  if(!d.moved)return;
+  if(!d.ghost){setSelected(l,null);const r=d.el.getBoundingClientRect();d.ghost=d.el.cloneNode(true);d.ghost.className='lane-piece drag-ghost';d.ghost.style.width=r.width+'px';d.ghost.style.height=r.height+'px';d.ghost.removeAttribute('data-piece');d.ghost.setAttribute('aria-hidden','true');f.append(d.ghost);d.el.classList.add('held');}
+  const rect=f.getBoundingClientRect();d.ghost.style.left=(e.clientX-rect.left)+'px';d.ghost.style.top=(e.clientY-rect.top)+'px';
+ });
+ function up(e,cancel=false){
+  const d=removeDrag(l,e.pointerId);if(!d)return;e.preventDefault();if(cancel||d.generation!==l.generation||!playable(l))return;
+  if(d.id){
+   const z=findZone(l,e.clientX,e.clientY);
+   if(d.moved){if(z)action(l,'drop',d.id,z);return;}
+   if(l.t.task.kind==='touch')action(l,'tap',d.id);
+   else setSelected(l,l.selected===d.id?null:d.id);
+  }else if(d.switchId)action(l,'switch',d.switchId);
+  else if(d.zone&&l.selected){const id=l.selected;setSelected(l,null);action(l,'drop',id,d.zone);}
+ }
+ f.addEventListener('pointerup',e=>up(e));f.addEventListener('pointercancel',e=>up(e,true));f.addEventListener('lostpointercapture',e=>up(e,true));
+ // Keyboard activation only. Touch/mouse is handled once on pointerup.
+ f.addEventListener('click',e=>{if(e.detail!==0||!playable(l))return;const el=e.target.closest('[data-piece],[data-zone],[data-switch]');if(!el||el.disabled)return;
+  if(el.dataset.switch)action(l,'switch',el.dataset.switch);
+  else if(el.dataset.piece){if(l.t.task.kind==='touch')action(l,'tap',el.dataset.piece);else setSelected(l,l.selected===el.dataset.piece?null:el.dataset.piece);}
+  else if(el.dataset.zone&&l.selected){const id=l.selected;setSelected(l,null);action(l,'drop',id,el.dataset.zone);}
+ });
 }
-function penalty(seconds){
- if(mode!=='match'||phase!=='playing')return;
- if(timer!==null){deadline-=seconds*1000;leftMs=Math.max(0,deadline-performance.now());}else leftMs=Math.max(0,leftMs-seconds*1000);
- drawClock();if(leftMs<=0)finishTurn();
+function sleepLane(l){
+ cancelDrags(l);drawClock(l);l.field.classList.add('sleeping');
+ const t=l.t,stage=stages[t.stage].id,nextId=C.upcoming(match)[lanes.indexOf(l)];
+ l.paper.innerHTML='<p>'+ko('Time’s up!','시간 종료!')+'</p>';l.checks.textContent='';
+ showLock(l,'<div class="sleep-cast">'+animal.slice(0,3).map(a=>img(stage+'-'+a,a)).join('')+'<span>Zzz…</span></div><strong>'+ko('The animals are sleeping','동물들이 잠들었어요')+'</strong><button class="primary lane-next" type="button">Next →</button><small class="ready-note">'+(nextId===undefined?ko('Press Next to see the results.','Next를 눌러 결과를 봐요.'):ko('Next: Team '+(nextId+1)+' — new player, get ready!','다음: '+(nextId+1)+'팀 — 새 선수 준비!'))+'</small>');
+ l.lock.querySelector('button').addEventListener('click',()=>{
+  if(phase!=='playing'||!C.ready(match,t))return;
+  l.lock.querySelector('button').disabled=true;l.lock.querySelector('button').textContent='Ready ✓';
+  if(C.allReady(match)){stopClock();phase='between';if(C.next(match))prepareHeat();else results();}
+ });
 }
-function readyTurn(){
- haltClock();cancelDrags();phase='ready';leftMs=match.duration*1000;drawScore();drawClock();const t=C.active(match);renderTask(t.task);
- music(t.stage);
- modal('<img class="modal-art" src="'+scene(t.stage)+'" alt=""><h2 style="color:'+inks[t.id]+'">'+esc(teamName(t))+' — ready?</h2><p>'+esc(stages[t.stage].title)+' · '+match.duration+' seconds · Round '+match.round+' of '+match.rounds+'</p><div class="modal-actions"><button class="primary" data-modal="go">Start turn →</button></div>',{go:()=>{hideModal();phase='playing';music(t.stage);runClock();}});
+function updateClock(){
+ if(phase!=='playing'||practice||!match)return;const now=performance.now(),elapsed=Math.max(0,now-lastTick);lastTick=now;
+ for(const l of lanes){if(C.tick(l.t,elapsed))sleepLane(l);drawClock(l);}
 }
-function finishTurn(){
- if(mode!=='match'||['turn-end','results','ready'].includes(phase))return;
- haltClock();clearTransition();cancelDrags();phase='turn-end';
- const t=C.active(match),last=match.round===match.rounds&&match.active===match.num-1;
- const nextTeam=match.teams[(match.active+1)%match.num];
- modal('<h2>Time’s up!</h2><p><strong style="color:'+inks[t.id]+'">'+esc(teamName(t))+'</strong> has '+t.score+' points · '+esc(stages[t.stage].title)+'</p><div class="modal-actions"><button class="primary" data-modal="next">'+(last?'See results →':esc(teamName(nextTeam))+' next →')+'</button></div>',{next:()=>{hideModal();if(C.next(match)){readyTurn();}else results();}});
-}
-function skipTask(){
- if(!playable()||mode!=='match')return;cancelDrags();C.skip(match);penalty(5);if(phase!=='playing')return;renderTask(C.active(match).task);feedback('Skipped −5 seconds','bad',800);
-}
+function runClock(){if(clock!==null)clearInterval(clock);lastTick=performance.now();clock=setInterval(updateClock,80);}
 function pauseGame(){
- if(mode!=='match'||phase!=='playing')return;
- haltClock();cancelDrags();phase='paused';song.pause();
- modal('<h2>Paused</h2><p>Take a moment. The timer is stopped.</p><div class="modal-actions"><button class="secondary" data-modal="end">End this turn</button><button class="primary" data-modal="resume">Resume →</button></div>',{resume:()=>{hideModal();phase='playing';syncSound();runClock();},end:()=>{hideModal();finishTurn();}});
+ if(practice||!match||!['playing','countdown'].includes(phase))return;
+ if(phase==='playing')updateClock();pausedFrom=phase;stopClock();phase='paused';lanes.forEach(cancelDrags);song.pause();
+ modal('<h2>Paused</h2><p>'+ko('All team clocks are stopped.','모든 팀의 시간이 멈췄어요.')+'</p><div class="modal-actions"><button class="primary" data-modal="resume">Resume</button><button class="secondary" data-modal="end">End heat</button></div>',{
+  resume:resumeGame,end:()=>{hideModal();if(pausedFrom==='countdown'){C.startHeat(match);for(const l of lanes)renderTask(l);}phase='playing';for(const l of lanes){if(C.lock(l.t))sleepLane(l);}runClock();syncSound();}
+ });
+}
+function resumeGame(){
+ hideModal();if(pausedFrom==='countdown'){beginCountdown();return;}phase='playing';lastTick=performance.now();runClock();syncSound();
 }
 function results(){
- haltClock();clearTransition();cancelDrags();mode='results';phase='results';const ranked=C.ranking(match),top=ranked[0].score,winners=ranked.filter(t=>t.score===top),title=match.num===1?'Great work!':winners.length===1?teamName(winners[0])+' wins!':'It’s a tie!';
- modal('<div class="result-medal">'+img('medal','Medal')+'</div><h2>'+esc(title)+'</h2><p>'+(winners.length>1?esc(winners.map(teamName).join(' & '))+' finished with '+top+' points.':'Every completed task helped the animals move forward.')+'</p><div class="summary">'+ranked.map(t=>'<div class="result-row '+(t.score===top?'winner':'')+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'"><div><strong>'+esc(teamName(t))+'</strong><span>'+esc(stages[t.stage].title)+' · '+t.score+' tasks</span></div><b>'+t.score+' pts</b></div>').join('')+'</div><div class="modal-actions"><a class="secondary" href="index.html">Book hub</a><button class="primary" data-modal="again">Play again</button></div>',{again:setup});
+ stopClock();phase='results';$('#pause-game').hidden=true;
+ const ranked=C.ranking(match),top=ranked[0].score,winners=ranked.filter(t=>t.score===top);
+ modal('<div class="result-medal">'+img('medal','Medal')+'</div><h2>'+esc(winners.length===1?teamName(winners[0])+' wins!':'It’s a tie!')+'</h2><p>'+esc(winners.map(teamName).join(' & '))+' · '+top+' points</p><div class="summary">'+ranked.map(t=>'<div class="result-row '+(t.score===top?'winner':'')+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'"><div><strong>'+teamName(t)+'</strong><span>Level '+t.level+' · '+esc(stages[t.stage].short)+'</span></div><b>'+t.score+' pts</b></div>').join('')+'</div><div class="modal-actions"><button class="primary" data-modal="again">Play again</button><a class="secondary" href="index.html?v=20261228-5">Book hub</a></div>',{again:setup});
 }
+$('#pause-game').addEventListener('click',pauseGame);
 $('#restart').addEventListener('click',()=>{
- if(mode!=='match'||phase!=='playing')return;haltClock();cancelDrags();phase='paused';
- modal('<h2>Restart the game?</h2><p>All teams will return to the farm and lose their current scores.</p><div class="modal-actions"><button class="secondary" data-modal="cancel">Cancel</button><button class="danger" data-modal="restart">Restart</button></div>',{cancel:()=>{hideModal();phase='playing';runClock();},restart:setup});
+ if(!match)return;if(phase==='results'){setup();return;}
+ if(!['playing','countdown'].includes(phase))return;
+ if(phase==='playing')updateClock();pausedFrom=phase;stopClock();phase='paused';lanes.forEach(cancelDrags);song.pause();
+ modal('<h2>Restart the game?</h2><p>'+ko('All team scores will reset.','모든 팀의 점수가 초기화돼요.')+'</p><div class="modal-actions"><button class="secondary" data-modal="cancel">Cancel</button><button class="danger" data-modal="restart">Restart</button></div>',{cancel:resumeGame,restart:setup});
 });
-document.addEventListener('pointerdown',()=>{if(!musicStarted)music(0)},{once:true});window.addEventListener?.('pagehide',()=>song.pause());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='match'&&phase==='playing')pauseGame();song.pause();}else if(musicStarted&&phase!=='paused')syncSound();});
-document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault(),{capture:true});
+document.addEventListener('auxclick',e=>{if(e.button!==0)e.preventDefault();},{capture:true});
 document.addEventListener('dragstart',e=>e.preventDefault());
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='match'&&phase==='playing')pauseGame();});
-// Warm the art cache so mid-round scene changes do not wait on network.
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('pointerdown',()=>{if(!musicStarted)music(0)},{once:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!practice&&['playing','countdown'].includes(phase))pauseGame();song.pause();}else if(musicStarted&&phase!=='paused')syncSound();});
+window.addEventListener('pagehide',()=>song.pause());
+window.addEventListener('resize',()=>lanes.forEach(fitPaper));
+document.addEventListener('camp-assist-change',()=>requestAnimationFrame(()=>lanes.forEach(fitPaper)));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phase==='playing')pauseGame();});
 function preloadArt(){const keys=stages.flatMap(s=>[s.id+'-scene',...animal.map(a=>s.id+'-'+a),...s.items]);Object.values(placeKeys).forEach(k=>keys.push(k));keys.push('typewriter');[...new Set(keys)].forEach(k=>{const i=new Image();i.src=ASSET+k+'.webp'+VERSION;});}
-if(new URLSearchParams(window.location?.search||'').has('practice')){practiceIndex=0;renderPractice();}else setup();if('requestIdleCallback'in window)requestIdleCallback(preloadArt,{timeout:1200});else setTimeout(preloadArt,400);
+if(new URLSearchParams(window.location.search).has('practice'))practicePage();else setup();
+if('requestIdleCallback' in window)requestIdleCallback(preloadArt,{timeout:1200});else setTimeout(preloadArt,400);
 })();
