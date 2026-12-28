@@ -8,7 +8,7 @@ const STAGES=[
  {id:'farm',title:'The Farm',short:'Farm',ko:'농장',subtitle:'Keep the farm running together.',items:['apple','hay','corn','watering','carrot'],places:['Barn','Pond','Pen','Shed'],landmarks:['Barn','Pond'],sort:['Food basket','Tool shed'],sortGroups:[['apple','hay','corn','carrot'],['watering']],collection:'Cart',switches:[{name:'Farm gate',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Barn door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Water tap',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Barn light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Feed and help the animals.',advance:'The animals are ready for school!'},
  {id:'school',title:'Animal School',short:'School',ko:'학교',subtitle:'Learn together and share the supplies.',items:['book','pencil','notebook','backpack','ruler'],places:['Reading corner','Art corner','Play area','Classroom'],landmarks:['Reading corner','Art corner'],sort:['Shelf','Pencil case'],sortGroups:[['book','notebook','backpack'],['pencil','ruler']],collection:'Teacher’s desk',switches:[{name:'Classroom door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Classroom light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Fan',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Cupboard',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'}],receive:'Share school supplies.',advance:'School is finished. Time for work!'},
  {id:'office',title:'Animal Office',short:'Office',ko:'사무실',subtitle:'Work together and deliver the paperwork.',items:['envelope','folder','briefcase','coffee','papers'],places:['Meeting room','Front desk','Break room','Boss’s desk'],landmarks:['Front desk','Meeting room'],sort:['Mail box','Cupboard'],sortGroups:[['envelope','papers'],['folder','briefcase','coffee']],collection:'Front desk',switches:[{name:'Office door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Computer',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Printer',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Meeting room light',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Deliver the office supplies.',advance:'Together, the animals can ask for fair treatment!'},
- {id:'government',title:'Government Hill',short:'Government',ko:'시청',subtitle:'Work for fair rights for every animal.',items:['blanket','ballot','placard','microphone','medal'],places:['Town hall','Vote booth','Meeting area','Stage'],landmarks:['Town hall','Vote booth'],sort:['Vote table','Cart'],sortGroups:[['ballot'],['blanket','placard','microphone','medal']],collection:'Big table',switches:[{name:'Town hall door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Microphone',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Vote booth',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Public lights',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Share supplies and give everyone a voice.',advance:'Fair treatment for all!'}
+ {id:'government',title:'Capital Hill',short:'Capital Hill',ko:'의사당',subtitle:'Work for fair rights for every animal.',items:['blanket','ballot','placard','microphone','medal'],places:['Town hall','Vote booth','Meeting area','Stage'],landmarks:['Town hall','Vote booth'],sort:['Vote table','Cart'],sortGroups:[['ballot'],['blanket','placard','microphone','medal']],collection:'Big table',switches:[{name:'Town hall door',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Microphone',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'},{name:'Vote booth',on:'Open',off:'Closed',onVerb:'Open',offVerb:'Close',icon:'gate'},{name:'Public lights',on:'On',off:'Off',onVerb:'Turn on',offVerb:'Turn off',icon:'switch'}],receive:'Share supplies and give everyone a voice.',advance:'Fair treatment for all!'}
 ];
 
 const koNames={cow:'소',pig:'돼지',sheep:'양',duck:'오리',apple:'사과',hay:'건초',corn:'옥수수',watering:'물뿌리개',carrot:'당근',book:'책',pencil:'연필',notebook:'공책',backpack:'가방',ruler:'자',envelope:'봉투',folder:'파일',briefcase:'가방',coffee:'커피',papers:'종이',blanket:'담요',ballot:'투표 카드',placard:'표지판',microphone:'마이크',medal:'메달'};
@@ -128,52 +128,109 @@ function apply(t,kind,id,target=null){
  return {status:'ok',complete:t.solved};
 }
 const drop=(t,p,z)=>apply(t,'drop',p,z),tap=(t,p)=>apply(t,'tap',p),toggle=(t,s)=>apply(t,'switch',s);
-function newTask(g,t){t.task=buildTask(t.level,t.score,g.seed,t.slot??t.id,t.variant);return t.task;}
-function game(options={}){
- const mode=[1,2,3].includes(+options.mode)?+options.mode:1,duration=+options.duration===60?60:30,rounds=[1,3,5].includes(+options.rounds)?+options.rounds:3;
- const seed=options.seed===undefined?Math.floor(Math.random()*4294967296):options.seed>>>0;
- const g={mode,num:MODES[mode],duration,rounds,seed,round:1,heat:0,ended:false,teams:[],heats:[]};
- for(let i=0;i<g.num;i++){const t={id:i,score:0,level:1,stage:0,variant:0,task:null,remaining:duration*1000,state:'waiting',ready:false};newTask(g,t);g.teams.push(t);}
- setHeats(g);return g;
+const WIN_SCORE=25,MAX_PLAYERS=30;
+const countOf=n=>Math.max(1,Math.min(MAX_PLAYERS,Math.floor(Number(n)||1)));
+const player=n=>({number:n,turns:0,last:null});
+const metrics=()=>({correct:0,wrong:0,work:0,tasks:0});
+const rating=m=>m?m.work*(m.correct/Math.max(1,m.correct+m.wrong)):0;
+function recordAction(t,result){
+ if(t.state!=='playing'||!t.performance)return;
+ const m=t.performance;
+ if(result.status==='ok'){m.correct++;m.work+=1+.15*(t.level-1);if(result.complete)m.tasks++;}
+ else if(result.status==='wrong')m.wrong++;
 }
-function setHeats(g){
- const ids=g.teams.map(t=>t.id);
- let order=g.round===1?ids:shuffled(ids,rng(g.seed^Math.imul(g.round,0x9e3779b1)));
- const size=g.mode===3?3:2;
- g.heats=[];for(let i=0;i<order.length;i+=size)g.heats.push(order.slice(i,i+size));
- // Prevent identical consecutive matchup groups if possible.
- if(g.round>1&&g.heats.length>1&&g.previousHeats&&g.heats.every(group=>g.previousHeats.some(old=>old.length===group.length&&old.every(id=>group.includes(id))))){
-  const a=g.heats[0],b=g.heats[1];[a[0],b[0]]=[b[0],a[0]];
+const eligible=t=>t.players.filter(p=>p.turns===Math.min(...t.players.map(p=>p.turns)));
+const calibrated=ts=>ts.every(t=>t.players.every(p=>p.turns>0&&p.last!==null));
+function bestPair(a,b,matched){
+ let best=null;
+ for(const x of eligible(a))for(const y of eligible(b)){
+  const gap=matched?Math.abs(x.last-y.last):0,mean=matched?(x.last+y.last)/2:0;
+  if(!best||gap<best.gap-1e-9||(Math.abs(gap-best.gap)<1e-9&&mean>best.mean+1e-9))
+   best={ids:[a.id,b.id],players:[x.number,y.number],gap,mean};
  }
- g.previousHeats=g.heats.map(a=>a.slice());
+ return best;
 }
+function planCycle(g,ts){
+ const matchIndividuals=g.mode!==3&&calibrated(ts);
+ if(g.mode===3){
+  const order=ts.every(t=>t.turns>0)?ts.slice().sort((a,b)=>(b.last??0)-(a.last??0)||a.id-b.id):ts.slice();
+  return [order.slice(0,3),order.slice(3)].map(group=>{
+   const sorted=group.sort((a,b)=>a.id-b.id);return {ids:sorted.map(t=>t.id),players:sorted.map(t=>eligible(t)[0].number)};
+  });
+ }
+ if(g.mode===1)return [bestPair(ts[0],ts[1],matchIndividuals)];
+ const plans=(matchIndividuals?[[0,1,2,3],[0,2,1,3],[0,3,1,2]]:[[0,1,2,3]]).map(([a,b,c,d])=>{
+  const pairs=[bestPair(ts[a],ts[b],matchIndividuals),bestPair(ts[c],ts[d],matchIndividuals)];
+  return {pairs,gap:pairs[0].gap+pairs[1].gap};
+ });
+ const best=plans.reduce((a,b)=>b.gap<a.gap-1e-9?b:a);
+ return best.pairs.sort((a,b)=>b.mean-a.mean||a.ids[0]-b.ids[0]);
+}
+function newTask(g,t){t.task=buildTask(t.level,t.score,g.seed,t.slot??t.id,t.variant);return t.task;}
+function setHeats(g){const plan=planCycle(g,g.teams);g.heats=plan.map(h=>h.ids);g.heatPlayers=plan.map(h=>h.players);}
 const active=g=>g.heats[g.heat].map(id=>g.teams[id]);
+function prepareCurrent(g){
+ active(g).forEach((t,slot)=>{t.slot=slot;t.player=g.heatPlayers[g.heat][slot];t.remaining=g.duration*1000;t.state='waiting';t.ready=false;t.performance=null;newTask(g,t);});
+}
+function game(options={}){
+ const mode=[1,2,3].includes(+options.mode)?+options.mode:1,duration=+options.duration===60?60:30;
+ const seed=options.seed===undefined?Math.floor(Math.random()*4294967296):options.seed>>>0;
+ const g={mode,num:MODES[mode],duration,seed,cycle:1,heat:0,ended:false,winner:null,teams:[],heats:[],heatPlayers:[]};
+ for(let i=0;i<g.num;i++)g.teams.push({id:i,score:0,level:1,stage:0,variant:0,task:null,remaining:duration*1000,state:'idle',ready:false,player:1,turns:0,last:null,performance:null,players:Array.from({length:countOf(options.playerCounts?.[i]??4)},(_,j)=>player(j+1))});
+ setHeats(g);prepareCurrent(g);return g;
+}
+function ready(g,t){if(g.ended||!active(g).includes(t)||t.state!=='waiting')return false;t.ready=true;return true;}
+const allReady=g=>!g.ended&&active(g).every(t=>t.state==='waiting'&&t.ready);
 function startHeat(g){
- if(g.ended||active(g).some(t=>t.state==='playing'))return false;
- for(const [slot,t] of active(g).entries()){t.slot=slot;t.remaining=g.duration*1000;t.state='playing';t.ready=false;newTask(g,t);}
+ if(!allReady(g))return false;
+ for(const t of active(g)){t.remaining=g.duration*1000;t.state='playing';t.ready=false;t.performance=metrics();}
  return true;
 }
 function complete(g,t){
  if(g.ended||t.state!=='playing'||!t.task.solved)return null;
- const before=t.level;t.score++;t.level=levelOf(t.score);t.stage=stageOf(t.level);t.variant=0;newTask(g,t);return {advanced:before!==t.level,level:t.level,score:t.score};
+ const before=t.level;t.score++;t.level=levelOf(t.score);t.stage=stageOf(t.level);t.variant=0;
+ if(t.score>=WIN_SCORE){g.ended=true;g.winner=t.id;for(const a of active(g)){if(a.state==='playing')lock(a);a.state='finished';}return {advanced:before!==t.level,level:t.level,score:t.score,won:true};}
+ newTask(g,t);return {advanced:before!==t.level,level:t.level,score:t.score,won:false};
 }
-function lock(t){if(t.state!=='playing')return false;t.remaining=0;t.state='sleeping';t.ready=false;t.variant++;return true;}
+function recordTurn(t){
+ const r=rating(t.performance),p=t.players.find(p=>p.number===t.player);if(p){p.turns++;p.last=r;}t.turns++;t.last=r;
+}
+function lock(t){if(t.state!=='playing')return false;recordTurn(t);t.remaining=0;t.state='sleeping';t.ready=false;t.variant++;return true;}
 function tick(t,elapsed){if(t.state!=='playing')return false;t.remaining=Math.max(0,t.remaining-Math.max(0,elapsed));return t.remaining===0?lock(t):false;}
 const penalty=t=>tick(t,2000);
-function ready(g,t){if(g.ended||!active(g).includes(t)||t.state!=='sleeping')return false;t.ready=true;return true;}
-const allReady=g=>active(g).every(t=>t.state==='sleeping'&&t.ready);
-function upcoming(g){
- if(g.heat+1<g.heats.length)return g.heats[g.heat+1].slice();
- if(g.round>=g.rounds)return [];
- const preview={...g,round:g.round+1};setHeats(preview);return preview.heats[0].slice();
+function upcomingAssignments(g){
+ if(g.ended)return [];
+ if(g.heat+1<g.heats.length)return g.heats[g.heat+1].map((id,i)=>({id,player:g.heatPlayers[g.heat+1][i]}));
+ // Project the current heat's completed turns without modifying its live state.
+ const ts=g.teams.map(t=>({...t,players:t.players.map(p=>({...p}))}));
+ for(const t of ts)if(active(g).some(a=>a.id===t.id)&&['waiting','playing'].includes(t.state)){
+  // Keep the previous rating until a new turn actually has evidence.
+  const p=t.players.find(p=>p.number===t.player),hasEvidence=t.state==='playing'&&t.performance&&(t.performance.correct+t.performance.wrong>0),r=hasEvidence?rating(t.performance):(t.last??0);
+  p.turns++;p.last=hasEvidence?r:(p.last??r);t.turns++;t.last=r;
+ }
+ const h=planCycle(g,ts)[0];return h.ids.map((id,i)=>({id,player:h.players[i]}));
 }
+const upcoming=g=>upcomingAssignments(g).map(a=>a.id);
+const allSleeping=g=>!g.ended&&active(g).every(t=>t.state==='sleeping');
 function next(g){
- if(g.ended||!allReady(g))return false;
- for(const t of active(g)){t.state='waiting';t.ready=false;}
- g.heat++;
- if(g.heat>=g.heats.length){g.heat=0;if(g.round>=g.rounds){g.ended=true;return false;}g.round++;setHeats(g);}
- return true;
+ if(!allSleeping(g))return false;
+ for(const t of active(g)){t.state='idle';t.ready=false;}
+ if(++g.heat>=g.heats.length){g.heat=0;g.cycle++;setHeats(g);}
+ prepareCurrent(g);return true;
+}
+function resizeRoster(g,t,n){
+ if(g.ended||!g.teams.includes(t)||!active(g).every(a=>a.state==='waiting'))return false;
+ n=countOf(n);if(n===t.players.length)return false;
+ while(t.players.length<n)t.players.push(player(t.players.length+1));
+ if(t.players.length>n)t.players.length=n;
+ // Preserve the displayed team matchups; recalculate eligible player pairs.
+ const matched=g.mode!==3&&calibrated(g.teams);
+ for(let i=g.heat;i<g.heats.length;i++){
+  const ts=g.heats[i].map(id=>g.teams[id]);
+  g.heatPlayers[i]=g.mode===3?ts.map(a=>eligible(a)[0].number):bestPair(ts[0],ts[1],matched).players;
+ }
+ prepareCurrent(g);return true;
 }
 const ranking=g=>g.teams.slice().sort((a,b)=>b.score-a.score||a.id-b.id);
-return {ANIMALS,STAGES,LEVELS,MODES,SCHEDULE,names,plural,buildTask,pending,totalActions,completedActions,drop,tap,toggle,game,active,startHeat,complete,lock,tick,penalty,ready,allReady,upcoming,next,ranking,levelOf,stageOf};
+return {ANIMALS,STAGES,LEVELS,MODES,SCHEDULE,WIN_SCORE,MAX_PLAYERS,countOf,names,plural,buildTask,pending,totalActions,completedActions,drop,tap,toggle,game,active,startHeat,complete,recordAction,lock,tick,penalty,ready,allReady,allSleeping,upcoming,upcomingAssignments,next,resizeRoster,ranking,levelOf,stageOf};
 });

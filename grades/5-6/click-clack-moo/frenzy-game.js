@@ -48,7 +48,7 @@ $('#music-volume').addEventListener('input',e=>{musicVolume=+e.target.value;writ
 $('#effect-volume').addEventListener('input',e=>{effectVolume=+e.target.value;write('effects',effectVolume);});
 $('#mute').addEventListener('click',()=>{muted=!muted;write('muted',muted);syncSound();});
 syncSound();
-let options={mode:1,duration:30,rounds:3},match=null,phase='setup',practice=false,practiceIndex=0,lanes=[],clock=null,countdown=null,lastTick=0,pausedFrom=null;
+let options={mode:1,duration:30,playerCounts:[4,4,4,4,4,4]},match=null,phase='setup',practice=false,practiceIndex=0,lanes=[],clock=null,countdown=null,lastTick=0,pausedFrom=null;
 const practiceKinds=['move','touch','give','switch','position','sequence','mixed'];
 const ko=(en,k)=>esc(en)+'<span lang="ko" class="camp-translation">'+esc(k)+'</span>';
 function modal(html,handlers={}){
@@ -59,46 +59,76 @@ function modal(html,handlers={}){
 function hideModal(){overlay.hidden=true;overlay.innerHTML='';}
 function stopClock(){if(clock!==null)clearInterval(clock);clock=null;if(countdown!==null)clearTimeout(countdown);countdown=null;}
 function clearLanes(){lanes.forEach(l=>cancelDrags(l));lanes=[];}
+function rosterHTML(id,count,setup=false){
+ return '<div class="roster-control" style="--team:'+colors[id]+'"><strong>Team '+(id+1)+'</strong><div class="roster-buttons"><button type="button" data-roster="'+id+'" data-delta="-1" aria-label="Remove player from Team '+(id+1)+'" '+(count<=1?'disabled':'')+'>−</button>'+(setup?'<input type="number" min="1" max="'+C.MAX_PLAYERS+'" value="'+count+'" data-roster-input="'+id+'" aria-label="Team '+(id+1)+' player count">':'<span class="roster-number">'+count+'</span>')+'<button type="button" data-roster="'+id+'" data-delta="1" aria-label="Add player to Team '+(id+1)+'" '+(count>=C.MAX_PLAYERS?'disabled':'')+'>+</button></div></div>';
+}
 function settingsHTML(){
- const groups=[['mode','Game mode','게임 방식',[[1,'1v1','2 teams / 2 lanes'],[2,'2v2','4 teams / 2 lanes'],[3,'3v3','6 teams / 3 lanes']]],['duration','Time per heat','한 차례 시간',[[30,'30 sec'],[60,'60 sec']]],['rounds','Rounds','라운드 수',[[1,'1'],[3,'3'],[5,'5']]]];
- return groups.map(([key,label,k,opts])=>'<section class="setting"><span class="setting-label">'+ko(label,k)+'</span><div class="setting-options" style="--n:'+opts.length+'">'+opts.map(([v,txt,sub])=>'<button type="button" class="setting-option" data-setting="'+key+'" data-value="'+v+'" aria-pressed="'+(options[key]===v)+'">'+txt+(sub?'<small>'+sub+'</small>':'')+'</button>').join('')+'</div></section>').join('');
+ const groups=[['mode','Game mode','게임 방식',[[1,'1v1','2 teams / 2 lanes'],[2,'2v2','4 teams / 2 lanes'],[3,'3v3','6 teams / 3 lanes']]],['duration','Time per turn','한 차례 시간',[[30,'30 sec'],[60,'60 sec']]]];
+ const setting=([key,label,k,opts])=>'<section class="setting"><span class="setting-label">'+ko(label,k)+'</span><div class="setting-options" style="--n:'+opts.length+'">'+opts.map(([v,txt,sub])=>'<button type="button" class="setting-option" data-setting="'+key+'" data-value="'+v+'" aria-pressed="'+(options[key]===v)+'">'+txt+(sub?'<small>'+sub+'</small>':'')+'</button>').join('')+'</div></section>';
+ return setting(groups[0])+'<section class="setting roster-setting"><span class="setting-label">'+ko('Players per team','팀별 선수 수')+'</span><div id="setup-rosters" class="setup-rosters">'+options.playerCounts.slice(0,C.MODES[options.mode]).map((n,id)=>rosterHTML(id,n,true)).join('')+'</div></section>'+setting(groups[1]);
+}
+function saveRosterInputs(){
+ app.querySelectorAll('[data-roster-input]').forEach(e=>{options.playerCounts[+e.dataset.rosterInput]=C.countOf(e.value);});
+}
+function bindSetupRosters(){
+ const section=$('#setup-rosters');
+ section.innerHTML=options.playerCounts.slice(0,C.MODES[options.mode]).map((n,id)=>rosterHTML(id,n,true)).join('');
+ section.querySelectorAll('[data-roster]').forEach(b=>b.addEventListener('click',()=>{saveRosterInputs();const id=+b.dataset.roster;options.playerCounts[id]=C.countOf(options.playerCounts[id]+ +b.dataset.delta);bindSetupRosters();}));
+ section.querySelectorAll('[data-roster-input]').forEach(e=>e.addEventListener('change',()=>{saveRosterInputs();e.value=options.playerCounts[+e.dataset.rosterInput];const id=e.dataset.rosterInput;section.querySelectorAll('[data-roster="'+id+'"]').forEach(b=>{b.disabled=+b.dataset.delta<0?+e.value<=1:+e.value>=C.MAX_PLAYERS;});}));
 }
 function setup(){
  stopClock();clearLanes();hideModal();practice=false;match=null;phase='setup';
  $('#restart').hidden=true;$('#pause-game').hidden=true;document.body.dataset.stage='farm';
  if(musicStarted)music(0);
- app.innerHTML='<div class="frz-setup-wrap"><section class="frz-setup-art"><div class="frz-setup-title"><h1>Farmyard<br>Frenzy</h1><p>'+ko('Read the paper. Race the clock!','종이를 읽고 시간 안에 과제를 끝내요!')+'</p></div><div class="frz-setup-cast">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><div class="frz-setup-eras">'+stages.map((s,i)=>'<div class="frz-setup-era"><img src="'+scene(i)+'" alt=""><strong>'+ko(s.short,s.ko)+'</strong></div>').join('')+'</div></section><section class="frz-setup-panel"><h2>'+ko('Get ready to work!','게임 준비!')+'</h2>'+settingsHTML()+'<p class="setup-note">'+ko('One player per team at the board. Every team plays once per round.','팀마다 한 명씩 나와요. 라운드마다 모든 팀이 한 번씩 게임해요.')+'</p><div class="frz-setup-actions"><button class="primary" id="start">'+ko('Start game →','게임 시작')+'</button><a class="secondary" href="how-to-play.html?v=20261228-5">'+ko('How to play','게임 방법')+'</a></div></section></div>';
- app.querySelectorAll('[data-setting]').forEach(b=>b.addEventListener('click',()=>{options[b.dataset.setting]=+b.dataset.value;app.querySelectorAll('[data-setting="'+b.dataset.setting+'"]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));}));
- $('#start').addEventListener('click',()=>{match=C.game(options);practice=false;prepareHeat();});
+ app.innerHTML='<div class="frz-setup-wrap"><section class="frz-setup-art"><div class="frz-setup-title"><h1>Farmyard<br>Frenzy</h1><p>'+ko('Read the paper. Race the clock!','종이를 읽고 시간 안에 과제를 끝내요!')+'</p></div><div class="frz-setup-cast">'+animal.map(a=>img('farm-'+a,a)).join('')+'</div><div class="frz-setup-eras">'+stages.map((s,i)=>'<div class="frz-setup-era"><img src="'+scene(i)+'" alt=""><strong>'+ko(s.short,s.ko)+'</strong></div>').join('')+'</div></section><section class="frz-setup-panel"><h2>'+ko('Get ready to work!','게임 준비!')+'</h2>'+settingsHTML()+'<p class="setup-note">'+ko('One player per team at the board. First team to complete Capital Hill wins!','팀마다 한 명씩 나와요. 의사당을 먼저 완료하는 팀이 이겨요.')+'</p><div class="frz-setup-actions"><button class="primary" id="start">'+ko('Start game →','게임 시작')+'</button><a class="secondary" href="how-to-play.html?v=20261228-7">'+ko('How to play','게임 방법')+'</a></div></section></div>';
+ app.querySelectorAll('[data-setting]').forEach(b=>b.addEventListener('click',()=>{saveRosterInputs();options[b.dataset.setting]=+b.dataset.value;if(b.dataset.setting==='mode')bindSetupRosters();app.querySelectorAll('[data-setting="'+b.dataset.setting+'"]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));}));
+ bindSetupRosters();
+ $('#start').addEventListener('click',()=>{saveRosterInputs();match=C.game(options);practice=false;prepareHeat();});
 }
 function laneMarkup(t){
- return '<section class="farm-lane" data-lane="'+t.id+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'"><div class="lane-heading"><strong>'+esc(practice?'Practice':teamName(t))+'</strong><span class="lane-score">0 pts</span><span class="lane-clock" aria-label="Time remaining">30s</span></div><div class="lane-progress"><div class="lane-stage"></div><div class="lane-meter"><i></i></div></div><div class="lane-field" role="group" aria-label="'+esc(teamName(t))+' play area"><div class="lane-targets"></div><div class="lane-pieces"></div><div class="lane-feedback" aria-live="polite"></div><div class="lane-lock" hidden></div></div><div class="typewriter-dock"><div class="writer-paper"><div class="paper-heading"><span>TO DO</span><span class="paper-checks"></span></div><div class="instructions"></div></div>'+img('typewriter','','writer-machine')+'</div></section>';
+ return '<section class="farm-lane" data-lane="'+t.id+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'"><div class="lane-heading"><strong>'+esc(practice?'Practice':teamName(t))+'</strong>'+(!practice?'<span class="lane-player">Player '+t.player+'</span>':'')+'<span class="lane-score">0 pts</span><span class="lane-clock" aria-label="Time remaining">30s</span></div><div class="lane-progress"><div class="lane-stage"></div><div class="lane-meter"><i></i></div></div>'+(!practice?'<div class="lane-up-next"></div>':'')+'<div class="lane-field" role="group" aria-label="'+esc(teamName(t))+' play area"><div class="lane-targets"></div><div class="lane-pieces"></div><div class="lane-feedback" aria-live="polite"></div><div class="lane-lock" hidden></div></div><div class="typewriter-dock"><div class="writer-paper"><div class="paper-heading"><span>TO DO</span><span class="paper-checks"></span></div><div class="instructions"></div></div>'+img('typewriter','','writer-machine')+'</div></section>';
 }
 function drawMatchBar(){
  if(practice)return;
- $('#match-info').textContent='Round '+match.round+' / '+match.rounds+' · Heat '+(match.heat+1)+' / '+match.heats.length;
- $('#team-scores').innerHTML=match.teams.map(t=>'<span class="mini-score '+(C.active(match).includes(t)?'current':'')+'" style="--team:'+colors[t.id]+'">T'+(t.id+1)+' <b>'+t.score+'</b></span>').join('');
+ $('#match-info').textContent=phase==='ready'?'Get ready · Players per team':'First to '+C.WIN_SCORE+' pts';
+ const scores=$('#team-scores');
+ scores.innerHTML=match.teams.map(t=>'<span class="mini-score '+(C.active(match).includes(t)?'current':'')+'" style="--team:'+colors[t.id]+'">'+(phase==='ready'?rosterHTML(t.id,t.players.length):'T'+(t.id+1))+' <b>'+t.score+' pts</b></span>').join('');
+ if(phase==='ready')scores.querySelectorAll('[data-roster]').forEach(b=>b.addEventListener('click',()=>{
+  if(phase!=='ready')return;const t=match.teams[+b.dataset.roster];
+  if(C.resizeRoster(match,t,t.players.length+ +b.dataset.delta)){options.playerCounts[t.id]=t.players.length;prepareHeat();}
+ }));
+}
+function drawUpcoming(){
+ if(practice||!match||match.ended)return;
+ const upcoming=C.upcomingAssignments(match),provisional=match.heat+1>=match.heats.length;
+ lanes.forEach((l,i)=>{const a=upcoming[i];if(a)l.next.innerHTML=ko('Next here: Team '+(a.id+1)+' · Player '+a.player+(provisional?' (may change)':''),'다음: '+(a.id+1)+'팀 · '+a.player+'번'+(provisional?' (변경 가능)':''));});
 }
 function makeLane(t){
  const el=app.querySelector('[data-lane="'+t.id+'"]'),q=s=>el.querySelector(s);
- const l={t,el,field:q('.lane-field'),targets:q('.lane-targets'),pieces:q('.lane-pieces'),paper:q('.instructions'),checks:q('.paper-checks'),status:q('.lane-feedback'),lock:q('.lane-lock'),clock:q('.lane-clock'),score:q('.lane-score'),stage:q('.lane-stage'),meter:q('.lane-meter i'),pointers:new Map(),locks:new Set(),selected:null,generation:0,feedbackToken:0};
+ const l={t,el,field:q('.lane-field'),dock:q('.typewriter-dock'),next:q('.lane-up-next'),targets:q('.lane-targets'),pieces:q('.lane-pieces'),paper:q('.instructions'),checks:q('.paper-checks'),status:q('.lane-feedback'),lock:q('.lane-lock'),clock:q('.lane-clock'),score:q('.lane-score'),stage:q('.lane-stage'),meter:q('.lane-meter i'),pointers:new Map(),locks:new Set(),selected:null,generation:0,feedbackToken:0};
  bindLane(l);renderTask(l);return l;
 }
 function prepareHeat(){
- stopClock();clearLanes();hideModal();phase='countdown';$('#restart').hidden=false;$('#pause-game').hidden=false;$('#pause-game').textContent='Pause';
- const ts=C.active(match);ts.forEach(t=>{t.remaining=match.duration*1000;});
+ stopClock();clearLanes();hideModal();phase='ready';$('#restart').hidden=false;$('#pause-game').hidden=true;$('#pause-game').textContent='Pause';
+ const ts=C.active(match);
  app.innerHTML='<div class="multi-play"><div class="match-bar"><strong id="match-info"></strong><div id="team-scores"></div></div><div class="lane-grid" style="--lanes:'+ts.length+'">'+ts.map(laneMarkup).join('')+'</div></div>';
- lanes=ts.map(makeLane);drawMatchBar();
- // One existing soundtrack at a time. Pick the highest current scene at the
- // start of a heat, never restart music when another lane advances.
+ lanes=ts.map(makeLane);drawMatchBar();drawUpcoming();
  music(Math.max(...ts.map(t=>t.stage)));
- beginCountdown();
+ for(const l of lanes)showReady(l);
+}
+function showReady(l){
+ showLock(l,'<strong>'+ko('Team '+(l.t.id+1)+' · Player '+l.t.player,(l.t.id+1)+'팀 · '+l.t.player+'번 선수')+'</strong><span class="ready-note">'+ko('Come to this screen position.','이 자리로 나오세요.')+'</span><button class="primary lane-ready" type="button">'+ko('Ready','준비 완료')+'</button>');
+ l.lock.querySelector('button').addEventListener('click',()=>{
+  if(phase!=='ready'||!C.ready(match,l.t))return;
+  l.lock.querySelector('button').disabled=true;l.lock.querySelector('button').textContent='Ready ✓';
+  if(C.allReady(match))beginCountdown();
+ });
 }
 function beginCountdown(){
- phase='countdown';let seconds=3;
+ phase='countdown';$('#pause-game').hidden=false;drawMatchBar();syncSound();let seconds=3;
  const show=()=>{lanes.forEach(l=>showLock(l,'<div class="countdown-number">'+seconds+'</div><strong>'+ko('Get ready!','준비!')+'</strong>'));};
  show();
- const step=()=>{seconds--;if(seconds>0){show();countdown=setTimeout(step,1000);return;}countdown=null;C.startHeat(match);phase='playing';for(const l of lanes){l.lock.hidden=true;renderTask(l);}lastTick=performance.now();runClock();};
+ const step=()=>{seconds--;if(seconds>0){show();countdown=setTimeout(step,1000);return;}countdown=null;if(!C.startHeat(match))return;phase='playing';for(const l of lanes){l.lock.hidden=true;renderTask(l);}drawUpcoming();runClock();};
  countdown=setTimeout(step,1000);
 }
 function showLock(l,html){l.lock.innerHTML=html;l.lock.hidden=false;}
@@ -130,7 +160,7 @@ function switchHTML(s){return '<button type="button" class="lane-switch '+(s.val
 function pieceHTML(t,p){return '<button type="button" class="lane-piece '+(animal.includes(p.key)?'animal':'item')+'" data-piece="'+p.id+'" aria-label="'+esc(names[p.key])+'">'+img(sprite(p.key,t.stage),names[p.key])+'<span>'+esc(names[p.key])+'</span></button>';}
 function renderTask(l){
  cancelDrags(l);l.generation++;const t=l.t.task;
- l.field.style.setProperty('--scene','url("'+scene(t.stage)+'")');l.field.dataset.stage=stages[t.stage].id;
+ l.dock.style.setProperty('--scene','url("'+scene(t.stage)+'")');l.field.dataset.stage=stages[t.stage].id;
  l.targets.innerHTML=t.targets.map(z=>zoneHTML(t,z)).join('')+t.switches.map(s=>switchHTML(s)).join('');
  l.targets.style.setProperty('--targets',String(Math.max(1,Math.min(4,t.targets.length+t.switches.length))));
  l.targets.hidden=!t.targets.length&&!t.switches.length;
@@ -138,19 +168,18 @@ function renderTask(l){
  l.pieces.style.setProperty('--pieces',String(Math.max(1,Math.min(4,t.pieces.length))));
  l.pieces.hidden=!t.pieces.length;
  l.field.classList.toggle('one-row',l.pieces.hidden||l.targets.hidden);
- // Each new sheet slides out of the existing typewriter. Reveal ink quickly;
- // no task is blocked waiting for a decorative typing effect.
+ // Keep every line fully visible, including wrapped text.
  l.paper.innerHTML=t.steps.map(s=>'<p data-step="'+s.id+'"><span class="ink-line">'+esc(s.text)+'</span><span class="paper-ko" lang="ko">'+esc(s.hint)+'</span><small class="left-count"></small></p>').join('');
- l.paper.classList.remove('new-sheet');const sheet=l.paper.parentElement;sheet.classList.remove('paper-feed');void l.paper.offsetWidth;l.paper.classList.add('new-sheet');sheet.classList.add('paper-feed');
+ 
  l.paper.style.setProperty('--lines',String(t.steps.length));l.el.dataset.lines=String(t.steps.length);
  refresh(l);drawProgress(l);
- if(!practice)drawMatchBar();
+ if(!practice&&phase!=='ready')drawMatchBar();
 }
 function drawProgress(l){
- const t=l.t,done=t.level>=5?5:t.score%5;
+ const t=l.t,done=t.score>=C.WIN_SCORE?5:t.score%5;
  l.score.textContent=t.score+' pts';
  l.stage.innerHTML='<span>Level '+t.level+' / 5</span><b>'+esc(stages[t.stage].short)+'</b>';
- l.meter.style.width=(done/5*100)+'%';l.meter.parentElement.setAttribute('aria-label',t.level>=5?'Maximum level':done+' of 5 tasks to next level');
+ l.meter.style.width=(done/5*100)+'%';l.meter.parentElement.setAttribute('aria-label',t.level>=5?done+' of 5 tasks to complete Capital Hill':done+' of 5 tasks to next level');
  drawClock(l);
 }
 function drawClock(l){
@@ -176,12 +205,12 @@ function refresh(l){
  fitPaper(l);
 }
 function fitPaper(l){
- // Only the paper may shrink, not the game layout. Keep text readable near
- // the screen and scale modestly when four lines plus Korean are visible.
  l.paper.style.removeProperty('--paper-font');
  const p=l.paper.querySelector('p');if(!p)return;
  let size=parseFloat(getComputedStyle(p).fontSize);
- while(size>15&&l.paper.scrollHeight>l.paper.clientHeight+1){size-=.5;l.paper.style.setProperty('--paper-font',size+'px');}
+ while(size>12&&(l.paper.scrollHeight>l.paper.clientHeight+1||l.paper.scrollWidth>l.paper.clientWidth+1)){
+  size=Math.max(12,size-.5);l.paper.style.setProperty('--paper-font',size+'px');
+ }
 }
 function feedback(l,msg,bad=false){
  const token=++l.feedbackToken;l.status.textContent=msg;l.status.classList.toggle('bad',bad);l.status.hidden=false;
@@ -189,18 +218,20 @@ function feedback(l,msg,bad=false){
 }
 function playable(l){
  if(!practice&&phase==='playing')updateClock();
- return phase==='playing'&&l.t.state==='playing'&&!l.t.task.solved;
+ return lanes.includes(l)&&phase==='playing'&&l.t.state==='playing'&&!l.t.task.solved;
 }
 function perform(l,result){
  if(result.status==='ignored')return;
+ if(!practice)C.recordAction(l.t,result);
  if(result.status==='wrong'){
-  sfx('bad');if(!practice){C.penalty(l.t);drawClock(l);feedback(l,'−2 seconds',true);if(l.t.state==='sleeping')sleepLane(l);}else feedback(l,'Try again!',true);return;
+  sfx('bad');if(!practice){C.penalty(l.t);drawClock(l);feedback(l,'−2 seconds',true);if(l.t.state==='sleeping')sleepLane(l);if(!handoverIfDone())drawUpcoming();}else feedback(l,'Try again!',true);return;
  }
  sfx('good');refresh(l);
- if(!result.complete)return;
+ if(!result.complete){if(!practice)drawUpcoming();return;}
  if(practice){cancelDrags(l);feedback(l,'Great work!');l.t.state='sleeping';showLock(l,'<strong>'+ko('Great work!','잘했어요!')+'</strong><button class="primary" data-practice-next>'+ko('Next →','다음')+'</button>');l.lock.querySelector('button').addEventListener('click',nextPractice);return;}
  const completion=C.complete(match,l.t);if(!completion)return;
- sfx(completion.advanced?'advance':'task');renderTask(l);feedback(l,completion.advanced?'Level '+completion.level+'!':'＋1 point');
+ if(completion.won){sfx('advance');drawProgress(l);drawMatchBar();results();return;}
+ sfx(completion.advanced?'advance':'task');renderTask(l);drawUpcoming();feedback(l,completion.advanced?'Level '+completion.level+'!':'＋1 point');
 }
 function action(l,kind,id,target){
  if(!playable(l))return;
@@ -261,40 +292,41 @@ function bindLane(l){
 }
 function sleepLane(l){
  cancelDrags(l);drawClock(l);l.field.classList.add('sleeping');
- const t=l.t,stage=stages[t.stage].id,nextId=C.upcoming(match)[lanes.indexOf(l)];
- l.paper.innerHTML='<p>'+ko('Time’s up!','시간 종료!')+'</p>';l.checks.textContent='';
- showLock(l,'<div class="sleep-cast">'+animal.slice(0,3).map(a=>img(stage+'-'+a,a)).join('')+'<span>Zzz…</span></div><strong>'+ko('The animals are sleeping','동물들이 잠들었어요')+'</strong><button class="primary lane-next" type="button">Next →</button><small class="ready-note">'+(nextId===undefined?ko('Press Next to see the results.','Next를 눌러 결과를 봐요.'):ko('Next: Team '+(nextId+1)+' — new player, get ready!','다음: '+(nextId+1)+'팀 — 새 선수 준비!'))+'</small>');
- l.lock.querySelector('button').addEventListener('click',()=>{
-  if(phase!=='playing'||!C.ready(match,t))return;
-  l.lock.querySelector('button').disabled=true;l.lock.querySelector('button').textContent='Ready ✓';
-  if(C.allReady(match)){stopClock();phase='between';if(C.next(match))prepareHeat();else results();}
- });
+ const stage=stages[l.t.stage].id;
+ l.paper.innerHTML='<p>'+ko('Time’s up!','시간 종료!')+'</p>';l.checks.textContent='';fitPaper(l);
+ showLock(l,'<div class="sleep-cast">'+animal.slice(0,3).map(a=>img(stage+'-'+a,a)).join('')+'<span>Zzz…</span></div><strong>'+ko('The animals are sleeping','동물들이 잠들었어요')+'</strong><small class="ready-note">'+ko('Wait for the other players.','다른 선수들을 기다려요.')+'</small>');
+}
+function handoverIfDone(){
+ if(!match||!C.allSleeping(match))return false;
+ stopClock();if(C.next(match))prepareHeat();return true;
 }
 function updateClock(){
  if(phase!=='playing'||practice||!match)return;const now=performance.now(),elapsed=Math.max(0,now-lastTick);lastTick=now;
- for(const l of lanes){if(C.tick(l.t,elapsed))sleepLane(l);drawClock(l);}
+ let changed=false;
+ for(const l of lanes){if(C.tick(l.t,elapsed)){sleepLane(l);changed=true;}drawClock(l);}
+ if(!handoverIfDone()&&changed)drawUpcoming();
 }
 function runClock(){if(clock!==null)clearInterval(clock);lastTick=performance.now();clock=setInterval(updateClock,80);}
 function pauseGame(){
  if(practice||!match||!['playing','countdown'].includes(phase))return;
- if(phase==='playing')updateClock();pausedFrom=phase;stopClock();phase='paused';lanes.forEach(cancelDrags);song.pause();
- modal('<h2>Paused</h2><p>'+ko('All team clocks are stopped.','모든 팀의 시간이 멈췄어요.')+'</p><div class="modal-actions"><button class="primary" data-modal="resume">Resume</button><button class="secondary" data-modal="end">End heat</button></div>',{
-  resume:resumeGame,end:()=>{hideModal();if(pausedFrom==='countdown'){C.startHeat(match);for(const l of lanes)renderTask(l);}phase='playing';for(const l of lanes){if(C.lock(l.t))sleepLane(l);}runClock();syncSound();}
+ if(phase==='playing')updateClock();if(!['playing','countdown'].includes(phase))return;pausedFrom=phase;stopClock();phase='paused';lanes.forEach(cancelDrags);song.pause();
+ modal('<h2>Paused</h2><p>'+ko('All team clocks are stopped.','모든 팀의 시간이 멈췄어요.')+'</p><div class="modal-actions"><button class="primary" data-modal="resume">Resume</button><button class="secondary" data-modal="end">End turn</button></div>',{
+  resume:resumeGame,end:()=>{hideModal();if(pausedFrom==='ready'){prepareHeat();return;}if(pausedFrom==='countdown'){C.startHeat(match);for(const l of lanes)renderTask(l);}phase='playing';for(const l of lanes){if(C.lock(l.t))sleepLane(l);}handoverIfDone();syncSound();}
  });
 }
 function resumeGame(){
- hideModal();if(pausedFrom==='countdown'){beginCountdown();return;}phase='playing';lastTick=performance.now();runClock();syncSound();
+ hideModal();if(pausedFrom==='ready'){prepareHeat();return;}if(pausedFrom==='countdown'){beginCountdown();return;}phase='playing';lastTick=performance.now();runClock();syncSound();
 }
 function results(){
- stopClock();phase='results';$('#pause-game').hidden=true;
- const ranked=C.ranking(match),top=ranked[0].score,winners=ranked.filter(t=>t.score===top);
- modal('<div class="result-medal">'+img('medal','Medal')+'</div><h2>'+esc(winners.length===1?teamName(winners[0])+' wins!':'It’s a tie!')+'</h2><p>'+esc(winners.map(teamName).join(' & '))+' · '+top+' points</p><div class="summary">'+ranked.map(t=>'<div class="result-row '+(t.score===top?'winner':'')+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'"><div><strong>'+teamName(t)+'</strong><span>Level '+t.level+' · '+esc(stages[t.stage].short)+'</span></div><b>'+t.score+' pts</b></div>').join('')+'</div><div class="modal-actions"><button class="primary" data-modal="again">Play again</button><a class="secondary" href="index.html?v=20261228-5">Book hub</a></div>',{again:setup});
+ stopClock();lanes.forEach(cancelDrags);phase='results';$('#pause-game').hidden=true;
+ const ranked=C.ranking(match),winner=match.teams[match.winner],top=winner.score;
+ modal('<div class="result-medal">'+img('medal','Medal')+'</div><h2>'+esc(teamName(winner)+' wins!')+'</h2><p>'+ko('Capital Hill completed!','의사당 완료!')+' · '+top+' points</p><div class="summary">'+ranked.map(t=>'<div class="result-row '+(t.score===top?'winner':'')+'" style="--team:'+colors[t.id]+';--team-ink:'+inks[t.id]+'"><div><strong>'+teamName(t)+'</strong><span>Level '+t.level+' · '+esc(stages[t.stage].short)+'</span></div><b>'+t.score+' pts</b></div>').join('')+'</div><div class="modal-actions"><button class="primary" data-modal="again">Play again</button><a class="secondary" href="index.html?v=20261228-7">Book hub</a></div>',{again:setup});
 }
 $('#pause-game').addEventListener('click',pauseGame);
 $('#restart').addEventListener('click',()=>{
  if(!match)return;if(phase==='results'){setup();return;}
- if(!['playing','countdown'].includes(phase))return;
- if(phase==='playing')updateClock();pausedFrom=phase;stopClock();phase='paused';lanes.forEach(cancelDrags);song.pause();
+ if(!['playing','countdown','ready'].includes(phase))return;
+ if(phase==='playing')updateClock();if(phase==='results')return;pausedFrom=phase;stopClock();phase='paused';lanes.forEach(cancelDrags);song.pause();
  modal('<h2>Restart the game?</h2><p>'+ko('All team scores will reset.','모든 팀의 점수가 초기화돼요.')+'</p><div class="modal-actions"><button class="secondary" data-modal="cancel">Cancel</button><button class="danger" data-modal="restart">Restart</button></div>',{cancel:resumeGame,restart:setup});
 });
 document.addEventListener('contextmenu',e=>e.preventDefault(),{capture:true});
@@ -307,6 +339,7 @@ document.addEventListener('pointerdown',()=>{if(!musicStarted)music(0)},{once:tr
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!practice&&['playing','countdown'].includes(phase))pauseGame();song.pause();}else if(musicStarted&&phase!=='paused')syncSound();});
 window.addEventListener('pagehide',()=>song.pause());
 window.addEventListener('resize',()=>lanes.forEach(fitPaper));
+document.fonts?.ready.then(()=>lanes.forEach(fitPaper));
 document.addEventListener('camp-assist-change',()=>requestAnimationFrame(()=>lanes.forEach(fitPaper)));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phase==='playing')pauseGame();});
 function preloadArt(){const keys=stages.flatMap(s=>[s.id+'-scene',...animal.map(a=>s.id+'-'+a),...s.items]);Object.values(placeKeys).forEach(k=>keys.push(k));keys.push('typewriter');[...new Set(keys)].forEach(k=>{const i=new Image();i.src=ASSET+k+'.webp'+VERSION;});}
