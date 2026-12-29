@@ -3,29 +3,29 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.DungeonCore=api;})(typeof globalThis==='object'?globalThis:this,()=>{
 'use strict';
 const CLASSES=[
- {id:'knight',name:'Knight',ko:'기사',role:'defend',color:'#5091ce',ability:'Block',abilityKo:'방어',desc:'Blocks the attack in this slot.',descKo:'이 칸의 공격을 막아요.',study:'Following instructions'},
- {id:'barbarian',name:'Barbarian',ko:'전사',role:'damage',color:'#dc7759',ability:'Heavy hit',abilityKo:'강한 공격',desc:'Deals high physical damage.',descKo:'강력한 물리 공격을 해요.',study:'Word matching',power:16},
- {id:'archer',name:'Archer',ko:'궁수',role:'damage',color:'#69af79',ability:'Arrow shot',abilityKo:'화살 공격',desc:'Hits even when the monster dodges.',descKo:'몬스터가 피할 때도 맞혀요.',study:'Observation',power:13},
- {id:'wizard',name:'Wizard',ko:'마법사',role:'damage',color:'#b792ec',ability:'Magic blast',abilityKo:'마법 공격',desc:'Magic ignores armour and dodging.',descKo:'마법은 갑옷과 회피를 무시해요.',study:'Reading comprehension',power:14},
- {id:'rogue',name:'Rogue',ko:'도적',role:'interrupt',color:'#4ab5b3',ability:'Interrupt',abilityKo:'방해',desc:'Stops or weakens the action in this slot.',descKo:'이 칸의 행동을 방해해요.',study:'Spelling'},
- {id:'cleric',name:'Cleric',ko:'성직자',role:'heal',color:'#eadfa1',ability:'Heal',abilityKo:'회복',desc:'Heals the party and clears poison.',descKo:'파티를 회복하고 독을 없애요.',study:'Sentence completion'},
- {id:'paladin',name:'Paladin',ko:'성기사',role:'shield',color:'#e2b65b',ability:'Shield',abilityKo:'보호막',desc:'Adds a shield that absorbs future hits.',descKo:'다음 공격을 흡수하는 보호막을 만들어요.',study:'Vocabulary'},
- {id:'druid',name:'Druid',ko:'드루이드',role:'weaken',color:'#87b96d',ability:'Weaken',abilityKo:'약화',desc:'Weakens the next three enemy attacks.',descKo:'다음 세 번의 적 공격을 약하게 해요.',study:'Memory'},
- {id:'bard',name:'Bard',ko:'음유시인',role:'boost',color:'#dd86ac',ability:'Inspire',abilityKo:'강화',desc:'Boosts allies’ damage this turn, or the next attacker against the dragon.',descKo:'이번 턴 아군의 공격력을 높여요. 드래곤전에서는 다음 공격자를 강화해요.',study:'Listening'},
- {id:'alchemist',name:'Alchemist',ko:'연금술사',role:'damage',color:'#dc9d53',ability:'Poison brew',abilityKo:'독 물약',desc:'Poisons the enemy for three turns.',descKo:'세 턴 동안 적에게 독 피해를 줘요.',study:'Patterns',power:15}
+ {id:'knight',name:'Knight',ko:'기사',race:'Dwarf',raceKo:'드워프',role:'defend',color:'#5091ce',ability:'Block',abilityKo:'방어',desc:'Block attacks.',descKo:'공격을 막아요.',study:'Following instructions'},
+ {id:'barbarian',name:'Barbarian',ko:'전사',race:'Orc',raceKo:'오크',role:'damage',color:'#dc7759',ability:'Heavy hit',abilityKo:'강한 공격',desc:'Hit very hard.',descKo:'강하게 공격해요.',study:'Word matching',power:16},
+ {id:'archer',name:'Archer',ko:'궁수',race:'Wood Elf',raceKo:'숲 엘프',role:'damage',color:'#69af79',ability:'Arrow shot',abilityKo:'화살 공격',desc:'Hit a dodging monster.',descKo:'피하는 몬스터도 맞혀요.',study:'Observation',power:13},
+ {id:'wizard',name:'Wizard',ko:'마법사',race:'Gnome',raceKo:'노움',role:'damage',color:'#b792ec',ability:'Magic blast',abilityKo:'마법 공격',desc:'Magic hits through armor and dodges.',descKo:'마법은 갑옷과 회피를 무시해요.',study:'Reading comprehension',power:14},
+ {id:'rogue',name:'Rogue',ko:'도적',race:'Goblin',raceKo:'고블린',role:'interrupt',color:'#4ab5b3',ability:'Interrupt',abilityKo:'방해',desc:'Stop the monster’s move.',descKo:'몬스터의 행동을 막아요.',study:'Spelling'},
+ {id:'cleric',name:'Cleric',ko:'성직자',race:'Human',raceKo:'인간',role:'heal',color:'#eadfa1',ability:'Heal',abilityKo:'회복',desc:'Heal the party and remove poison.',descKo:'파티를 회복하고 독을 없애요.',study:'Sentence completion'},
+ {id:'paladin',name:'Paladin',ko:'성기사',race:'Dragonborn',raceKo:'용족',role:'shield',color:'#e2b65b',ability:'Shield',abilityKo:'보호막',desc:'Give the party a shield.',descKo:'파티에 보호막을 만들어요.',study:'Vocabulary'},
+ {id:'druid',name:'Druid',ko:'드루이드',race:'Treant',raceKo:'나무 정령',role:'weaken',color:'#87b96d',ability:'Weaken',abilityKo:'약화',desc:'Make the next 3 attacks weaker.',descKo:'다음 공격 3번을 약하게 해요.',study:'Memory'},
+ {id:'bard',name:'Bard',ko:'음유시인',race:'Catfolk',raceKo:'고양이족',role:'boost',color:'#dd86ac',ability:'Inspire',abilityKo:'강화',desc:'Make allies hit harder.',descKo:'아군 공격을 강하게 해요.',study:'Listening'},
+ {id:'alchemist',name:'Alchemist',ko:'연금술사',race:'Ratfolk',raceKo:'쥐족',role:'damage',color:'#dc9d53',ability:'Poison brew',abilityKo:'독 물약',desc:'Poison the monster for 3 turns.',descKo:'몬스터에게 3턴 동안 독 피해를 줘요.',study:'Patterns',power:15}
 ];
 const byClass=Object.fromEntries(CLASSES.map(x=>[x.id,x]));
 const ACTIONS={
- attack:{name:'Attack',ko:'공격',icon:'sword',color:'#db7774',desc:'Hits the party. A Knight or Rogue can stop it.',descKo:'파티를 공격해요. 기사나 도적이 막을 수 있어요.'},
- heavy:{name:'Heavy hit',ko:'강한 공격',icon:'heavy',color:'#eb9865',desc:'A stronger attack. Block or shield to stay safe.',descKo:'강한 공격이에요. 방어나 보호막을 사용하세요.'},
- weak:{name:'Vulnerable',ko:'약점',icon:'target',color:'#8ed499',desc:'Attacks deal 35% more damage here.',descKo:'이 칸에서 공격하면 피해가 35% 늘어요.'},
- heal:{name:'Heal',ko:'회복',icon:'heart',color:'#a1d58a',desc:'The enemy recovers health. A Rogue can interrupt.',descKo:'적이 체력을 회복해요. 도적이 방해할 수 있어요.',requires:'rogue'},
- armour:{name:'Armour',ko:'갑옷',icon:'shield',color:'#a3b7d5',desc:'Physical hits are weaker. Wizard magic ignores armour.',descKo:'물리 공격이 약해져요. 마법사는 갑옷을 무시해요.',requires:'wizard'},
- poison:{name:'Poison',ko:'독',icon:'drop',color:'#b6cf71',desc:'A hit and poison for two turns. A Cleric can clear it.',descKo:'공격과 독 피해가 두 턴 지속돼요. 성직자가 독을 없앨 수 있어요.',requires:'cleric'},
- enrage:{name:'Enrage',ko:'분노',icon:'flame',color:'#e8a76b',desc:'The next two attacks get stronger. A Druid weakens them.',descKo:'다음 두 공격이 강해져요. 드루이드가 약화할 수 있어요.',requires:'druid'},
- charge:{name:'Charge',ko:'충전',icon:'spark',color:'#e6c978',desc:'Powers up the next attack. Interrupt with the Rogue.',descKo:'다음 공격이 강해져요. 도적이 방해할 수 있어요.',requires:'rogue'},
- dodge:{name:'Dodge',ko:'회피',icon:'wind',color:'#9cdcd9',desc:'Most physical hits are weaker. Archer and Wizard hit normally.',descKo:'대부분의 물리 공격이 약해져요. 궁수와 마법사는 정상 공격해요.',requiresAny:['archer','wizard']},
- rest:{name:'Rest',ko:'휴식',icon:'moon',color:'#b9abc8',desc:'No enemy attack. Normal damage or support is safe.',descKo:'적이 공격하지 않아요. 공격이나 지원을 할 수 있어요.'}
+ attack:{name:'Strike',ko:'공격',icon:'sword',color:'#c64e43',intent:'DEFEND',intentKo:'방어',desc:'Monster hits you.',descKo:'몬스터가 공격해요.'},
+ heavy:{name:'Big hit',ko:'강한 공격',icon:'heavy',color:'#db8635',intent:'DEFEND',intentKo:'방어',desc:'A strong attack!',descKo:'강한 공격이에요!'},
+ weak:{name:'Open target',ko:'약점',icon:'target',color:'#398a56',intent:'ATTACK',intentKo:'공격',desc:'Hit the monster now!',descKo:'지금 몬스터를 공격해요!'},
+ heal:{name:'Healing',ko:'회복',icon:'heart',color:'#5889a5',intent:'STOP',intentKo:'방해',desc:'Stop its healing.',descKo:'몬스터의 회복을 막아요.',requires:'rogue'},
+ armour:{name:'Armour',ko:'갑옷',icon:'shield',color:'#7975ad',intent:'MAGIC',intentKo:'마법',desc:'Magic goes through armour.',descKo:'마법으로 갑옷을 뚫어요.',requires:'wizard'},
+ poison:{name:'Poison',ko:'독',icon:'drop',color:'#7f9d45',intent:'CURE',intentKo:'치료',desc:'Block or heal the poison.',descKo:'독을 막거나 치료해요.',requires:'cleric'},
+ enrage:{name:'Angry',ko:'분노',icon:'flame',color:'#cc6543',intent:'WEAKEN',intentKo:'약화',desc:'Make its attacks weaker.',descKo:'몬스터의 공격을 약하게 해요.',requires:'druid'},
+ charge:{name:'Charging',ko:'충전',icon:'spark',color:'#9f6cc2',intent:'STOP',intentKo:'방해',desc:'Stop its big move.',descKo:'강한 공격 준비를 막아요.',requires:'rogue'},
+ dodge:{name:'Dodging',ko:'회피',icon:'wind',color:'#479f9f',intent:'AIM',intentKo:'조준',desc:'Arrows and magic can hit.',descKo:'화살과 마법은 맞힐 수 있어요.',requiresAny:['archer','wizard']},
+ rest:{name:'Resting',ko:'휴식',icon:'moon',color:'#b08c58',intent:'SUPPORT',intentKo:'지원',desc:'Safe time to heal or hit.',descKo:'안전하게 회복하거나 공격해요.'}
 };
 const MONSTERS=[
  {id:'zombie',name:'Zombie',ko:'좀비',title:'The Forgotten Guard',zone:'catacombs',deck:['attack','attack','weak','weak','rest','attack','poison'],hp:1,weight:1},
@@ -41,8 +41,8 @@ const byMonster=Object.fromEntries(MONSTERS.map(x=>[x.id,x]));
 const difficultyLevels=['easy','medium','hard'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),pick=(xs,r)=>xs[Math.min(xs.length-1,Math.floor(r()*xs.length))],sum=xs=>xs.reduce((a,b)=>a+b,0),isAttack=t=>['attack','heavy','poison'].includes(t),isDamage=id=>byClass[id]?.role==='damage',round=n=>Math.round(n*10)/10;
 const shuffle=(xs,r=Math.random)=>{let a=xs.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-function partyBounds(players){players=clamp(Math.trunc(players)||2,2,10);return {min:Math.max(4,players),max:Math.min(10,players*3),def:players===2?6:players===3?6:players===4?8:players};}
-function owners(players,party){const b=partyBounds(players);if(!Number.isInteger(players)||players<2||players>10||!Number.isInteger(party)||party<b.min||party>b.max)throw Error('Invalid party size');return Array.from({length:players},(_,i)=>Math.floor(party/players)+(i<party%players?1:0)).flatMap((n,i)=>Array(n).fill(i+1));}
+function partyBounds(players){players=clamp(Math.trunc(players)||2,2,10);const choices=players===2?[4,6]:players===3?[3,6,9]:[players];return {min:choices[0],max:choices.at(-1),def:players<4?6:players,choices};}
+function owners(players,party){const b=partyBounds(players);if(!Number.isInteger(players)||players<2||players>10||!Number.isInteger(party)||!b.choices.includes(party))throw Error('Invalid party size');return Array.from({length:players},(_,i)=>Math.floor(party/players)+(i<party%players?1:0)).flatMap((n,i)=>Array(n).fill(i+1));}
 function heroesFrom(ids,players){const os=owners(players,ids.length);if(new Set(ids).size!==ids.length||ids.some(x=>!byClass[x]))throw Error('Choose different classes.');if(!ids.some(isDamage))throw Error('Choose at least one damage dealer.');return ids.map((id,i)=>({id,owner:os[i],seat:i}));}
 function availableDeck(enemy,heroes){const ids=new Set(heroes.map(h=>h.id));return enemy.deck.flatMap(a=>{
  const spec=ACTIONS[a];
@@ -54,12 +54,12 @@ function availableDeck(enemy,heroes){const ids=new Set(heroes.map(h=>h.id));retu
 function hpFor(enemy,heroes,difficulty){const capacity=sum(heroes.filter(h=>isDamage(h.id)).map(h=>byClass[h.id].power));let f=[.82,1,1.14][difficultyLevels.indexOf(difficulty)]||1;return Math.max(enemy.boss?32:18,Math.round(capacity*enemy.hp*f+Math.max(0,heroes.length-6)*.8));}
 function validateConfig(config){
  const players=Number(config.players),party=Number(config.party);owners(players,party);
- return {players,party,theme:config.theme==='paper'?'paper':'dark',difficulty:difficultyLevels.includes(config.difficulty)?config.difficulty:'medium',planSeconds:[20,30,45,60].includes(+config.planSeconds)?+config.planSeconds:45,adaptive:config.adaptive!==false,korean:config.korean!==false,length:['short','normal','long'].includes(config.length)?config.length:'short',encounter:byMonster[config.encounter]?config.encounter:config.encounter==='gauntlet'?'gauntlet':'zombie'};
+ return {players,party,theme:'paper',difficulty:difficultyLevels.includes(config.difficulty)?config.difficulty:'medium',planSeconds:[20,30,45,60].includes(+config.planSeconds)?+config.planSeconds:45,adaptive:config.adaptive!==false,guidance:config.guidance!==false,korean:config.korean!==false,length:['short','normal','long'].includes(config.length)?config.length:'short',encounter:byMonster[config.encounter]?config.encounter:config.encounter==='gauntlet'?'gauntlet':'zombie'};
 }
 function start(config,ids,enemyId=config.encounter,rng=Math.random,prior=null){
  const c=validateConfig(config),heroes=heroesFrom(ids,c.players);if(heroes.length!==c.party)throw Error('Finish choosing all characters.');
  const e=byMonster[enemyId];if(!e)throw Error('Unknown enemy');
- const m={version:2,config:c,heroes,enemyId,enemyMax:hpFor(e,heroes,c.difficulty),enemyHP:0,partyHP:100,partyMax:100,shield:0,enemyPoison:{amount:0,left:0},partyPoison:{amount:0,left:0},weaken:{factor:0,left:0},enrage:{factor:0,left:0},charge:0,bardBoost:0,round:0,turn:0,phase:'plan',slots:[],assign:{},acted:[],roundActed:[],allActed:false,mortal:false,adaptive:prior?.adaptive?{...prior.adaptive}:Object.fromEntries(heroes.map(h=>[h.owner,{level:difficultyLevels.indexOf(c.difficulty),streak:0}])),last:null,totalTurns:0,log:[]};
+ const m={version:3,config:c,heroes,enemyId,enemyMax:hpFor(e,heroes,c.difficulty),enemyHP:0,partyHP:prior?Math.min(100,Math.max(1,prior.partyHP)+20):100,partyMax:100,shield:0,enemyPoison:{amount:0,left:0},partyPoison:{amount:0,left:0},weaken:{factor:0,left:0},enrage:{factor:0,left:0},charge:0,bardBoost:0,round:0,turn:0,phase:'plan',slots:[],assign:{},acted:[],roundActed:[],allActed:false,mortal:false,adaptive:prior?.adaptive?{...prior.adaptive}:Object.fromEntries(heroes.map(h=>[h.owner,{level:difficultyLevels.indexOf(c.difficulty),streak:0}])),last:null,totalTurns:0,log:[],ratings:[],miniDecks:prior?.miniDecks?JSON.parse(JSON.stringify(prior.miniDecks)):{},rewards:prior?.rewards?prior.rewards.slice():[],reward:null};
  m.enemyHP=m.enemyMax;newRound(m,rng);return m;
 }
 function stage(m){return m.enemyId!=='dragon'?0:m.enemyHP/m.enemyMax>2/3?0:m.enemyHP/m.enemyMax>1/3?1:2;}
@@ -157,7 +157,7 @@ function place(m,heroId,slotId){
 function autofill(m){if(m.phase!=='plan')return false;const a=fillPlan(m);if(!a)return false;m.assign=a;return true;}
 function begin(m){if(m.phase!=='plan'||!validAssignment(m,m.assign)||assignedHeroes(m).length!==m.heroes.length)return false;m.phase='ready';return true;}
 function current(m){return (m.slots[m.turn]||[]).map(s=>({...s,hero:m.heroes.find(h=>h.id===m.assign[s.id])||null}));}
-function performance(score){return score>=.85?{name:'Perfect',ko:'완벽',factor:1}:score>=.48?{name:'Good',ko:'좋아요',factor:.75}:{name:'Partial',ko:'부분 성공',factor:.25};}
+function performance(score){return score>=.85?{name:'Perfect',ko:'완벽',factor:1,stars:3}:score>=.48?{name:'Good',ko:'좋아요',factor:.75,stars:2}:{name:'Keep going',ko:'힘내요',factor:.25,stars:1};}
 function personalDifficulty(m,h){return difficultyLevels[m.adaptive[h.owner]?.level??difficultyLevels.indexOf(m.config.difficulty)]||'easy';}
 function updateAdaptive(m,h,score){
  if(!m.config.adaptive)return;const a=m.adaptive[h.owner]||(m.adaptive[h.owner]={level:difficultyLevels.indexOf(m.config.difficulty),streak:0});
@@ -165,7 +165,7 @@ function updateAdaptive(m,h,score){
 }
 function resolve(m,scores={}){
  if(m.phase!=='ready')return null;
- const slots=current(m),events=[],before={party:m.partyHP,enemy:m.enemyHP,shield:m.shield};
+ const slots=current(m),fits=Object.fromEntries(current(m).filter(s=>s.hero).map(s=>[s.hero.id,roleFit(m,s.hero,s)])),events=[],before={party:m.partyHP,enemy:m.enemyHP,shield:m.shield};
  const boss=m.enemyId==='dragon',previousStage=stage(m);
  const add=(kind,amount,hero,slot,extra={})=>events.push({kind,amount:round(amount||0),hero:hero?.id||null,owner:hero?.owner||null,slot:slot?.id||null,...extra,party:m.partyHP,enemy:m.enemyHP,shield:m.shield});
  const hitEnemy=(n,h,s,kind='damage')=>{
@@ -229,15 +229,50 @@ function resolve(m,scores={}){
  }
  const final=m.enemyHP<=0?'win':m.partyHP<=0?'loss':m.turn>=m.slots.length-1?'round-end':'next';
  m.totalTurns++;
+ for(const s of slots.filter(x=>x.hero)){
+  const h=s.hero,score=clamp(Number(scores[h.id])||0,0,1),q=performance(score),executed=events.some(e=>e.kind==='hero'&&e.hero===h.id);
+  const fit=fits[h.id];
+  (m.ratings||(m.ratings=[])).push({round:m.round,turn:m.turn,hero:h.id,owner:h.owner,score,stars:q.stars,fit,value:.8*score+.2*fit,executed,outcomes:events.filter(e=>e.hero===h.id&&!['hero','window','enemy-hit','shield-hit','enemy-heal','charge','enrage','poisoned'].includes(e.kind)).map(e=>({kind:e.kind,amount:e.amount}))});
+ }
  if(boss&&stage(m)>previousStage&&m.enemyHP>0)add('phase',stage(m)+1,null,null);
  m.phase='result';m.last={events,before,final,turn:m.turn,round:m.round};
  m.log.push({round:m.round,turn:m.turn,outcome:final,party:m.partyHP,enemy:m.enemyHP});return m.last;
 }
 function advance(m,rng=Math.random){if(m.phase!=='result'||!m.last)return false;const f=m.last.final;
- if(f==='win'||f==='loss'){m.phase=f;return f;}
+ if(f==='win'||f==='loss'){m.phase=f;if(f==='win'&&!m.reward){m.reward=rewardFor(m.enemyId);m.rewards.push(m.reward);}return f;}
  if(f==='round-end'){newRound(m,rng);return 'plan';}
  m.turn++;m.phase='ready';return 'ready';
 }
+function roleFit(m,h,s){
+ const id=h.id,r=byClass[id].role,t=s.type;
+ if(t==='poison'&&id==='cleric')return 1;
+ if(r==='defend')return isAttack(t)?1:.2;
+ if(r==='interrupt')return ['heal','charge','enrage'].includes(t)?1:isAttack(t)?.85:.2;
+ if(r==='shield')return isAttack(t)?1:.7;
+ if(r==='weaken')return t==='enrage'||isAttack(t)?1:.7;
+ if(r==='heal')return t==='poison'||m.partyHP<85||m.partyPoison.left?1:.7;
+ if(r==='boost')return m.enemyId==='dragon'||m.slots[s.turn].some(x=>isDamage(m.assign[x.id]))?1:.55;
+ if(r==='damage')return t==='weak'||id==='wizard'&&t==='armour'||['wizard','archer','alchemist'].includes(id)&&t==='dodge'?1:t==='rest'?.9:t==='armour'||t==='dodge'?.2:.65;
+ return .6;
+}
+function recommendations(m,s){return m.heroes.filter(h=>roleFit(m,h,s)>=.85).sort((a,b)=>roleFit(m,b,s)-roleFit(m,a,s));}
+function nextMini(m,id,boss=false,rng=Math.random){const key=(boss?'boss:':'normal:')+id,deck=m.miniDecks[key]||(m.miniDecks[key]={queue:[],last:-1});if(!deck.queue.length){deck.queue=shuffle([0,1,2],rng);if(deck.queue[0]===deck.last)[deck.queue[0],deck.queue[1]]=[deck.queue[1],deck.queue[0]];}deck.last=deck.queue.shift();return deck.last;}
+const REWARDS={
+ zombie:['Old key','낡은 열쇠','key','A locked door swings open.','잠긴 문이 열려요.'],
+ skeleton:['Guard’s note','병사의 쪽지','note','A clue for the next puzzle.','다음 퍼즐의 단서를 찾았어요.'],
+ spider:['Hidden passage','숨겨진 통로','door','The web breaks. Find a shortcut.','거미줄이 끊어져 지름길이 보여요.'],
+ troll:['Bridge key','다리 열쇠','key','Cross the stone bridge.','돌다리를 건너요.'],
+ ghost:['Lost map','잃어버린 지도','note','The map shows a secret path.','지도에 비밀 길이 보여요.'],
+ golem:['Stone seal','돌 문장','key','The stone gate unlocks.','돌문이 열려요.'],
+ sorcerer:['Magic scroll','마법 두루마리','note','Read the clue to the dragon’s room.','드래곤의 방에 대한 단서를 읽어요.'],
+ dragon:['Princess rescued','공주 구출','crown','You saved the princess!','공주를 구했어요!']
+};
+function rewardFor(id){const [name,ko,icon,desc,descKo]=REWARDS[id];return {id,name,ko,icon,desc,descKo};}
+function summary(m){
+ const a=m.ratings||[],players=Array.from({length:m.config.players},(_,i)=>{const rows=a.filter(x=>x.owner===i+1);return {owner:i+1,count:rows.length,score:rows.length?sum(rows.map(r=>r.value))/rows.length:0,stars:rows.length?sum(rows.map(r=>r.stars))/rows.length:0,heroes:m.heroes.filter(h=>h.owner===i+1).map(h=>h.id)};});
+ const played=players.filter(p=>p.count),mean=played.length?sum(played.map(p=>p.score))/played.length:0,best=Math.max(0,...played.map(p=>p.score));
+ return {players,mean,stars:m.phase==='win'?(mean>=.82?3:mean>=.48?2:1):Math.min(1,Math.round(mean*3)),mvp:played.filter(p=>best-p.score<.015).map(p=>p.owner)};
+}
 function path(length,rng=Math.random){const ordinary=shuffle(MONSTERS.filter(x=>!x.boss).map(x=>x.id),rng);return [...ordinary.slice(0,length==='long'?4:length==='normal'?2:1),'dragon'];}
-return {CLASSES,ACTIONS,MONSTERS,byClass,byMonster,difficultyLevels,partyBounds,owners,heroesFrom,availableDeck,hpFor,validateConfig,start,newRound,allSlots,assignedHeroes,fromSlot,validAssignment,fillPlan,place,autofill,begin,current,performance,personalDifficulty,updateAdaptive,resolve,advance,stage,path,isAttack,isDamage};
+return {CLASSES,ACTIONS,MONSTERS,byClass,byMonster,difficultyLevels,partyBounds,owners,heroesFrom,availableDeck,hpFor,validateConfig,start,newRound,allSlots,assignedHeroes,fromSlot,validAssignment,fillPlan,place,autofill,begin,current,performance,personalDifficulty,updateAdaptive,resolve,advance,stage,path,isAttack,isDamage,roleFit,recommendations,nextMini,rewardFor,summary};
 });
