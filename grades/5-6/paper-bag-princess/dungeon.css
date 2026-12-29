@@ -117,3 +117,25 @@
 @media(max-width:650px) and (orientation:portrait){.game[data-view^="dm"] .screen{overflow:auto}.dm-nav{display:block}.dm-tabs{margin-top:.4em}.dm-mini-layout,.dm-monster-layout,.dm-trial-layout{display:flex;flex-direction:column;min-height:unset;overflow:visible}.dm-class-grid{grid-template-rows:repeat(5,64px)}.dm-preview-board{min-height:180px}.dm-pattern-grid{overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}.dm-trial-layout .minigames{min-height:420px}.dm-monster-controls,.dm-monster-main{overflow:visible}}
 .dm-sim-footer{display:flex;flex:none;align-items:center;gap:.4em;flex-wrap:wrap}.dm-sim-footer>button{font-size:.84em}.dm-sim-results{display:flex;flex-wrap:wrap;gap:.3em;flex:1}.dm-sim-results>span{background:#e2cba2;border:1px solid #b49563;color:#503721;padding:.3em;font-size:.76em}
 @media(max-width:1000px){.dm-pattern-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Clear bilingual mini-game cards, including the three-player touchscreen layout. */
+.minigames .mini{gap:clamp(3px,.45vh,8px);padding:clamp(5px,.6vw,12px);overflow:hidden}
+.mini-head{height:auto;min-height:clamp(42px,6.2vh,72px);flex:0 0 auto;align-items:center;padding:.25em .35em;gap:.35em}
+.mini-head img{width:min(17%,64px);height:clamp(40px,6vh,66px);object-fit:contain;flex:none}
+.mini-head>div{min-width:0;overflow-wrap:anywhere;line-height:1.14}
+.mini-head strong{font-size:clamp(12px,1.05vw,19px);margin:0}
+.mini-head small{font-size:clamp(10px,.86vw,16px);line-height:1.18}
+.mini-head .ko{display:block;line-height:1.15;margin-left:0;font-size:.78em}
+.mini-time{flex:none;max-width:3.8em;font-size:clamp(16px,1.5vw,28px);white-space:normal;overflow-wrap:normal;line-height:1.05}
+.minigames .mini h2{flex:none;margin:0;padding:0 .15em;line-height:1.1;overflow-wrap:anywhere;font-size:clamp(16px,1.4vw,28px)}
+.mini h2 .ko{display:block;margin:2px 0 0;line-height:1.15}
+.mini-instruction{flex:none;max-height:none;min-height:0;padding:.15em .25em;line-height:1.22;overflow-wrap:break-word;font-size:clamp(12px,1.0vw,19px)}
+.mini-instruction .ko{display:block;margin:.18em 0 0;line-height:1.2;font-size:.85em}
+.mini-board{flex:1 1 0;min-height:0;overflow:hidden}
+.mini-board canvas{object-fit:contain;image-rendering:auto}
+.mini-progress{flex:none}
+.mini-result{min-height:0;line-height:1.15}
+.dm-challenge-explain p{line-height:1.2;overflow-wrap:break-word}
+@media(max-height:750px){.mini-head img{height:39px}.mini-head{min-height:42px}.mini h2{font-size:clamp(15px,1.3vw,23px)}.mini-instruction{font-size:clamp(11px,.95vw,16px)}}
+@font-face{font-family:CampCanvas;src:url('../../../assets/dragon-dungeon/minis/camp-canvas.woff?v=20261229-5') format('woff');font-weight:700;font-display:swap}
+.mini h2 .ko,.mini-instruction .ko,.mini-head .ko{font-family:CampCanvas,"Malgun Gothic",system-ui,sans-serif}

@@ -17,9 +17,9 @@ function solve(s){
   case 'pressure':{let [l,h]=H.pressureBand(s),mid=(l+h)/2;if(s.pressure<mid&&!s.held)down(240,215);if(s.pressure>=mid&&s.held)up(240,215);step(20);break;}
   case 'parry':{let [x,y]=[[1,0],[0,1],[-1,0],[0,-1]][(s.dir+(s.reverse?2:0))%4];drag(point(240,140),point(240+x*80,140+y*80));break;}
   case 'wall':box(H.brickBox(s.bricks.find(a=>a.cracked&&a.hp>0).i));break;
-  case 'pump':drag(point(240,s.pumpDir<0?216:60),point(240,s.pumpDir<0?60:216));break;
-  case 'chain':tap(H.laneX(s.chainOrder[s.hits],s.chainN),160);break;
-  case 'bow':{let y=142-(H.bowY(s)-142)*56/299;drag(point(96,142),point(40,y));break;}
+  case 'pump':tap(300,125,100);break;
+  case 'chain':{let x=H.laneX(s.chains.findIndex(c=>c.hp>0),s.chainN);drag(point(x,147),point(x,237),160);};break;
+  case 'bow':{let y=142-(H.bowY(s,s.local+s.flightMs)-142)*56/299;drag(point(96,142),point(40,y),720);break;}
   case 'fall':{let o=s.pieces.find(p=>!p.decoy);if(o){let p=H.fallPosition(s,o);tap(p.x,p.y);}else step(20);break;}
   case 'gate':if(H.gapOpen(s))tap(240,237,20);else step(20);break;
   case 'rune':{if(s.local<s.memory){step(s.memory-s.local);break;}let pts=s.nodes.slice();down(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++){move(pts[i].x,pts[i].y);}up(pts.at(-1).x,pts.at(-1).y);step(150);break;}
@@ -27,13 +27,13 @@ function solve(s){
   case 'rings':{let i=[1,0,2].find(i=>s.rings[i]);box(H.ringBox(i));break;}
   case 'lock':drag(point(s.pickX,180),point(s.pin,180));tap(240,240);break;
   case 'sneak':{down(s.runner.x,s.runner.y);for(let i=0;i<s.barriers.length;i++){let x=s.barriers[i],y=H.gapY(s,i);move(x-40,s.runner.y);move(x-40,y);move(x+40,y);}move(452,s.runner.y);up(452,s.runner.y);step(150);break;}
-  case 'wire':{let i=s.wires.indexOf(s.cutOrder[s.cut.length]),x=H.wireX(i);drag(point(x-30,149),point(x+30,149));break;}
+  case 'wire':{if(s.wireNextAt!==null){step(s.wireNextAt-s.elapsed);break;}let i=s.wires.indexOf(s.cutOrder[s.cut.length]),x=H.wireX(i);drag(point(x-30,149),point(x+30,149),160);break;}
   case 'bandage':drag(s.bandA,s.bandB);break;
   case 'triage':tap(25+H.triageIndex(s)*116+54,150);break;
-  case 'emblem':{let v=s.shapes.find(v=>!s.placed.includes(v));drag(H.piecePos(s.pieces.indexOf(v),s.pieces.length),H.socketPos(s.shapes.indexOf(v)));break;}
-  case 'barrier':for(let i of s.scramble.slice()){if(s.done||s.stage!==stage)break;box(H.barrierBox(i));}break;
-  case 'mirror':{let desired=s.boss?[true,true,false,false]:[true,true];let i=s.mirrors.findIndex((m,i)=>m.slash!==desired[i]);assert(i>=0,'mirror target wrong');let q=H.mirrorPoint(s.mirrors[i]);tap(q.x,q.y);break;}
-  case 'balance':drag(point(s.stoneX,124),point(240+s.notch*65,124));break;
+  case 'emblem':{let q=s.spots.find(q=>!q.cleared);down(q.x,q.y);step(s.cleanAt+20);up(q.x,q.y);step(100);break;}
+  case 'barrier':for(let i of s.pattern.map((v,i)=>v?i:-1).filter(i=>i>=0)){if(s.done)break;box(H.barrierBox(s,i));}break;
+  case 'mirror':{let m=s.cells.find(m=>m&&!H.portsCorrect(m));assert(m,'circuit target wrong');box(H.circuitBox(s,m.i));break;}
+  case 'balance':{if(s.balanceNextAt!==null){step(s.balanceNextAt-s.elapsed);break;}down(240,243);while(s.magic<s.needWeight&&!s.done)step(20);up(240,243);step(260);};break;
   case 'grow':tap(s.water<s.needWater?142:338,225);break;
   case 'roots':{let i=s.rootOrder.findIndex((v,i)=>v!==i),j=s.rootOrder.indexOf(i);drag(point(H.rootX(j,s.rootN),212),point(H.rootX(i,s.rootN),212));break;}
   case 'guide':tap(H.laneX(s.animal,s.boss?4:3),225,0);step(s.routeTime-s.local+1);break;
@@ -42,7 +42,7 @@ function solve(s){
   case 'pitch':{let y=H.pitchTarget(s);if(s.pointer===null)down(222,y);else move(222,y);step(20);break;}
   case 'pour':down(350,210);while(!s.done&&s.amount<s.mark&&s.stage===stage)step(20);up(350,210);step(140);break;
   case 'recipe':{let target;for(let mask=0;mask<64;mask++){let indices=Array.from({length:6},(_,i)=>i).filter(i=>mask&(1<<i));let a=indices.filter(i=>!s.boss||!s.colors[i]).reduce((a,i)=>a+s.weights[i],0),b=indices.filter(i=>s.boss&&s.colors[i]).reduce((a,i)=>a+s.weights[i],0);if(a===s.wantRed&&b===s.wantBlue){target=indices;break;}}assert(target);for(let i of target){if(s.done||s.stage!==stage)break;box(H.recipeBox(i));}break;}
-  case 'sieve':tap(H.laneX(s.meshes.indexOf(s.large),3),187);break;
+  case 'sieve':drag(point(240,101),point(H.reagentX(s,s.mineralType),203),160);break;
   default:throw Error(s.mode);
   }
  }
@@ -64,8 +64,9 @@ const untouched=M.create('bard',2,'easy',false,rng(3));untouched.ready=0;
 for(let i=0;i<200;i++)M.tick(untouched,100);
 assert(untouched.done);assert.equal(untouched.hits,0);
 const a=M.create('barbarian',1,'medium',false,rng(1)),b=M.create('archer',0,'medium',true,rng(2));
-a.ready=b.ready=0;M.input(a,'down',240,216,11);M.input(b,'down',96,142,22);
-M.input(a,'move',240,60,22);assert.equal(a.hits,0);
-M.input(a,'move',240,60,11);M.input(a,'up',240,60,11);
-M.input(b,'up',40,142-(H.bowY(b)-142)*56/299,22);assert.equal(a.hits,1);assert.equal(b.hits,1);
-console.log('Misses, idle timeout, and independent simultaneous pointers verified.');
+a.ready=b.ready=0;M.input(a,'down',300,125,11);M.input(b,'down',96,142,22);
+assert.equal(a.hits,1);M.input(a,'move',300,125,22);M.tick(a,100);M.input(a,'move',300,125,11);assert.equal(a.hits,1);M.input(a,'up',300,125,11);
+M.input(b,'up',40,142-(H.bowY(b,b.local+b.flightMs)-142)*56/299,22);assert.equal(b.hits,0);assert(b.shot);for(let i=0;i<8;i++)M.tick(b,100);assert.equal(b.hits,1);
+for(let boss of [false,true]){const t=M.create('paladin',0,'medium',boss,rng(4));assert.equal(t.grid.length,boss?16:9);assert(t.grid.every(v=>v===0));}
+const wire=M.create('rogue',2,'medium',false,rng(4));wire.ready=0;let wx=H.wireX(wire.wires.indexOf(wire.cutOrder[0]));M.input(wire,'down',wx-30,149);M.input(wire,'up',wx+30,149);assert.equal(wire.cut.length,1);assert.equal(wire.hits,0);M.tick(wire,100);assert.equal(wire.cut.length,1);for(let i=0;i<4;i++)M.tick(wire,100);assert.equal(wire.hits,1);
+console.log('Misses, idle timeout, independent pointers, flight animation, visible wire cut, all-off barrier, and tap-only rage verified.');
