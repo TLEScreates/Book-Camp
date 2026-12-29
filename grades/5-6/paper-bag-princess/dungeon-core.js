@@ -59,8 +59,8 @@ function validateConfig(config){
 function start(config,ids,enemyId=config.encounter,rng=Math.random,prior=null){
  const c=validateConfig(config),heroes=heroesFrom(ids,c.players);if(heroes.length!==c.party)throw Error('Finish choosing all characters.');
  const e=byMonster[enemyId];if(!e)throw Error('Unknown enemy');
- const m={version:3,config:c,heroes,enemyId,enemyMax:hpFor(e,heroes,c.difficulty),enemyHP:0,partyHP:prior?Math.min(100,Math.max(1,prior.partyHP)+20):100,partyMax:100,shield:0,enemyPoison:{amount:0,left:0},partyPoison:{amount:0,left:0},weaken:{factor:0,left:0},enrage:{factor:0,left:0},charge:0,bardBoost:0,round:0,turn:0,phase:'plan',slots:[],assign:{},acted:[],roundActed:[],allActed:false,mortal:false,adaptive:prior?.adaptive?{...prior.adaptive}:Object.fromEntries(heroes.map(h=>[h.owner,{level:difficultyLevels.indexOf(c.difficulty),streak:0}])),last:null,totalTurns:0,log:[],ratings:[],miniDecks:prior?.miniDecks?JSON.parse(JSON.stringify(prior.miniDecks)):{},rewards:prior?.rewards?prior.rewards.slice():[],reward:null};
- m.enemyHP=m.enemyMax;newRound(m,rng);return m;
+ const m={version:4,config:c,heroes,enemyId,enemyMax:hpFor(e,heroes,c.difficulty),enemyHP:0,partyHP:prior?Math.min(100,Math.max(1,prior.partyHP)+20):100,partyMax:100,shield:0,enemyPoison:{amount:0,left:0},partyPoison:{amount:0,left:0},weaken:{factor:0,left:0},enrage:{factor:0,left:0},charge:0,bardBoost:0,round:0,turn:0,phase:'plan',slots:[],assign:{},acted:[],roundActed:[],allActed:false,mortal:false,adaptive:prior?.adaptive?{...prior.adaptive}:Object.fromEntries(heroes.map(h=>[h.owner,{level:difficultyLevels.indexOf(c.difficulty),streak:0}])),last:null,totalTurns:0,log:[],ratings:[],miniDecks:prior?.miniDecks?JSON.parse(JSON.stringify(prior.miniDecks)):{},rewards:prior?.rewards?prior.rewards.slice():[],reward:null};
+ m.enemyHP=m.enemyMax;newRound(m,rng);m.fastTurns=m.slots.length;return m;
 }
 function stage(m){return m.enemyId!=='dragon'?0:m.enemyHP/m.enemyMax>2/3?0:m.enemyHP/m.enemyMax>1/3?1:2;}
 function allSlots(m){return m.slots.flat();}
@@ -157,7 +157,13 @@ function place(m,heroId,slotId){
 function autofill(m){if(m.phase!=='plan')return false;const a=fillPlan(m);if(!a)return false;m.assign=a;return true;}
 function begin(m){if(m.phase!=='plan'||!validAssignment(m,m.assign)||assignedHeroes(m).length!==m.heroes.length)return false;m.phase='ready';return true;}
 function current(m){return (m.slots[m.turn]||[]).map(s=>({...s,hero:m.heroes.find(h=>h.id===m.assign[s.id])||null}));}
-function performance(score){return score>=.85?{name:'Perfect',ko:'완벽',factor:1,stars:3}:score>=.48?{name:'Good',ko:'좋아요',factor:.75,stars:2}:{name:'Keep going',ko:'힘내요',factor:.25,stars:1};}
+function trialScore(v){return clamp(Number(typeof v==='object'&&v!==null?v.score:v)||0,0,1);}
+function playerStars(v){
+ const n=trialScore(v),detail=typeof v==='object'&&v!==null?v:null;
+ if(detail&&detail.complete&&detail.errors===0&&Number.isFinite(detail.elapsed)&&detail.elapsed<=detail.par&&detail.hits===detail.goal&&detail.goal>0)return 5;
+ return n>=.90?4:n>=.75?3:n>=.50?2:n>0?1:0;
+}
+function performance(value){const score=trialScore(value),stars=playerStars(value);return {...(score>=.85?{name:'Excellent',ko:'훌륭해요',factor:1}:score>=.48?{name:'Good',ko:'좋아요',factor:.75}:{name:'Keep going',ko:'힘내요',factor:.25}),stars};}
 function personalDifficulty(m,h){return difficultyLevels[m.adaptive[h.owner]?.level??difficultyLevels.indexOf(m.config.difficulty)]||'easy';}
 function updateAdaptive(m,h,score){
  if(!m.config.adaptive)return;const a=m.adaptive[h.owner]||(m.adaptive[h.owner]={level:difficultyLevels.indexOf(m.config.difficulty),streak:0});
@@ -183,7 +189,7 @@ function resolve(m,scores={}){
  if(bard){const p=performance(scores.bard??0);if(boss)m.bardBoost=.50*p.factor;else boost+=.50*p.factor;add('inspire',Math.round(.50*p.factor*100),bard.hero,bard,{quality:p.name});}
  for(const s of slots){
    if(m.partyHP<=0&&!boss||m.enemyHP<=0)break;
-   const h=s.hero,c=h?byClass[h.id]:null,score=h?clamp(Number(scores[h.id])||0,0,1):0,quality=h?performance(score):null,f=quality?.factor||0;
+   const h=s.hero,c=h?byClass[h.id]:null,score=h?trialScore(scores[h.id]):0,quality=h?performance(scores[h.id]):null,f=quality?.factor||0;
    if(h){if(!m.acted.includes(h.id))m.acted.push(h.id);if(!m.roundActed)m.roundActed=[];if(!m.roundActed.includes(h.id))m.roundActed.push(h.id);m.allActed=m.acted.length===m.heroes.length;updateAdaptive(m,h,score);add('hero',0,h,s,{quality:quality.name,score,ability:c.ability});}
    // Successful defensive abilities are resolved before that enemy action.
    if(c?.role==='shield'){const old=m.shield;m.shield=clamp(round(m.shield+18*f),0,35);add('shield',m.shield-old,h,s);}
@@ -230,9 +236,9 @@ function resolve(m,scores={}){
  const final=m.enemyHP<=0?'win':m.partyHP<=0?'loss':m.turn>=m.slots.length-1?'round-end':'next';
  m.totalTurns++;
  for(const s of slots.filter(x=>x.hero)){
-  const h=s.hero,score=clamp(Number(scores[h.id])||0,0,1),q=performance(score),executed=events.some(e=>e.kind==='hero'&&e.hero===h.id);
+  const h=s.hero,score=trialScore(scores[h.id]),q=performance(scores[h.id]),executed=events.some(e=>e.kind==='hero'&&e.hero===h.id);
   const fit=fits[h.id];
-  (m.ratings||(m.ratings=[])).push({round:m.round,turn:m.turn,hero:h.id,owner:h.owner,score,stars:q.stars,fit,value:.8*score+.2*fit,executed,outcomes:events.filter(e=>e.hero===h.id&&!['hero','window','enemy-hit','shield-hit','enemy-heal','charge','enrage','poisoned'].includes(e.kind)).map(e=>({kind:e.kind,amount:e.amount}))});
+  (m.ratings||(m.ratings=[])).push({round:m.round,turn:m.turn,hero:h.id,owner:h.owner,score,stars:q.stars,trial:typeof scores[h.id]==='object'?{...scores[h.id]}:null,fit,value:.7*score+.2*fit+.1*(q.stars/5),executed,outcomes:events.filter(e=>e.hero===h.id&&!['hero','window','enemy-hit','shield-hit','enemy-heal','charge','enrage','poisoned'].includes(e.kind)).map(e=>({kind:e.kind,amount:e.amount}))});
  }
  if(boss&&stage(m)>previousStage&&m.enemyHP>0)add('phase',stage(m)+1,null,null);
  m.phase='result';m.last={events,before,final,turn:m.turn,round:m.round};
@@ -271,8 +277,9 @@ function rewardFor(id){const [name,ko,icon,desc,descKo]=REWARDS[id];return {id,n
 function summary(m){
  const a=m.ratings||[],players=Array.from({length:m.config.players},(_,i)=>{const rows=a.filter(x=>x.owner===i+1);return {owner:i+1,count:rows.length,score:rows.length?sum(rows.map(r=>r.value))/rows.length:0,stars:rows.length?sum(rows.map(r=>r.stars))/rows.length:0,heroes:m.heroes.filter(h=>h.owner===i+1).map(h=>h.id)};});
  const played=players.filter(p=>p.count),mean=played.length?sum(played.map(p=>p.score))/played.length:0,best=Math.max(0,...played.map(p=>p.score));
- return {players,mean,stars:m.phase==='win'?(mean>=.82?3:mean>=.48?2:1):Math.min(1,Math.round(mean*3)),mvp:played.filter(p=>best-p.score<.015).map(p=>p.owner)};
+ const fast=m.fastTurns||m.slots.length;const rating=m.phase!=='win'?0:m.partyHP===100&&m.totalTurns<=fast?5:m.partyHP>=80&&m.totalTurns<=fast*2?4:m.partyHP>=60&&m.totalTurns<=fast*3?3:m.partyHP>=30&&m.totalTurns<=fast*4?2:1;
+ return {players,mean,stars:rating,fastTurns:fast,mvp:played.filter(p=>best-p.score<.015).map(p=>p.owner)};
 }
 function path(length,rng=Math.random){const ordinary=shuffle(MONSTERS.filter(x=>!x.boss).map(x=>x.id),rng);return [...ordinary.slice(0,length==='long'?4:length==='normal'?2:1),'dragon'];}
-return {CLASSES,ACTIONS,MONSTERS,byClass,byMonster,difficultyLevels,partyBounds,owners,heroesFrom,availableDeck,hpFor,validateConfig,start,newRound,allSlots,assignedHeroes,fromSlot,validAssignment,fillPlan,place,autofill,begin,current,performance,personalDifficulty,updateAdaptive,resolve,advance,stage,path,isAttack,isDamage,roleFit,recommendations,nextMini,rewardFor,summary};
+return {CLASSES,ACTIONS,MONSTERS,byClass,byMonster,difficultyLevels,partyBounds,owners,heroesFrom,availableDeck,hpFor,validateConfig,start,newRound,allSlots,assignedHeroes,fromSlot,validAssignment,fillPlan,place,autofill,begin,current,performance,playerStars,trialScore,personalDifficulty,updateAdaptive,resolve,advance,stage,path,isAttack,isDamage,roleFit,recommendations,nextMini,rewardFor,summary};
 });

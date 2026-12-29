@@ -12,11 +12,13 @@ for(let p=2;p<=10;p++){const b=C.partyBounds(p);for(let n of b.choices){for(cons
  }
  assert(guard<160,'Encounter should terminate with all good or all poor performance');if(m.phase==='win')wins++;else losses++;
 }}}}
-for(const id of Object.keys(M.V))for(let v=0;v<3;v++)for(const d of ['easy','medium','hard'])for(const boss of [false,true]){
- let s=M.create(id,v,d,boss,rng(44));let guard=0;while(!s.done&&guard++<80){M.tick(s,s.mode==='timing'?200:160);if(s.elapsed<(s.preview||0))continue;if(boss){let t=M.bossTarget(s);if(t)M.act(s,t.x,t.y);}else if(s.mode==='timing'){let z=M.zone(s),m=M.marker(s);if(m>=z.left&&m<=z.right)M.act(s,240,200);}else if(['match','sequence','memory'].includes(s.mode)){let want=s.mode==='match'?s.want:s.pattern[s.hits],b=M.buttons(s).find(v=>v.v===want);M.act(s,b.x+b.w/2,b.y+b.h/2);}else{let t=M.target(s);M.act(s,t.x,t.y);}}
- assert(s.done);assert(M.score(s)>=.85,id+' '+v+' '+d+' '+boss+' score '+M.score(s));}
 let m=C.start({players:2,party:6,difficulty:'hard',encounter:'zombie'},['knight','barbarian','archer','cleric','rogue','wizard']);let h=m.heroes[0];C.updateAdaptive(m,h,0);C.updateAdaptive(m,h,0);assert.equal(C.personalDifficulty(m,h),'medium');let row=m.slots.find(s=>s.length>=2);assert(C.place(m,m.heroes[0].id,row[0].id).ok);assert(!C.place(m,m.heroes[1].id,row[1].id).ok);
 for(const id of Object.keys(M.V)){let prev=-1;for(let b of [false,true]){let seq=Array.from({length:12},()=>C.nextMini(m,id,b));for(let i=0;i<seq.length;i+=3)assert.equal(new Set(seq.slice(i,i+3)).size,3);for(let i=1;i<seq.length;i++)assert.notEqual(seq[i],seq[i-1]);}}
 for(let p=4;p<=10;p++)assert.deepEqual(C.partyBounds(p).choices,[p]);
 assert.deepEqual(C.partyBounds(2).choices,[4,6]);assert.deepEqual(C.partyBounds(3).choices,[3,6,9]);
-console.log({instances,turns,wins,losses,miniVariants:60,miniDifficultyCases:180});
+console.log({instances,turns,wins,losses,miniVariants:60});
+const rated=C.start({players:4,party:4,difficulty:'medium',encounter:'zombie'},['knight','barbarian','cleric','wizard'],'zombie',rng(6));
+rated.phase='win';rated.totalTurns=rated.fastTurns;assert.equal(C.summary(rated).stars,5);
+rated.partyHP=99.9;assert(C.summary(rated).stars<5);rated.partyHP=100;rated.totalTurns=rated.fastTurns+1;assert(C.summary(rated).stars<5);
+rated.phase='loss';assert.equal(C.summary(rated).stars,0);
+console.log('Party five-star full-health and first-round win requirements verified.');

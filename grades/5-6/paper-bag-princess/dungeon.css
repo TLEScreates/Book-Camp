@@ -14,3 +14,30 @@
 .game[data-health=critical]::after{clip-path:polygon(0 0,18% 0,14% 2%,17% 3%,8% 7%,10% 10%,2% 13%,5% 17%,0 22%,0 36%,3% 41%,1% 46%,4% 51%,0 60%,0 76%,3% 81%,1% 87%,8% 92%,6% 95%,19% 100%,0 100%,100% 100%,86% 100%,90% 96%,87% 94%,96% 89%,94% 86%,100% 77%,100% 61%,97% 57%,99% 51%,95% 45%,100% 36%,100% 22%,96% 17%,99% 12%,91% 7%,94% 4%,85% 0,100% 0)}
 .shield-fill{opacity:.93;background:repeating-linear-gradient(135deg,#78cdd8 0 8px,#a3e3e7 8px 16px)}
 .legend-item small .ko{display:inline;margin-left:.3em}
+
+/* Class-specific paper challenges and live stick puppets. */
+.current-slots{position:relative;z-index:8}
+.current-slot{position:relative;overflow:visible;isolation:isolate}
+.current-slot .puppet-pop{position:absolute;z-index:5;left:50%;bottom:calc(100% - 5px);height:clamp(112px,24vh,245px);width:min(90%,245px);transform:translate(-50%,36%) rotate(-6deg) scale(.75);transform-origin:50% 98%;opacity:0;pointer-events:none;transition:transform .34s cubic-bezier(.22,1.18,.36,1),opacity .2s;filter:drop-shadow(0 7px 3px #21170d88)}
+.current-slot .puppet-pop img{width:100%;max-width:none;height:100%;object-fit:contain;object-position:bottom}
+.current-slot.puppet-raised{box-shadow:0 0 0 3px #ffd16b,0 4px 0 #50311a;z-index:9}
+.current-slot.puppet-raised .puppet-pop{opacity:1;transform:translate(-50%,0) rotate(-2deg) scale(1)}
+.current-slot.puppet-raised.puppet-strike .puppet-pop{animation:puppet-strike .75s ease-in-out}
+@keyframes puppet-strike{0%,100%{transform:translate(-50%,0) rotate(-2deg)}36%{transform:translate(-50%,-10%) rotate(12deg) scale(1.06)}65%{transform:translate(-50%,-4%) rotate(-8deg)}}
+.current-slot .slot-avatar{height:100%;max-width:27%}
+.log-row .stars{letter-spacing:-.065em;font-size:clamp(.8rem,1.17vw,1.3rem);white-space:nowrap;flex:none}
+.report-count{font-weight:850;color:#705334;min-width:1.7em;text-align:right}.rating-note{font-size:.82em!important;color:#5f4730}
+.party-stars{font-size:clamp(2.6rem,5.2vw,5.5rem);letter-spacing:.045em}
+.minigames .mini{background:linear-gradient(155deg,color-mix(in srgb,var(--role) 62%,#36261d),#2c221d 65%);border:2px solid var(--role);color:#fff0d2;padding:.45em;box-shadow:0 4px 0 #24170f,0 10px 20px #20110b80}
+.minigames .mini h2{font-family:Georgia,serif;color:#ffdc8c;font-size:clamp(17px,1.56vw,28px);line-height:1.06;text-shadow:1px 2px #251810}
+.mini-head{height:clamp(44px,7.5vh,75px);padding:.25em .35em;background:#231a16a6;border-bottom:1px solid color-mix(in srgb,var(--role) 62%,#e9b878)}
+.mini-head small{color:#e9cba4}.mini-time{font-size:clamp(18px,1.8vw,30px);color:#ffdf8e;line-height:1.05;text-align:right;max-width:5.2em;white-space:normal}.mini-time.warn{color:#ff8d77}
+.mini-instruction{font-size:clamp(12px,1.03vw,19px);line-height:1.12;color:#fff0d3;min-height:2.25em;max-height:5em;padding:.15em .25em;text-shadow:0 1px #2a1913}
+.mini-instruction .ko{font-size:.8em;line-height:1.15}
+.mini-board{background:#201914;border:2px solid #a17a4b;box-shadow:inset 0 0 10px #120b08;border-radius:4px;padding:0;min-height:0}
+.mini-board canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.mini-progress strong{color:#ffdfa4}.mini-progress .hp-track{height:12px;background:#271d18}
+.mini-result{font-size:.88em;min-height:1.2em;color:#f2d59d;font-weight:800}
+.dragon-minis .mini{border-color:#d68d50;background:linear-gradient(155deg,#6a3829,#301c1b 65%);box-shadow:0 0 20px #e7713244,0 4px 0 #261510}
+@media(max-height:730px){.mini-head{height:45px}.mini-instruction{font-size:clamp(11px,1.03vw,16px)}.mini-result{min-height:1em}.current-slot .puppet-pop{height:22vh}}
+@media(prefers-reduced-motion:reduce){.current-slot.puppet-raised.puppet-strike .puppet-pop{animation:none}.current-slot .puppet-pop{transition:none}}
