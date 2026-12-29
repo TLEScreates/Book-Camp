@@ -1,8 +1,8 @@
 (() => {
 'use strict';
 const C=window.DungeonCore,M=window.DungeonMinis,$=s=>document.querySelector(s),screen=$('#screen'),game=$('#game'),modalRoot=$('#modal-root');
-const A='../../../assets/dragon-dungeon/',KEY='bookcamp-dungeon-papercraft-5';
-const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEY+k)??(k==='-session'?null:localStorage.getItem('bookcamp-dungeon-papercraft-4'+k)??localStorage.getItem('bookcamp-dungeon-papercraft-3'+k)))??f;}catch{return f;}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch{}};
+const A='../../../assets/dragon-dungeon/',isPractice=new URLSearchParams(location.search).get('practice')==='1',KEY=isPractice?'bookcamp-dungeon-practice-1':'bookcamp-dungeon-papercraft-5';
+const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEY+k)??(isPractice||k==='-session'?null:localStorage.getItem('bookcamp-dungeon-papercraft-4'+k)??localStorage.getItem('bookcamp-dungeon-papercraft-3'+k)))??f;}catch{return f;}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch{}};
 const defaults={players:7,party:7,theme:'paper',guidance:true,difficulty:'medium',planSeconds:45,adaptive:true,korean:true,length:'short',encounter:'zombie'};
 let cfg={...defaults,...get('-settings',{})};try{cfg=C.validateConfig(cfg);}catch{cfg=defaults;}
 const params=new URLSearchParams(location.search);if(params.get('practice')==='1'){cfg={...cfg,encounter:'zombie',difficulty:'easy'};}
@@ -378,5 +378,5 @@ function frame(now){
  }
  requestAnimationFrame(frame);
 }
-theme();render();updateAudio();if(params.get('tutorial')==='1')tutorial();requestAnimationFrame(frame);
+theme();render();updateAudio();if(params.get('tutorial')==='1')tutorial();if(params.get('lab')==='monsters'||params.get('lab')==='minis'){openDM();dm.tab=params.get('lab');renderDM();}if(params.get('from')==='dm'){const link=game.querySelector('.home-link');if(link){link.href='dm-hub.html';link.innerHTML=bi('‹ DM Hub','테스트 메뉴');}}requestAnimationFrame(frame);
 })();
