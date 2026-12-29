@@ -18,7 +18,34 @@ for(let p=4;p<=10;p++)assert.deepEqual(C.partyBounds(p).choices,[p]);
 assert.deepEqual(C.partyBounds(2).choices,[4,6]);assert.deepEqual(C.partyBounds(3).choices,[3,6,9]);
 console.log({instances,turns,wins,losses,miniVariants:60});
 const rated=C.start({players:4,party:4,difficulty:'medium',encounter:'zombie'},['knight','barbarian','cleric','wizard'],'zombie',rng(6));
-rated.phase='win';rated.totalTurns=rated.fastTurns;assert.equal(C.summary(rated).stars,5);
-rated.partyHP=99.9;assert(C.summary(rated).stars<5);rated.partyHP=100;rated.totalTurns=rated.fastTurns+1;assert(C.summary(rated).stars<5);
+rated.phase='win';rated.totalTurns=rated.fastTurns;rated.round=rated.fastRounds;assert.equal(C.summary(rated).stars,5);
+rated.partyHP=99.9;assert(C.summary(rated).stars<5);rated.partyHP=100;rated.totalTurns=rated.fastTurns+1;rated.round=rated.fastRounds+1;assert(C.summary(rated).stars<5);
 rated.phase='loss';assert.equal(C.summary(rated).stars,0);
-console.log('Party five-star full-health and first-round win requirements verified.');
+console.log('Party five-star full-health and encounter-specific round requirements verified.');
+// All class compositions: strict ascending health and enough HP to withstand an
+// optimally played whole first round, including weakness and Bard multipliers.
+let profileCount=0;
+for(let mask=1;mask<1<<C.CLASSES.length;mask++){
+ const h=C.CLASSES.filter((_,i)=>mask&(1<<i)).map(c=>({id:c.id}));
+ if(h.length<3||!h.some(c=>C.isDamage(c.id)))continue;
+ for(let difficulty of C.difficultyLevels){
+  let previous=0;
+  for(const e of C.MONSTERS){let hp=C.hpFor(e,h,difficulty);assert(hp>C.damageBudget(e,h));assert(hp>=previous);previous=hp;}
+  profileCount++;
+ }
+}
+const ids4=['knight','barbarian','archer','wizard'];
+for(const e of C.MONSTERS){
+ let turns=[],wins=0;
+ for(let seed=1;seed<=100;seed++){
+  const r=rng(seed*117),m=C.start({players:4,party:4,difficulty:'medium',encounter:e.id},ids4,e.id,r);
+  while(!['win','loss'].includes(m.phase)&&m.totalTurns<90){
+   if(m.phase==='plan'){C.autofill(m);C.begin(m);}
+   if(m.phase==='ready'){C.resolve(m,Object.fromEntries(C.current(m).filter(s=>s.hero).map(s=>[s.hero.id,1])));assert(!(m.round===1&&m.last.final==='win'));}
+   if(m.phase==='result')C.advance(m,r);
+  }
+  if(m.phase==='win')wins++;turns.push(m.totalTurns);
+ }
+ console.log(e.id,'perfect four-player trials',wins+'/100','turns',Math.min(...turns)+'–'+Math.max(...turns),'avg',(turns.reduce((a,b)=>a+b)/turns.length).toFixed(1),'HP',C.hpFor(e,ids4.map(id=>({id})),'medium'));
+}
+console.log('HP progression and first-round damage floor checked over',profileCount,'class/difficulty profiles.');

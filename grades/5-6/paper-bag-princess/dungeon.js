@@ -1,8 +1,8 @@
 (() => {
 'use strict';
 const C=window.DungeonCore,M=window.DungeonMinis,$=s=>document.querySelector(s),screen=$('#screen'),game=$('#game'),modalRoot=$('#modal-root');
-const A='../../../assets/dragon-dungeon/',KEY='bookcamp-dungeon-papercraft-4';
-const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEY+k)??(k==='-session'?null:localStorage.getItem('bookcamp-dungeon-papercraft-3'+k)))??f;}catch{return f;}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch{}};
+const A='../../../assets/dragon-dungeon/',KEY='bookcamp-dungeon-papercraft-5';
+const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEY+k)??(k==='-session'?null:localStorage.getItem('bookcamp-dungeon-papercraft-4'+k)??localStorage.getItem('bookcamp-dungeon-papercraft-3'+k)))??f;}catch{return f;}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch{}};
 const defaults={players:7,party:7,theme:'paper',guidance:true,difficulty:'medium',planSeconds:45,adaptive:true,korean:true,length:'short',encounter:'zombie'};
 let cfg={...defaults,...get('-settings',{})};try{cfg=C.validateConfig(cfg);}catch{cfg=defaults;}
 const params=new URLSearchParams(location.search);if(params.get('practice')==='1'){cfg={...cfg,encounter:'zombie',difficulty:'easy'};}
@@ -12,7 +12,7 @@ const symbols={sword:'⚔',heavy:'✹',target:'◎',heart:'✚',shield:'⬟',dro
 const symbol=(a)=>symbols[C.ACTIONS[a]?.icon]||'·';
 const esc=s=>String(s??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
 const ko=(s)=>s?'<span class="ko">'+esc(s)+'</span>':'';
-const pic=(id,classes='',extra='')=>'<img class="'+classes+'" src="'+A+'paper/'+id+'.webp?v=20261229-2" alt="" draggable="false" '+extra+'>';
+const pic=(id,classes='',extra='')=>'<img class="'+classes+'" src="'+A+'paper/'+id+'.webp?v='+(id==='enemy-sorcerer'?'20261229-4':'20261229-2')+'" alt="" draggable="false" '+extra+'>';
 const heroInfo=id=>C.byClass[id],enemy=()=>C.byMonster[match.enemyId];
 const button=(txt,action,cls='',extra='')=>'<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+txt+(labels[txt]?ko(labels[txt]):'')+'</button>';
 const activeOwner=()=>C.owners(cfg.players,cfg.party)[seat];
@@ -30,8 +30,8 @@ function fxSound(kind='click'){if(!sound.on||!sound.effects)return;try{const Aud
 function setView(v){view=v;selectedHero=null;drag=null;closeModal();render();}
 function notice(msg){$('#notice').className='notice';$('#notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').textContent='',2900);}
 function save(){put('-settings',cfg);if(match)put('-session',{match,series,seriesIndex,planLeft});else put('-session',null);}
-function restore(s){try{if(!s?.match||s.match.version!==4)return false;const m=s.match;C.validateConfig(m.config);C.heroesFrom(m.heroes.map(h=>h.id),m.config.players);if(!C.byMonster[m.enemyId]||!['plan','ready','result','win','loss'].includes(m.phase)||!C.validAssignment(m,m.assign))return false;cfg=m.config;match=m;series=s.series||[m.enemyId];seriesIndex=s.seriesIndex||0;selection=m.heroes.map(h=>h.id);planLeft=m.phase==='plan'?Math.max(15000,s.planLeft||cfg.planSeconds*1000):0;theme();setView(m.phase==='plan'?'plan':m.phase==='ready'?'battle':m.phase==='result'?'result':'end');return true;}catch{return false;}}
-function render(){theme();game.dataset.view=view;$('#inventory').hidden=!match||view==='setup'||view==='select';game.dataset.zone=match&&view!=='setup'&&view!=='select'?(enemy().zone==='dragon'?'dragon':enemy().zone==='cavern'?'cavern':'crypt'):'crypt';game.dataset.health=match&&view!=='setup'&&view!=='select'?healthStage(match.partyHP):'safe';if(view==='setup'){renderSetup();switchTrack('lobby');}else if(view==='select'){renderSelect();switchTrack('lobby');}else if(match){switchTrack(match.enemyId==='dragon'?'dragon':'combat');if(view==='plan')renderPlan();else if(view==='battle')renderBattle();else if(view==='mini')renderMinis();else if(view==='result')renderResult();else if(view==='end')renderEnd();}}
+function restore(s){try{if(!s?.match||s.match.version!==5)return false;const m=s.match;C.validateConfig(m.config);C.heroesFrom(m.heroes.map(h=>h.id),m.config.players);if(!C.byMonster[m.enemyId]||!['plan','ready','result','win','loss'].includes(m.phase)||!C.validAssignment(m,m.assign))return false;cfg=m.config;match=m;series=s.series||[m.enemyId];seriesIndex=s.seriesIndex||0;selection=m.heroes.map(h=>h.id);planLeft=m.phase==='plan'?Math.max(15000,s.planLeft||cfg.planSeconds*1000):0;theme();setView(m.phase==='plan'?'plan':m.phase==='ready'?'battle':m.phase==='result'?'result':'end');return true;}catch{return false;}}
+function render(){theme();game.dataset.view=view;if($('#dm-lab'))$('#dm-lab').textContent=view.startsWith('dm')?'Return / 복귀':'DM Lab / 테스트';$('#inventory').hidden=!match||view==='setup'||view==='select'||view.startsWith('dm');game.dataset.zone=match&&view!=='setup'&&view!=='select'?(enemy().zone==='dragon'?'dragon':enemy().zone==='cavern'?'cavern':'crypt'):'crypt';game.dataset.health=match&&view!=='setup'&&view!=='select'&&!view.startsWith('dm')?healthStage(match.partyHP):'safe';if(view==='dm'){renderDM();return;}else if(view==='dm-trial'){renderDMTrial();return;}else if(view==='setup'){renderSetup();switchTrack('lobby');}else if(view==='select'){renderSelect();switchTrack('lobby');}else if(match){switchTrack(match.enemyId==='dragon'?'dragon':'combat');if(view==='plan')renderPlan();else if(view==='battle')renderBattle();else if(view==='mini')renderMinis();else if(view==='result')renderResult();else if(view==='end')renderEnd();}}
 function opts(k,items){return '<div class="opts">'+items.map(it=>{let [v,t,n]=Array.isArray(it)?it:[it,it];return button(esc(t)+(n?'<small>'+esc(n)+'</small>':''),'setting',String(cfg[k])===String(v)?'selected':'','data-key="'+k+'" data-value="'+esc(v)+'" aria-pressed="'+(String(cfg[k])===String(v))+'"');}).join('')+'</div>';}
 function setting(label,k,items){return '<div class="setting"><label>'+label+'</label>'+opts(k,items)+'</div>';}
 function renderSetup(){
@@ -67,14 +67,16 @@ function renderBattle(){const ids=C.current(match).filter(s=>s.hero).map(s=>s.he
  screen.innerHTML=hpDisplay()+upcoming()+'<div class="battle-space">'+battlefield(ids.length?bi('Players '+ids.join(', ')+' — come to the screen!', '학생 '+ids.join(', ')+'번, 화면 앞으로!'):bi('The monster acts alone.','몬스터가 혼자 행동해요.'))+combatLog()+'</div>'+currentSlots()+'<div class="footer">'+button(ids.length?'Start turn →':'Resolve turn →','start-turn','primary')+'<span class="tail">'+bi('Complete your own challenge.','각자의 미니 게임을 해요.')+'</span></div>';
 }
 function startTurn(){const active=C.current(match).filter(s=>s.hero);if(!active.length){resolveTurn({});return;}const key=match.round+':'+match.turn;match.pendingMinis=match.pendingMinis||{};const variants=match.pendingMinis[key]||(match.pendingMinis[key]=Object.fromEntries(active.map(s=>[s.hero.id,C.nextMini(match,s.hero.id,enemy().boss)])));miniStates=active.map(s=>({hero:s.hero,slot:s,mini:M.create(s.hero.id,variants[s.hero.id],C.personalDifficulty(match,s.hero),enemy().boss)}));phaseTick=0;save();setView('mini');}
+const miniCard=(o,i)=>{const h=heroInfo(o.hero.id),s=o.mini;return '<section class="panel mini mini-'+h.id+'" style="--role:'+h.color+'"><div class="mini-head">'+pic(h.id)+'<div><strong>'+bi('P'+o.hero.owner+' · '+h.name,h.ko)+'</strong><small>'+bi(h.ability,h.abilityKo)+'</small></div><span class="mini-time" id="mini-time-'+i+'">'+(s.ready?'Ready / 준비':formatTime(s.limit-s.elapsed))+'</span></div><h2>'+bi(s.v[0],s.v[1])+'</h2><div class="mini-instruction">'+bi(s.v[3],s.v[4])+'</div><div class="mini-board"><canvas id="mini-'+i+'" data-mini="'+i+'" width="480" height="280" aria-label="'+s.v[0]+'"></canvas></div><div class="mini-progress"><strong id="mini-hit-'+i+'">'+s.hits+' / '+s.goal+'</strong><div class="hp-track"><div class="hp-fill" id="mini-fill-'+i+'" style="width:0%"></div></div></div><div class="mini-result" id="mini-result-'+i+'"></div></section>';};
+function mountBoards(boards){boards.forEach((o,i)=>{const el=$('#mini-'+i);o.canvas=el;o.ctx=el.getContext('2d');M.draw(o.ctx,o.mini,'paper');});}
 function renderMinis(){
- screen.innerHTML=hpDisplay()+'<div class="heading mini-heading"><div><h2>'+bi((enemy().boss?'Dragon trial':'Turn '+(match.turn+1))+' · Your challenge',enemy().boss?'드래곤 도전':'각자의 미니 게임')+'</h2><p>'+bi('Touch only your own board.','자신의 게임 화면만 터치해요.')+'</p></div></div><div class="minigames '+(enemy().boss?'dragon-minis':'')+'" style="--n:'+miniStates.length+'">'+miniStates.map((o,i)=>{const h=heroInfo(o.hero.id),s=o.mini;return '<section class="panel mini mini-'+h.id+'" style="--role:'+h.color+'"><div class="mini-head">'+pic(h.id)+'<div><strong>'+bi('P'+o.hero.owner+' · '+h.name,h.ko)+'</strong><small>'+bi(h.ability,h.abilityKo)+'</small></div><span class="mini-time" id="mini-time-'+i+'">'+(s.ready?'Ready / 준비':formatTime(s.limit-s.elapsed))+'</span></div><h2>'+bi(s.v[0],s.v[1])+'</h2><div class="mini-instruction">'+bi(s.v[3],s.v[4])+'</div><div class="mini-board"><canvas id="mini-'+i+'" data-mini="'+i+'" width="480" height="280" aria-label="'+s.v[0]+'"></canvas></div><div class="mini-progress"><strong id="mini-hit-'+i+'">'+s.hits+' / '+s.goal+'</strong><div class="hp-track"><div class="hp-fill" id="mini-fill-'+i+'" style="width:0%"></div></div></div><div class="mini-result" id="mini-result-'+i+'"></div></section>';}).join('')+'</div><div class="footer">'+button('Pause','pause','small')+'<span class="tail">'+bi('Every effort helps the party.','모든 도전이 파티에 도움이 돼요.')+'</span></div>';
- miniStates.forEach((o,i)=>{const el=$('#mini-'+i);o.canvas=el;o.ctx=el.getContext('2d');M.draw(o.ctx,o.mini,'paper');});}
+ screen.innerHTML=hpDisplay()+'<div class="heading mini-heading"><div><h2>'+bi((enemy().boss?'Dragon trial':'Turn '+(match.turn+1))+' · Your challenge',enemy().boss?'드래곤 도전':'각자의 미니 게임')+'</h2><p>'+bi('Touch only your own board.','자신의 게임 화면만 터치해요.')+'</p></div></div><div class="minigames '+(enemy().boss?'dragon-minis':'')+'" style="--n:'+miniStates.length+'">'+miniStates.map(miniCard).join('')+'</div><div class="footer">'+button('Pause','pause','small')+'<span class="tail">'+bi('Every effort helps the party.','모든 도전이 파티에 도움이 돼요.')+'</span></div>';
+ mountBoards(miniStates);}
 const miniPointers=new Map();
 function canvasInput(e,type){
  let canvas=type==='down'?e.target.closest('canvas[data-mini]'):miniPointers.get(e.pointerId);
- if(!canvas||view!=='mini'||modalOpen)return false;
- const o=miniStates[+canvas.dataset.mini];if(!o||o.mini.done){miniPointers.delete(e.pointerId);return false;}
+ if(!canvas||!['mini','dm-trial'].includes(view)||modalOpen)return false;
+ const o=(view==='dm-trial'?dmBoards:miniStates)[+canvas.dataset.mini];if(!o||o.mini.done){miniPointers.delete(e.pointerId);return false;}
  if(type==='down'){if(o.mini.pointer!==null||o.mini.ready>0)return false;miniPointers.set(e.pointerId,canvas);try{canvas.setPointerCapture(e.pointerId);}catch{}}
  e.preventDefault();const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/480,r.height/280),x=(e.clientX-r.left-(r.width-480*scale)/2)/scale,y=(e.clientY-r.top-(r.height-280*scale)/2)/scale;
  const before=o.mini.hits,errors=o.mini.errors;M.input(o.mini,type,x,y,e.pointerId);
@@ -82,7 +84,7 @@ function canvasInput(e,type){
  if(type==='up'||type==='cancel'||o.mini.done){miniPointers.delete(e.pointerId);try{canvas.releasePointerCapture(e.pointerId);}catch{}}
  return true;
 }
-function releaseMiniPointers(){for(const [id,canvas] of miniPointers){const o=miniStates[+canvas.dataset.mini];if(o)M.input(o.mini,'cancel',0,0,id);try{canvas.releasePointerCapture(id);}catch{}}miniPointers.clear();}
+function releaseMiniPointers(){for(const [id,canvas] of miniPointers){const o=(view==='dm-trial'?dmBoards:miniStates)[+canvas.dataset.mini];if(o)M.input(o.mini,'cancel',0,0,id);try{canvas.releasePointerCapture(id);}catch{}}miniPointers.clear();}
 
 function resolveTurn(scores){if(match.phase!=='ready')return;releaseMiniPointers();match.last=C.resolve(match,scores);save();miniStates=[];view='result';game.dataset.view='result';renderResult(true);}
 function eventText(e){const n=num(e.amount),a=e.hero?heroInfo(e.hero):null,p=a?'Player '+e.owner+' · '+a.name:'';
@@ -124,7 +126,7 @@ async function animateEvents(r){let token=++animationToken;const delay=ms=>new P
 }
 function finishEffects(){game.classList.remove('party-hit');animationToken++;animating=false;renderResult(false);}
 function advance(){if(animating)return;let phase=C.advance(match);if(!phase)return;if(phase==='plan'){planLeft=cfg.planSeconds*1000;save();setView('plan');}else{save();setView(phase==='ready'?'battle':'end');}}
-function renderEnd(){const win=match.phase==='win',next=win&&seriesIndex<series.length-1,report=C.summary(match),reward=match.reward,icons={key:'⚿',note:'▤',door:'▣',crown:'♛'};screen.innerHTML='<div class="end-screen"><div class="end-card panel"><div class="end-main"><h1>'+bi(win?enemy().boss?'Princess rescued!':'Victory!':'The party needs a rest',win?enemy().boss?'공주 구출 성공!':'승리!':'파티가 쉬어야 해요.')+'</h1><div class="party-stars stars">'+stars(report.stars)+'</div><p>'+bi('Party rating · '+num(match.partyHP)+'/100 HP · '+match.totalTurns+' turns','파티 평가 · 체력 · '+match.totalTurns+'턴')+'</p>'+'<p class="rating-note">'+bi('Five stars: win within '+report.fastTurns+' turns at 100 HP.','별 5개: '+report.fastTurns+'턴 이내 승리, 체력 100.')+'</p>'+(reward?'<div class="reward"><span>'+icons[reward.icon]+'</span><div><strong>'+bi(reward.name,reward.ko)+'</strong><p>'+bi(reward.desc,reward.descKo)+'</p>'+ (next?bi('Next fight unlocked · +20 HP','다음 전투 열림 · 체력 +20'):'')+'</div></div>':'')+'<div class="mvp">'+bi('MVP · '+(report.mvp.length?report.mvp.map(n=>'P'+n).join(' & '):'—'),'최우수 플레이어')+'</div></div><div class="report"><h2>'+bi('Party performance','파티의 활약')+'</h2><div class="report-grid">'+report.players.map(p=>'<div class="report-player">'+p.heroes.map(h=>pic(h)).join('')+'<strong>P'+p.owner+'</strong><span class="report-count">'+p.count+'</span><small>'+p.count+' '+(p.count===1?'move':'moves')+' · 행동</small></div>').join('')+'</div></div><div class="footer">'+button('Setup','exit-setup')+button('Change party','change-party')+'<span class="tail"></span>'+(next?button('Next encounter →','next-encounter','primary'):button('Play again','retry','primary'))+'</div></div></div>';}
+function renderEnd(){const win=match.phase==='win',next=win&&seriesIndex<series.length-1,report=C.summary(match),reward=match.reward,icons={key:'⚿',note:'▤',door:'▣',crown:'♛'};screen.innerHTML='<div class="end-screen"><div class="end-card panel"><div class="end-main"><h1>'+bi(win?enemy().boss?'Princess rescued!':'Victory!':'The party needs a rest',win?enemy().boss?'공주 구출 성공!':'승리!':'파티가 쉬어야 해요.')+'</h1><div class="party-stars stars">'+stars(report.stars)+'</div><p>'+bi('Party rating · '+num(match.partyHP)+'/100 HP · '+match.totalTurns+' turns','파티 평가 · 체력 · '+match.totalTurns+'턴')+'</p>'+'<p class="rating-note">'+bi('Five stars: win within '+report.fastRounds+' rounds at 100 HP.','별 5개: '+report.fastRounds+'라운드 이내 승리, 체력 100.')+'</p>'+(reward?'<div class="reward"><span>'+icons[reward.icon]+'</span><div><strong>'+bi(reward.name,reward.ko)+'</strong><p>'+bi(reward.desc,reward.descKo)+'</p>'+ (next?bi('Next fight unlocked · +20 HP','다음 전투 열림 · 체력 +20'):'')+'</div></div>':'')+'<div class="mvp">'+bi('MVP · '+(report.mvp.length?report.mvp.map(n=>'P'+n).join(' & '):'—'),'최우수 플레이어')+'</div></div><div class="report"><h2>'+bi('Party performance','파티의 활약')+'</h2><div class="report-grid">'+report.players.map(p=>'<div class="report-player">'+p.heroes.map(h=>pic(h)).join('')+'<strong>P'+p.owner+'</strong><span class="report-count">'+p.count+'</span><small>'+p.count+' '+(p.count===1?'move':'moves')+' · 행동</small></div>').join('')+'</div></div><div class="footer">'+button('Setup','exit-setup')+button('Change party','change-party')+'<span class="tail"></span>'+(next?button('Next encounter →','next-encounter','primary'):button('Play again','retry','primary'))+'</div></div></div>';}
 function nextEncounter(){const prior=match;seriesIndex++;match=C.start(cfg,selection,series[seriesIndex],Math.random,prior);planLeft=cfg.planSeconds*1000;save();setView('plan');}
 function openModal(title,content,actions){releaseMiniPointers();modalOpen=true;modalRoot.innerHTML='<div class="modal" role="presentation"><section class="dialog panel" role="dialog" aria-modal="true" aria-label="'+esc(title.replace(/<[^>]*>/g," ")) +'"><h2>'+title+'</h2>'+content+'<div class="row modal-actions">'+actions+'</div></section></div>';}
 function closeModal(){modalOpen=false;modalRoot.innerHTML='';}
@@ -138,11 +140,123 @@ const tut=[
  ['Face the dragon','드래곤과 싸워요','One hero at a time takes a special dragon challenge. Work together to rescue the princess.','한 번에 한 영웅이 특별한 드래곤 미니 게임에 도전해요. 함께 공주를 구해요.']
 ];
 function tutorial(){const t=tut[tutorialPage];let visual='';if(tutorialPage===0)visual='<div class="tutorial-heroes">'+['knight','wizard','rogue'].map(id=>'<div>'+pic(id)+'<strong>'+bi(heroInfo(id).name,heroInfo(id).ko)+'</strong><small>'+bi(heroInfo(id).ability,heroInfo(id).abilityKo)+'</small></div>').join('')+'</div>';if(tutorialPage===1)visual='<div class="tutorial-plan">'+[['attack','knight'],['weak','barbarian'],['heal','rogue']].map(([a,id],i)=>'<div class="tutorial-slot" style="--action:'+C.ACTIONS[a].color+'"><b>TURN '+(i+1)+'</b><strong>'+symbol(a)+' '+bi(C.ACTIONS[a].intent,C.ACTIONS[a].intentKo)+'</strong>'+pic(id)+'<small>'+bi(heroInfo(id).name,heroInfo(id).ko)+'</small></div>').join('')+'</div>';if(tutorialPage===2)visual='<div class="tutorial-minis">'+['knight','wizard','archer'].map((id,i)=>'<div><strong>P'+(i+1)+' · '+heroInfo(id).name+'</strong><canvas width="480" height="280" id="sample-'+i+'"></canvas></div>').join('')+'</div>';if(tutorialPage===3)visual='<div class="tutorial-impact">'+pic('enemy-zombie')+'<span class="demo-impact">−18</span><div class="demo-log"><h3>Battle log / 전투 기록</h3>'+logRow({hero:'barbarian',owner:2,stars:5})+logRow({hero:'knight',owner:1,stars:3})+'</div></div>';if(tutorialPage===4)visual='<div class="tutorial-impact">'+pic('enemy-dragon')+'<div class="demo-log"><h3>Dragon trial / 드래곤 도전</h3>'+[1,2,3,4,5].map(n=>'<span class="demo-turn">T'+n+' · P'+n+'</span>').join('')+'</div></div>';openModal(bi(t[0]+' · '+(tutorialPage+1)+'/5',t[1]),'<div class="tutorial-image">'+visual+'</div><div class="tutorial-content"><p>'+bi(t[2],t[3])+'</p></div>',button('‹ Back','tutorial-prev','',tutorialPage===0?'disabled':'')+button('Close','close-modal')+button(tutorialPage===tut.length-1?'Done':'Next →','tutorial-next','primary'));if(tutorialPage===2){['knight','wizard','archer'].forEach((id,i)=>{let mini=M.create(id,0,'easy');mini.ready=0;M.tick(mini,850);M.draw($('#sample-'+i).getContext('2d'),mini,'paper');});}}
-function teacher(){openModal(bi('Teacher controls','선생님 설정'),'<p>'+bi('Timers pause while this menu is open.','이 메뉴에서는 타이머가 멈춰요.')+'</p><div class="setting">'+button(cfg.korean?'Hide Korean hints':'Show Korean hints','toggle-ko')+'</div>'+(view==='plan'?'<div class="row">'+button('Add 15 seconds','add-time')+button('Fill remaining slots','teacher-fill')+'</div>':'')+(view==='mini'?'<div class="row">'+button('Restart this turn’s activities','restart-mini')+button('Finish with current scores','finish-mini')+'</div>':'')+(match?'<div class="row">'+button('Restart encounter','confirm-retry')+button('Return to setup','confirm-exit')+'</div>':'')+'<small>'+bi('Practice progress is saved on this device.','연습 기록은 이 기기에 저장돼요.')+'</small>',button('Resume','close-modal','primary'));}
+function teacher(){if(view.startsWith('dm')){openModal(bi('DM Lab','테스트 메뉴'),'<p>Practice sessions do not affect the battle.</p>',button('Return to battle','dm-exit')+button('Resume','close-modal','primary'));return;}openModal(bi('Teacher controls','선생님 설정'),'<p>'+bi('Timers pause while this menu is open.','이 메뉴에서는 타이머가 멈춰요.')+'</p><div class="setting">'+button(cfg.korean?'Hide Korean hints':'Show Korean hints','toggle-ko')+'</div><div class="row">'+button('DM Lab','dm-open')+'</div>'+(view==='plan'?'<div class="row">'+button('Add 15 seconds','add-time')+button('Fill remaining slots','teacher-fill')+'</div>':'')+(view==='mini'?'<div class="row">'+button('Restart this turn’s activities','restart-mini')+button('Finish with current scores','finish-mini')+'</div>':'')+(match?'<div class="row">'+button('Restart encounter','confirm-retry')+button('Return to setup','confirm-exit')+'</div>':'')+'<small>'+bi('Practice progress is saved on this device.','연습 기록은 이 기기에 저장돼요.')+'</small>',button('Resume','close-modal','primary'));}
+/* Teacher's private test space. All previews and trials are independent of match,
+   cfg, planLeft and miniStates. The live combat clock stays paused in DM views. */
+let dmReturn=null,dmBoards=[],dmPreview=null,dmPreviewAt=0,dm={
+ tab:'minis',hero:'knight',variant:0,boss:false,difficulty:'medium',
+ monster:'zombie',monsterDifficulty:'medium',players:4,party:4,
+ ids:['knight','barbarian','archer','cleric'],phase:0,preview:null,seed:0,live:false,sim:null
+};
+const dmDifficulty=[['easy','Easy / 쉬움'],['medium','Medium / 보통'],['hard','Hard / 어려움']];
+function dmSelect(key,label,items,current){return '<label class="dm-field"><span>'+label+'</span><select data-dm="'+key+'">'+items.map(([v,t])=>'<option value="'+esc(v)+'"'+(String(v)===String(current)?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';}
+function dmBtn(txt,action,extra='',cls=''){return '<button type="button" data-action="'+action+'" class="'+cls+'" '+extra+'>'+txt+'</button>';}
+function dmSeed(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
+function dmValid(){return dm.ids.length===dm.party&&dm.ids.some(C.isDamage);}
+function dmFitIds(){const ids=[...new Set([...dm.ids,'barbarian','knight','archer','cleric',...C.CLASSES.map(h=>h.id)])].slice(0,dm.party);if(!ids.some(C.isDamage))ids[ids.length-1]='barbarian';dm.ids=ids;}
+function dmConfig(){return {players:dm.players,party:dm.party,difficulty:dm.monsterDifficulty,encounter:dm.monster,adaptive:false};}
+function dmResetPreview(){dm.preview=null;dm.live=false;dm.sim=null;}
+function generateDM(reset=true){
+ dm.sim=null; if(!dmValid()){dmResetPreview();return;}
+ const mcfg=dmConfig();
+ if(reset||!dm.preview){dm.seed=(Math.random()*4294967296)>>>0;dm.preview=C.start(mcfg,dm.ids,dm.monster,dmSeed(dm.seed));dm.live=false;
+  if(dm.monster==='dragon'&&dm.phase){dm.preview.enemyHP=Math.max(1,Math.floor(dm.preview.enemyMax*(dm.phase===1?.5:.2)));dm.preview.round=0;C.newRound(dm.preview,dmSeed(dm.seed));}
+ }else{if(dm.live){dm.seed=(Math.random()*4294967296)>>>0;dm.live=false;}if(dm.preview.partyHP<=0)dm.preview.partyHP=100;if(dm.preview.enemyHP<=0)dm.preview.enemyHP=dm.preview.enemyMax;C.newRound(dm.preview,dmSeed((dm.seed+Math.imul(dm.preview.round,2654435761))>>>0));}
+}
+function simulateDM(){
+ if(!dmValid())return;
+ const seed=dm.seed||71623;
+ dm.sim=[1,.65].map(score=>{
+  const r=dmSeed(seed),m=C.start(dmConfig(),dm.ids,dm.monster,r);
+  let steps=0;while(!['win','loss'].includes(m.phase)&&steps++<240){
+   if(m.phase==='plan'){if(!C.autofill(m)||!C.begin(m))break;}
+   if(m.phase==='ready'){C.resolve(m,Object.fromEntries(C.current(m).filter(s=>s.hero).map(s=>[s.hero.id,score])));}
+   if(m.phase==='result')C.advance(m,r);
+  }
+  return {score,phase:m.phase,round:m.round,turns:m.totalTurns,hp:m.partyHP};
+ });
+ renderDM();
+}
+function useCurrentBattle(){
+ if(!match)return;dm.sim=null;
+ dm.monster=match.enemyId;dm.monsterDifficulty=match.config.difficulty;dm.players=match.config.players;dm.party=match.heroes.length;dm.ids=match.heroes.map(h=>h.id);dm.phase=C.stage(match);dm.preview=JSON.parse(JSON.stringify(match));dm.live=true;dm.tab='monsters';
+}
+function openDM(){
+ if(view.startsWith('dm'))return;
+ releaseMiniPointers();closeModal();if(view==='result'&&animating)finishEffects();
+ if(drag){drag.ghost?.remove();try{game.releasePointerCapture(drag.pointer);}catch{}drag=null;}
+ dmReturn={view,selectedHero};
+ if(match)useCurrentBattle();else{dm.players=cfg.players;dm.party=cfg.party;if(selection.filter(Boolean).length===cfg.party)dm.ids=selection.slice();else dmFitIds();dm.monsterDifficulty=cfg.difficulty;dm.monster=cfg.encounter==='gauntlet'?'zombie':cfg.encounter;dmResetPreview();}
+ // Always open on the mini-game launcher; the monster tab remembers the copied profile.
+ dm.tab='minis';view='dm';render();
+}
+function exitDM(){
+ if(!view.startsWith('dm'))return;
+ releaseMiniPointers();closeModal();dmBoards=[];dmPreview=null;view=dmReturn?.view||'setup';selectedHero=dmReturn?.selectedHero||null;dmReturn=null;render();
+}
+function dmChange(k,v){
+ if(k==='hero'){dm.hero=v;dm.variant=0;}else if(k==='variant'){dm.variant=+v;}else if(k==='boss'){dm.boss=v==='true';}else if(k==='difficulty'){dm.difficulty=v;}
+ else if(k==='players'){dm.players=+v;dm.party=C.partyBounds(dm.players).def;dmFitIds();dmResetPreview();}
+ else if(k==='party'){dm.party=+v;dmFitIds();dmResetPreview();}
+ else if(k==='monster'){dm.monster=v;dm.phase=0;dmResetPreview();}
+ else if(k==='monsterDifficulty'){dm.monsterDifficulty=v;dmResetPreview();}
+ else if(k==='phase'){dm.phase=+v;dmResetPreview();}
+ else return;
+ renderDM();
+}
+function toggleDMClass(id){let i=dm.ids.indexOf(id);if(i>=0){dm.ids.splice(i,1);}else if(dm.ids.length<dm.party){dm.ids.push(id);}else{notice('Remove a selected class first. / 먼저 선택한 직업을 해제하세요.');return;}dmResetPreview();renderDM();}
+function dmNav(){return '<div class="dm-nav"><div><h1>'+bi('DM Lab','던전 테스트')+'</h1><p>'+bi('Practice only · Your battle stays paused.','연습 전용 · 현재 전투는 일시 정지돼요.')+'</p></div><div class="dm-tabs">'+dmBtn(bi('Mini-games','미니 게임'),'dm-tab','data-tab="minis"',dm.tab==='minis'?'selected':'')+dmBtn(bi('Monster lab','몬스터 테스트'),'dm-tab','data-tab="monsters"',dm.tab==='monsters'?'selected':'')+dmBtn(bi('Return to '+(dmReturn?.view==='setup'?'setup':'game'),'게임으로'),'dm-exit','','primary')+'</div></div>';}
+function renderDM(){
+ const buttonEl=$('#dm-lab');if(buttonEl)buttonEl.textContent='Return / 복귀';
+ if(dm.tab==='minis'){
+  const variants=(dm.boss?M.Vboss:M.V)[dm.hero],h=C.byClass[dm.hero],v=variants[dm.variant];
+  const preview=M.create(dm.hero,dm.variant,dm.difficulty,dm.boss,dmSeed(42));preview.ready=0;
+  screen.innerHTML=dmNav()+'<div class="dm-mini-layout"><section class="panel dm-class-list"><h2>'+bi('Choose a class','직업 선택')+'</h2><div class="dm-class-grid">'+C.CLASSES.map(c=>dmBtn(pic(c.id)+'<strong>'+bi(c.name,c.ko)+'</strong><small>'+bi(c.ability,c.abilityKo)+'</small>','dm-hero','data-id="'+c.id+'" style="--role:'+c.color+'"',c.id===dm.hero?'active':'')).join('')+'</div></section><section class="panel dm-challenge"><div class="dm-challenge-options">'+dmSelect('boss',bi('Challenge type','도전 종류'),[['false','Normal / 일반'],['true','Dragon / 드래곤']],dm.boss)+dmSelect('difficulty',bi('Difficulty','난이도'),dmDifficulty,dm.difficulty)+'</div><div class="dm-variants">'+variants.map((a,i)=>dmBtn('<b>'+bi(a[0],a[1])+'</b>','dm-tab-variant','data-variant="'+i+'"',i===dm.variant?'selected':'')).join('')+'</div><div class="dm-preview-board"><canvas id="dm-preview" width="480" height="280"></canvas></div><div class="dm-challenge-explain"><strong>'+bi(h.name+' · '+v[0],h.ko+' · '+v[1])+'</strong><p>'+bi(v[3],v[4])+'</p><div class="dm-metrics"><span>'+bi('Time: '+num(preview.limit/1000)+'s','제한 시간')+'</span><span>'+bi('Five-star target: '+num(preview.par/1000)+'s','별 5개 목표')+'</span><span>'+bi('Goal: '+preview.goal,'목표')+'</span></div></div>'+dmBtn(bi('Play this mini-game →','미니 게임 시작'),'dm-play','','primary dm-start')+'</section></div>';
+  dmPreview={ctx:$('#dm-preview').getContext('2d'),mini:preview};M.draw(dmPreview.ctx,preview,'paper');return;
+ }
+ if(dmValid()&&!dm.preview)generateDM();
+ dmPreview=null;const e=C.byMonster[dm.monster],m=dm.preview,bounds=C.partyBounds(dm.players);
+ const hs=dm.ids.map(id=>({id})),safe=dmValid(),maxHP=safe?C.hpFor(e,hs,dm.monsterDifficulty):null;
+ const deck=C.availableDeck(e,hs),unavailable=e.deck.filter((a,i)=>a!==deck[i]),rounds=C.fastRoundLimit(e,dm.monsterDifficulty);
+ const activeDeck=[...new Set(deck)];
+ const phase=e.boss?dmSelect('phase',bi('Dragon phase','드래곤 단계'),[[0,'1 · Full HP'],[1,'2 · Below ⅔ HP'],[2,'3 · Below ⅓ HP']],dm.phase):'';
+ const rawDamage=m?C.allSlots(m).filter(s=>C.isAttack(s.type)).reduce((n,s)=>n+s.power,0):0;const sim=dm.sim?'<div class="dm-sim-results">'+dm.sim.map(r=>'<span><b>'+(r.score===1?'Perfect':'65% score')+'</b> · '+(r.phase==='win'?'WIN':r.phase==='loss'?'LOSS':'LIMIT')+' · '+r.round+' R · '+r.turns+' T · '+num(r.hp)+' HP</span>').join('')+'</div>':'';const pattern=m?'<div class="dm-pattern-grid" style="--dm-turns:'+Math.min(5,m.slots.length)+'">'+m.slots.map((row,i)=>'<div class="dm-turn"><b>TURN '+(i+1)+' <small>'+ (i+1)+'턴</small></b>'+row.map(s=>{let a=C.ACTIONS[s.type],suggest=C.recommendations(m,s).map(h=>C.byClass[h.id].name).join(', ');return '<div class="dm-move" style="--action:'+a.color+'"><span class="big-symbol">'+symbol(s.type)+'</span><div><strong>'+bi(a.name,a.ko)+'</strong><small>'+a.intent+' / '+a.intentKo+(s.power?' · '+s.power+' '+(s.type==='heal'?'HP':'DMG')+(s.type==='poison'?' + 3 HP × 2':''):s.type==='charge'?' · +55% next hit':s.type==='enrage'?' · +35% next 2 hits':s.type==='poison'?' · 3 HP × 2':'')+'</small><small>'+esc(suggest||'Any hero / 자유')+'</small></div></div>';}).join('')+'</div>').join('')+'</div>':'<div class="dm-empty">Select '+dm.party+' unique classes including at least one attacker.</div>';
+ screen.innerHTML=dmNav()+'<div class="dm-monster-layout"><section class="panel dm-monster-controls"><div class="dm-monster-identity">'+pic('enemy-'+e.id)+'<div><h2>'+bi(e.name,e.ko)+'</h2><small>'+bi('Encounter '+(C.MONSTERS.indexOf(e)+1)+' / '+C.MONSTERS.length,'전투 난이도 순서')+'</small></div></div>'+dmSelect('monster',bi('Monster','몬스터'),C.MONSTERS.map((e,i)=>[e.id,(i+1)+'. '+e.name+' · '+e.ko]),dm.monster)+dmSelect('monsterDifficulty',bi('Difficulty','난이도'),dmDifficulty,dm.monsterDifficulty)+phase+'<div class="dm-challenge-options">'+dmSelect('players',bi('Students','학생 수'),Array.from({length:9},(_,i)=>[i+2,i+2]),dm.players)+dmSelect('party',bi('Party size','영웅 수'),bounds.choices.map(n=>[n,n]),dm.party)+'</div><div class="dm-classes-label">'+bi('Party classes','파티 직업')+' <strong>'+dm.ids.length+'/'+dm.party+'</strong></div><div class="dm-roster">'+C.CLASSES.map(c=>dmBtn(pic(c.id)+'<span>'+bi(c.name,c.ko)+'</span>','dm-toggle-class','data-id="'+c.id+'" style="--role:'+c.color+'"',dm.ids.includes(c.id)?'chosen':'')).join('')+'</div>'+(match?dmBtn(bi('Copy current battle','현재 전투 보기'),'dm-live'):'')+'</section><section class="panel dm-monster-main"><div class="dm-stat-grid"><div><small>MAX HP / 최대 체력</small><strong>'+ (maxHP??'—')+'</strong></div><div><small>Party peak damage / 최대 공격</small><strong>'+(safe?num(C.damageBudget(e,hs)):'—')+'</strong></div><div><small>Five-star pace / 목표</small><strong>'+rounds+' rounds</strong></div><div><small>Attack weight / 공격 배율</small><strong>'+e.weight.toFixed(2)+'×</strong></div></div><div class="dm-deck"><strong>'+bi('Available actions','가능한 행동')+'</strong><div>'+activeDeck.map(k=>'<span style="--action:'+C.ACTIONS[k].color+'">'+symbol(k)+' '+bi(C.ACTIONS[k].name,C.ACTIONS[k].ko)+' ×'+deck.filter(v=>v===k).length+'</span>').join('')+'</div>'+(unavailable.length?'<small>'+bi('Unavailable abilities replaced for this party: ','없는 직업의 행동은 변경돼요: ')+esc([...new Set(unavailable)].map(k=>C.ACTIONS[k].name).join(', '))+'</small>':'')+'</div><div class="dm-pattern-heading"><div><h2>'+bi(dm.live?'Current battle plan':'Generated plan','몬스터 계획')+'</h2><small>'+(m?bi('Round '+m.round+' · '+m.slots.length+' turns · '+rawDamage+' base incoming damage'+(dm.live?' · Current HP '+num(m.enemyHP):' · Seed '+dm.seed),'라운드 '+m.round):'')+'</small></div><div class="row">'+dmBtn(bi('Reroll','다시 생성'),'dm-reroll',!safe?'disabled':'')+dmBtn(bi('Next round','다음 라운드'),'dm-next-round',!safe?'disabled':'','primary')+'</div></div>'+pattern+'<div class="dm-sim-footer">'+dmBtn(bi('Simulate fight','전투 시뮬레이션'),'dm-sim',!safe?'disabled':'')+sim+'</div></section></div>';
+}
+function startDMTrial(){
+ releaseMiniPointers();closeModal();
+ dmBoards=[{hero:{id:dm.hero,owner:1},mini:M.create(dm.hero,dm.variant,dm.difficulty,dm.boss)}];view='dm-trial';render();
+}
+function renderDMTrial(){
+ const o=dmBoards[0];if(!o){view='dm';render();return;}
+ screen.innerHTML='<div class="dm-nav"><div><h1>'+bi('DM trial · '+o.mini.v[0],'테스트 · '+o.mini.v[1])+'</h1><p>'+bi(dm.boss?'Dragon variant':'Normal variant',dm.boss?'드래곤':'일반')+' · '+esc(dm.difficulty)+'</p></div><div class="dm-tabs">'+dmBtn(bi('Choose mini-game','게임 선택'),'dm-back')+dmBtn(bi('Retry','다시 하기'),'dm-retry')+dmBtn(bi('Next variant','다음 게임'),'dm-next','','primary')+'</div></div><div class="dm-trial-layout"><div class="minigames '+(dm.boss?'dragon-minis':'')+'" style="--n:1">'+miniCard(o,0)+'</div><aside class="panel dm-trial-stats"><h2>'+bi('Test results','테스트 결과')+'</h2><div id="dm-trial-data"></div>'+dmBtn(bi('Return to game','게임으로'),'dm-exit','','primary')+'<small>'+bi('Testing cannot affect your real party or score.','테스트는 실제 파티나 점수에 영향을 주지 않아요.')+'</small></aside></div>';
+ mountBoards(dmBoards);updateDMTrial();
+}
+function updateDMTrial(){
+ if(!dmBoards.length)return;const s=dmBoards[0].mini,r=M.result(s),el=$('#dm-trial-data');if(!el)return;
+ const values=[['Time used',num(r.elapsed/1000)+'s'],['Time limit',num(r.limit/1000)+'s'],['Five-star target',num(r.par/1000)+'s'],['Objectives',r.hits+' / '+r.goal],['Mistakes',r.errors],['Performance',Math.round(r.score*100)+'%']];
+ const markup=values.map(([k,v])=>'<div class="dm-trial-metric"><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'<div class="dm-trial-rating">'+(s.done?'<span class="stars">'+stars(C.playerStars(r))+'</span><strong>'+C.playerStars(r)+' / 5</strong>':bi('In progress','진행 중'))+'</div>';
+ if(el.innerHTML!==markup)el.innerHTML=markup;
+}
+
 function askConfirm(kind){openModal(kind==='retry'?bi('Restart this encounter?','전투를 다시 시작할까요?'):bi('Return to setup?','설정으로 돌아갈까요?'), '<p>'+bi('This ends this battle.','현재 전투가 종료돼요.')+'</p>',button('Cancel','close-modal')+button('Confirm','do-'+kind,'primary'));}
 function timeUp(){openModal(bi('Planning time is up','계획 시간 종료'),'<p>'+bi('Finish the plan or add more time.','계획을 완료하거나 시간을 추가해요.')+'</p>',button('Add 15 seconds','add-time')+button('Fill remaining & start','fill-start','primary'));}
 function dispatch(a,el){
  fxSound();switch(a){
+ case 'dm-open':openDM();break;
+ case 'dm-exit':exitDM();break;
+ case 'dm-tab':dm.tab=el.dataset.tab;renderDM();break;
+ case 'dm-tab-variant':dm.variant=+el.dataset.variant;renderDM();break;
+ case 'dm-hero':dm.hero=el.dataset.id;dm.variant=0;renderDM();break;
+ case 'dm-toggle-class':toggleDMClass(el.dataset.id);break;
+ case 'dm-play':startDMTrial();break;
+ case 'dm-retry':startDMTrial();break;
+ case 'dm-next':dm.variant=(dm.variant+1)%3;startDMTrial();break;
+ case 'dm-back':releaseMiniPointers();dmBoards=[];view='dm';render();break;
+ case 'dm-reroll':generateDM(true);renderDM();break;
+ case 'dm-sim':simulateDM();break;
+ case 'dm-next-round':generateDM(false);renderDM();break;
+ case 'dm-live':useCurrentBattle();renderDM();break;
  case 'setting':changeSetting(el.dataset.key,el.dataset.value);break;
  case 'choose':selection=Array(cfg.party).fill(null);seat=0;setView('select');break;
  case 'seat':seat=+el.dataset.seat;renderSelect();break;
@@ -180,32 +294,34 @@ function dispatch(a,el){
  case 'finish-mini':closeModal();resolveTurn(Object.fromEntries(miniStates.map(o=>[o.hero.id,M.result(o.mini)])));break;
  }}
 game.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(el&&!el.disabled){e.preventDefault();dispatch(el.dataset.action,el);}});
-game.addEventListener('change',e=>{const el=e.target;if(el.dataset.key)changeSetting(el.dataset.key,el.type==='checkbox'?el.checked:el.value);});
+game.addEventListener('change',e=>{const el=e.target;if(el.dataset.dm)dmChange(el.dataset.dm,el.value);else if(el.dataset.key)changeSetting(el.dataset.key,el.type==='checkbox'?el.checked:el.value);});
 game.addEventListener('contextmenu',e=>e.preventDefault());game.addEventListener('dragstart',e=>e.preventDefault());
 game.addEventListener('pointerdown',e=>{
- if(view==='mini'){canvasInput(e,'down');return;}if(view!=='plan'||modalOpen||drag||e.button>0)return;
+ if(view==='mini'||view==='dm-trial'){canvasInput(e,'down');return;}if(view!=='plan'||modalOpen||drag||e.button>0)return;
  let el=e.target.closest('[data-drag]'),slot=e.target.closest('[data-slot]');
  if(!el&&!slot)return;e.preventDefault();
  if(!el){if(selectedHero)placeSelected(selectedHero,slot.dataset.slot);else notice('Choose a hero first. / 먼저 영웅을 골라요.');return;}
  drag={pointer:e.pointerId,id:el.dataset.drag,slot:slot?.dataset.slot||null,x:e.clientX,y:e.clientY,moved:false,ghost:null};try{game.setPointerCapture(e.pointerId);}catch{}
 });
-game.addEventListener('pointermove',e=>{if(view==='mini'){canvasInput(e,'move');return;}if(!drag||drag.pointer!==e.pointerId)return;e.preventDefault();if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;drag.ghost=document.createElement('div');drag.ghost.className='drag-ghost';drag.ghost.innerHTML=pic(drag.id);game.append(drag.ghost);}if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';game.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]')?.classList.add('drop-hover');}});
-game.addEventListener('pointerup',e=>{if(view==='mini'){canvasInput(e,'up');return;}if(!drag||drag.pointer!==e.pointerId)return;e.preventDefault();let d=drag;drag=null;d.ghost?.remove();game.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));try{game.releasePointerCapture(e.pointerId);}catch{}if(d.moved){let target=document.elementFromPoint(e.clientX,e.clientY),s=target?.closest('[data-slot]');if(s)placeSelected(d.id,s.dataset.slot);else if(target?.closest('.hero-tray'))placeSelected(d.id,null);else renderPlan();}else if(d.slot&&selectedHero&&selectedHero!==d.id)placeSelected(selectedHero,d.slot);else if(!d.slot&&C.assignedHeroes(match).includes(d.id)&&selectedHero===d.id)placeSelected(d.id,null);else selectHero(d.id);});
-game.addEventListener('pointercancel',e=>{if(view==='mini'){canvasInput(e,'cancel');return;}if(drag?.pointer===e.pointerId){drag.ghost?.remove();drag=null;game.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));}});
+game.addEventListener('pointermove',e=>{if(view==='mini'||view==='dm-trial'){canvasInput(e,'move');return;}if(!drag||drag.pointer!==e.pointerId)return;e.preventDefault();if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;drag.ghost=document.createElement('div');drag.ghost.className='drag-ghost';drag.ghost.innerHTML=pic(drag.id);game.append(drag.ghost);}if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';game.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]')?.classList.add('drop-hover');}});
+game.addEventListener('pointerup',e=>{if(view==='mini'||view==='dm-trial'){canvasInput(e,'up');return;}if(!drag||drag.pointer!==e.pointerId)return;e.preventDefault();let d=drag;drag=null;d.ghost?.remove();game.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));try{game.releasePointerCapture(e.pointerId);}catch{}if(d.moved){let target=document.elementFromPoint(e.clientX,e.clientY),s=target?.closest('[data-slot]');if(s)placeSelected(d.id,s.dataset.slot);else if(target?.closest('.hero-tray'))placeSelected(d.id,null);else renderPlan();}else if(d.slot&&selectedHero&&selectedHero!==d.id)placeSelected(selectedHero,d.slot);else if(!d.slot&&C.assignedHeroes(match).includes(d.id)&&selectedHero===d.id)placeSelected(d.id,null);else selectHero(d.id);});
+game.addEventListener('pointercancel',e=>{if(view==='mini'||view==='dm-trial'){canvasInput(e,'cancel');return;}if(drag?.pointer===e.pointerId){drag.ghost?.remove();drag=null;game.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));}});
 game.addEventListener('keydown',e=>{if(view!=='plan'||modalOpen||!['Enter',' '].includes(e.key))return;const el=e.target.closest('[data-drag], [data-slot]');if(!el)return;e.preventDefault();if(el.dataset.slot&&selectedHero)placeSelected(selectedHero,el.dataset.slot);else if(el.dataset.drag)selectHero(el.dataset.drag);});
 $('#fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(game.requestFullscreen)await game.requestFullscreen();else notice('Use your browser’s full-screen option.');}catch{notice('Use your browser’s full-screen option.');}});
 document.addEventListener('fullscreenchange',()=>$('#fullscreen').textContent=document.fullscreenElement?'Exit full screen / 전체 화면 종료':'Full screen / 전체 화면');
-$('#teacher').addEventListener('click',teacher);$('#inventory').addEventListener('click',()=>{const rewards=match?.rewards||[],icons={key:'⚿',note:'▤',door:'▣',crown:'♛'};openModal(bi('Party inventory','파티 소지품'),rewards.length?'<div class="legend">'+rewards.map(r=>'<div class="legend-item" style="--action:#b68d4d"><span class="big-symbol">'+icons[r.icon]+'</span><div><strong>'+bi(r.name,r.ko)+'</strong><p>'+bi(r.desc,r.descKo)+'</p></div></div>').join('')+'</div>':'<p>'+bi('No notes or keys yet.','아직 쪽지나 열쇠가 없어요.')+'</p>',button('Close','close-modal','primary'));});$('#mute').addEventListener('click',()=>{sound.on=!sound.on;updateAudio();});$('#music-volume').addEventListener('input',e=>{sound.music=+e.target.value;updateAudio();});$('#effects-volume').addEventListener('input',e=>{sound.effects=+e.target.value;updateAudio();});
+$('#teacher').addEventListener('click',teacher);$('#dm-lab').addEventListener('click',()=>view.startsWith('dm')?exitDM():openDM());$('#inventory').addEventListener('click',()=>{const rewards=match?.rewards||[],icons={key:'⚿',note:'▤',door:'▣',crown:'♛'};openModal(bi('Party inventory','파티 소지품'),rewards.length?'<div class="legend">'+rewards.map(r=>'<div class="legend-item" style="--action:#b68d4d"><span class="big-symbol">'+icons[r.icon]+'</span><div><strong>'+bi(r.name,r.ko)+'</strong><p>'+bi(r.desc,r.descKo)+'</p></div></div>').join('')+'</div>':'<p>'+bi('No notes or keys yet.','아직 쪽지나 열쇠가 없어요.')+'</p>',button('Close','close-modal','primary'));});$('#mute').addEventListener('click',()=>{sound.on=!sound.on;updateAudio();});$('#music-volume').addEventListener('input',e=>{sound.music=+e.target.value;updateAudio();});$('#effects-volume').addEventListener('input',e=>{sound.effects=+e.target.value;updateAudio();});
 document.addEventListener('visibilitychange',()=>{frameLast=performance.now();if(document.hidden){releaseMiniPointers();if(match)save();audio.pause();}else if(sound.on)audio.play().catch(()=>{});});
 window.addEventListener('pagehide',()=>{if(match)save();});
 function frame(now){
  let dt=Math.min(80,Math.max(0,now-frameLast));frameLast=now;
  if(!modalOpen&&!document.hidden){
+  if(view==='dm'&&dmPreview&&now-dmPreviewAt>180){M.draw(dmPreview.ctx,dmPreview.mini,'paper');dmPreviewAt=now;}
   if(view==='plan'){planLeft=Math.max(0,planLeft-dt);let t=$('#plan-timer');if(t){t.textContent=formatTime(planLeft);t.classList.toggle('warn',planLeft<=10000);}if(planLeft<=0){if(drag){drag.ghost?.remove();try{game.releasePointerCapture(drag.pointer);}catch{}drag=null;game.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));}save();timeUp();}}
-  if(view==='mini'){
-   let done=true;
-   for(let i=0;i<miniStates.length;i++){let o=miniStates[i],s=o.mini;M.tick(s,dt);if(o.ctx)M.draw(o.ctx,s,cfg.theme);let t=$('#mini-time-'+i);if(t){t.textContent=s.ready?'Ready / 준비':formatTime(s.limit-s.elapsed);t.classList.toggle('warn',!s.ready&&s.limit-s.elapsed<2500);}let h=$('#mini-hit-'+i);if(h)h.textContent=s.hits+' / '+s.goal;let f=$('#mini-fill-'+i);if(f)f.style.width=(s.hits/s.goal*100)+'%';let r=$('#mini-result-'+i);if(r)r.textContent=s.done?(s.hits===s.goal?'Complete / 완료':'Time up / 시간 끝'):'';if(!s.done)done=false;}
-   if(done){phaseTick+=dt;if(phaseTick>650)resolveTurn(Object.fromEntries(miniStates.map(o=>[o.hero.id,M.result(o.mini)])));}else phaseTick=0;
+  if(view==='mini'||view==='dm-trial'){
+   const boards=view==='dm-trial'?dmBoards:miniStates;let done=true;
+   for(let i=0;i<boards.length;i++){let o=boards[i],s=o.mini;M.tick(s,dt);if(o.ctx)M.draw(o.ctx,s,cfg.theme);let t=$('#mini-time-'+i);if(t){t.textContent=s.ready?'Ready / 준비':formatTime(s.limit-s.elapsed);t.classList.toggle('warn',!s.ready&&s.limit-s.elapsed<2500);}let h=$('#mini-hit-'+i);if(h)h.textContent=s.hits+' / '+s.goal;let f=$('#mini-fill-'+i);if(f)f.style.width=(s.hits/s.goal*100)+'%';let r=$('#mini-result-'+i);if(r)r.textContent=s.done?(s.hits===s.goal?'Complete / 완료':'Time up / 시간 끝'):'';if(!s.done)done=false;}
+   if(view==='dm-trial'){updateDMTrial();}
+   else if(done){phaseTick+=dt;if(phaseTick>650)resolveTurn(Object.fromEntries(miniStates.map(o=>[o.hero.id,M.result(o.mini)])));}else phaseTick=0;
   }
  }
  requestAnimationFrame(frame);

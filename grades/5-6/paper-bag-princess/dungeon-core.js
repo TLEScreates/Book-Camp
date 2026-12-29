@@ -28,14 +28,14 @@ const ACTIONS={
  rest:{name:'Resting',ko:'휴식',icon:'moon',color:'#b08c58',intent:'SUPPORT',intentKo:'지원',desc:'Safe time to heal or hit.',descKo:'안전하게 회복하거나 공격해요.'}
 };
 const MONSTERS=[
- {id:'zombie',name:'Zombie',ko:'좀비',title:'The Forgotten Guard',zone:'catacombs',deck:['attack','attack','weak','weak','rest','attack','poison'],hp:1,weight:1},
- {id:'skeleton',name:'Skeleton',ko:'해골 병사',title:'The Bone Watch',zone:'catacombs',deck:['attack','attack','weak','attack','weak','armour','rest'],hp:1.05,weight:1},
- {id:'spider',name:'Giant Spider',ko:'거대 거미',title:'The Webbed Hall',zone:'cavern',deck:['attack','weak','dodge','weak','poison','rest','attack'],hp:1.05,weight:1},
- {id:'troll',name:'Cave Troll',ko:'동굴 트롤',title:'The Troll’s Bridge',zone:'cavern',deck:['heavy','attack','weak','weak','heal','rest','enrage'],hp:1.2,weight:1.15,elite:true},
- {id:'ghost',name:'Ghost',ko:'유령',title:'The Quiet Hall',zone:'catacombs',deck:['dodge','weak','attack','weak','rest','charge','attack'],hp:1.05,weight:1},
- {id:'golem',name:'Stone Golem',ko:'돌 골렘',title:'The Stone Gate',zone:'castle',deck:['armour','heavy','weak','rest','weak','attack','charge'],hp:1.15,weight:1.1,elite:true},
- {id:'sorcerer',name:'Dark Sorcerer',ko:'어둠의 마법사',title:'The Arcane Tower',zone:'castle',deck:['charge','attack','weak','heal','rest','enrage','weak'],hp:1.2,weight:1.1,elite:true},
- {id:'dragon',name:'Dragon',ko:'드래곤',title:'The Final Trial',zone:'dragon',deck:['heavy','attack','weak','weak','charge','heal','armour','enrage','poison','dodge','rest'],hp:2.1,weight:1.25,boss:true}
+ {id:'zombie',name:'Zombie',ko:'좀비',title:'The Forgotten Guard',zone:'catacombs',deck:['attack','attack','weak','weak','rest','attack','poison'],hp:1.08,weight:.78},
+ {id:'skeleton',name:'Skeleton',ko:'해골 병사',title:'The Bone Watch',zone:'catacombs',deck:['attack','attack','weak','attack','weak','armour','rest'],hp:1.19,weight:.82},
+ {id:'spider',name:'Giant Spider',ko:'거대 거미',title:'The Webbed Hall',zone:'cavern',deck:['attack','weak','dodge','weak','poison','rest','attack'],hp:1.30,weight:.88},
+ {id:'troll',name:'Cave Troll',ko:'동굴 트롤',title:'The Troll’s Bridge',zone:'cavern',deck:['heavy','attack','weak','weak','heal','rest','enrage'],hp:1.43,weight:.94,elite:true},
+ {id:'ghost',name:'Ghost',ko:'유령',title:'The Quiet Hall',zone:'catacombs',deck:['dodge','weak','attack','dodge','rest','charge','attack','heavy'],hp:1.58,weight:1,elite:true},
+ {id:'golem',name:'Stone Golem',ko:'돌 골렘',title:'The Stone Gate',zone:'castle',deck:['armour','heavy','weak','rest','weak','attack','charge'],hp:1.74,weight:1.06,elite:true},
+ {id:'sorcerer',name:'Dark Sorcerer',ko:'어둠의 마법사',title:'The Arcane Tower',zone:'castle',deck:['charge','attack','weak','heal','rest','enrage','weak','heavy'],hp:1.89,weight:1.12,elite:true},
+ {id:'dragon',name:'Dragon',ko:'드래곤',title:'The Final Trial',zone:'dragon',deck:['heavy','attack','weak','weak','charge','heal','armour','enrage','poison','dodge','rest'],hp:2.44,weight:1.18,boss:true}
 ];
 const byMonster=Object.fromEntries(MONSTERS.map(x=>[x.id,x]));
 const difficultyLevels=['easy','medium','hard'];
@@ -46,12 +46,29 @@ function owners(players,party){const b=partyBounds(players);if(!Number.isInteger
 function heroesFrom(ids,players){const os=owners(players,ids.length);if(new Set(ids).size!==ids.length||ids.some(x=>!byClass[x]))throw Error('Choose different classes.');if(!ids.some(isDamage))throw Error('Choose at least one damage dealer.');return ids.map((id,i)=>({id,owner:os[i],seat:i}));}
 function availableDeck(enemy,heroes){const ids=new Set(heroes.map(h=>h.id));return enemy.deck.flatMap(a=>{
  const spec=ACTIONS[a];
- if(spec.requires&&!ids.has(spec.requires)||spec.requiresAny&&!spec.requiresAny.some(x=>ids.has(x)))return ['weak'];
+ if(spec.requires&&!ids.has(spec.requires)||spec.requiresAny&&!spec.requiresAny.some(x=>ids.has(x))){return [a==='heal'?'rest':['charge','enrage','poison'].includes(a)?'attack':'weak'];}
  // Keep some attacks for any party but favour shorter windows for fragile parties.
  if(a==='heavy'&&!ids.has('paladin')&&!ids.has('knight'))return ['attack'];
  return [a];
 });}
-function hpFor(enemy,heroes,difficulty){const capacity=sum(heroes.filter(h=>isDamage(h.id)).map(h=>byClass[h.id].power));let f=[.82,1,1.14][difficultyLevels.indexOf(difficulty)]||1;return Math.max(enemy.boss?32:18,Math.round(capacity*enemy.hp*f+Math.max(0,heroes.length-6)*.8));}
+function damageBudget(enemy,heroes){
+ const damage=heroes.filter(h=>isDamage(h.id)).map(h=>byClass[h.id].power).sort((a,b)=>b-a);
+ const base=sum(damage)*1.35;
+ // Bard can buff at most two attackers in a normal turn, or one in a dragon trial.
+ const bonus=heroes.some(h=>h.id==='bard')?.5*sum(damage.slice(0,enemy.boss?1:2))*1.35:0;
+ return base+bonus;
+}
+function hpFor(enemy,heroes,difficulty){
+ const peak=damageBudget(enemy,heroes);
+ const scale=[.90,1,1.12][difficultyLevels.indexOf(difficulty)]||1;
+ // Every normal monster survives even a theoretical perfect opening round.
+ // This gives every class at least one opportunity to use its move.
+ return Math.max(enemy.boss?44:24,Math.ceil(peak*Math.max(1.04,enemy.hp*scale)));
+}
+function fastRoundLimit(enemy,difficulty){
+ const scale=[.90,1,1.12][difficultyLevels.indexOf(difficulty)]||1;
+ return Math.max(2,Math.ceil(enemy.hp*scale+.12));
+}
 function validateConfig(config){
  const players=Number(config.players),party=Number(config.party);owners(players,party);
  return {players,party,theme:'paper',difficulty:difficultyLevels.includes(config.difficulty)?config.difficulty:'medium',planSeconds:[20,30,45,60].includes(+config.planSeconds)?+config.planSeconds:45,adaptive:config.adaptive!==false,guidance:config.guidance!==false,korean:config.korean!==false,length:['short','normal','long'].includes(config.length)?config.length:'short',encounter:byMonster[config.encounter]?config.encounter:config.encounter==='gauntlet'?'gauntlet':'zombie'};
@@ -59,8 +76,8 @@ function validateConfig(config){
 function start(config,ids,enemyId=config.encounter,rng=Math.random,prior=null){
  const c=validateConfig(config),heroes=heroesFrom(ids,c.players);if(heroes.length!==c.party)throw Error('Finish choosing all characters.');
  const e=byMonster[enemyId];if(!e)throw Error('Unknown enemy');
- const m={version:4,config:c,heroes,enemyId,enemyMax:hpFor(e,heroes,c.difficulty),enemyHP:0,partyHP:prior?Math.min(100,Math.max(1,prior.partyHP)+20):100,partyMax:100,shield:0,enemyPoison:{amount:0,left:0},partyPoison:{amount:0,left:0},weaken:{factor:0,left:0},enrage:{factor:0,left:0},charge:0,bardBoost:0,round:0,turn:0,phase:'plan',slots:[],assign:{},acted:[],roundActed:[],allActed:false,mortal:false,adaptive:prior?.adaptive?{...prior.adaptive}:Object.fromEntries(heroes.map(h=>[h.owner,{level:difficultyLevels.indexOf(c.difficulty),streak:0}])),last:null,totalTurns:0,log:[],ratings:[],miniDecks:prior?.miniDecks?JSON.parse(JSON.stringify(prior.miniDecks)):{},rewards:prior?.rewards?prior.rewards.slice():[],reward:null};
- m.enemyHP=m.enemyMax;newRound(m,rng);m.fastTurns=m.slots.length;return m;
+ const m={version:5,config:c,heroes,enemyId,enemyMax:hpFor(e,heroes,c.difficulty),enemyHP:0,partyHP:prior?Math.min(100,Math.max(1,prior.partyHP)+20):100,partyMax:100,shield:0,enemyPoison:{amount:0,left:0},partyPoison:{amount:0,left:0},weaken:{factor:0,left:0},enrage:{factor:0,left:0},charge:0,bardBoost:0,round:0,turn:0,phase:'plan',slots:[],assign:{},acted:[],roundActed:[],allActed:false,mortal:false,adaptive:prior?.adaptive?{...prior.adaptive}:Object.fromEntries(heroes.map(h=>[h.owner,{level:difficultyLevels.indexOf(c.difficulty),streak:0}])),last:null,totalTurns:0,log:[],ratings:[],miniDecks:prior?.miniDecks?JSON.parse(JSON.stringify(prior.miniDecks)):{},rewards:prior?.rewards?prior.rewards.slice():[],reward:null};
+ m.enemyHP=m.enemyMax;newRound(m,rng);m.fastRounds=fastRoundLimit(e,c.difficulty);m.fastTurns=m.slots.length*m.fastRounds;return m;
 }
 function stage(m){return m.enemyId!=='dragon'?0:m.enemyHP/m.enemyMax>2/3?0:m.enemyHP/m.enemyMax>1/3?1:2;}
 function allSlots(m){return m.slots.flat();}
@@ -107,12 +124,12 @@ function newRound(m,rng=Math.random){
  if(boss&&flat.every(s=>isAttack(s.type)))flat[flat.length-1].type='weak';
  // Cap unopposed raw damage in each round; hazards are scaled, not unlimited.
  const dif=difficultyLevels.indexOf(m.config.difficulty);
- const aggression=(enemy.boss?44:32)+dif*6+stage(m)*5;
+ const aggression=(enemy.boss?30:24)+dif*5+stage(m)*4;
  const defenders=m.heroes.filter(h=>['knight','paladin','druid','rogue'].includes(h.id)).length;
- const budget=aggression*(defenders?1:.72)*enemy.weight;
+ const sustain=m.heroes.some(h=>h.id==='cleric');const budget=aggression*(defenders?1:.72)*(sustain?1:.88)*enemy.weight;
  const weights=sum(flat.filter(s=>isAttack(s.type)).map(s=>s.type==='heavy'?1.55:s.type==='poison'?.8:1));
  const base=clamp(budget/Math.max(weights,3),4,enemy.boss?14:12);
- flat.forEach(s=>{s.power=isAttack(s.type)?Math.max(3,Math.round(base*(s.type==='heavy'?1.55:s.type==='poison'?.8:1))):s.type==='heal'?Math.max(2,Math.round(m.enemyMax*.095)):0;});
+ flat.forEach(s=>{s.power=isAttack(s.type)?Math.max(3,Math.round(base*(s.type==='heavy'?1.55:s.type==='poison'?.8:1))):s.type==='heal'?Math.max(2,Math.round(Math.min(m.enemyMax*.065,damageBudget(enemy,m.heroes)*.16))):0;});
  m.slots=counts.map((_,t)=>flat.filter(s=>s.turn===t));
  if(!fillPlan(m,{},false))throw Error('No valid schedule');
  return true;
@@ -277,9 +294,9 @@ function rewardFor(id){const [name,ko,icon,desc,descKo]=REWARDS[id];return {id,n
 function summary(m){
  const a=m.ratings||[],players=Array.from({length:m.config.players},(_,i)=>{const rows=a.filter(x=>x.owner===i+1);return {owner:i+1,count:rows.length,score:rows.length?sum(rows.map(r=>r.value))/rows.length:0,stars:rows.length?sum(rows.map(r=>r.stars))/rows.length:0,heroes:m.heroes.filter(h=>h.owner===i+1).map(h=>h.id)};});
  const played=players.filter(p=>p.count),mean=played.length?sum(played.map(p=>p.score))/played.length:0,best=Math.max(0,...played.map(p=>p.score));
- const fast=m.fastTurns||m.slots.length;const rating=m.phase!=='win'?0:m.partyHP===100&&m.totalTurns<=fast?5:m.partyHP>=80&&m.totalTurns<=fast*2?4:m.partyHP>=60&&m.totalTurns<=fast*3?3:m.partyHP>=30&&m.totalTurns<=fast*4?2:1;
- return {players,mean,stars:rating,fastTurns:fast,mvp:played.filter(p=>best-p.score<.015).map(p=>p.owner)};
+ const fastRounds=m.fastRounds||fastRoundLimit(byMonster[m.enemyId],m.config.difficulty),fast=m.fastTurns||m.slots.length*fastRounds;const rating=m.phase!=='win'?0:m.partyHP===100&&m.round<=fastRounds?5:m.partyHP>=80&&m.round<=fastRounds+1?4:m.partyHP>=60&&m.round<=fastRounds+2?3:m.partyHP>=30&&m.round<=fastRounds+3?2:1;
+ return {players,mean,stars:rating,fastTurns:fast,fastRounds,mvp:played.filter(p=>best-p.score<.015).map(p=>p.owner)};
 }
 function path(length,rng=Math.random){const ordinary=shuffle(MONSTERS.filter(x=>!x.boss).map(x=>x.id),rng);return [...ordinary.slice(0,length==='long'?4:length==='normal'?2:1),'dragon'];}
-return {CLASSES,ACTIONS,MONSTERS,byClass,byMonster,difficultyLevels,partyBounds,owners,heroesFrom,availableDeck,hpFor,validateConfig,start,newRound,allSlots,assignedHeroes,fromSlot,validAssignment,fillPlan,place,autofill,begin,current,performance,playerStars,trialScore,personalDifficulty,updateAdaptive,resolve,advance,stage,path,isAttack,isDamage,roleFit,recommendations,nextMini,rewardFor,summary};
+return {CLASSES,ACTIONS,MONSTERS,byClass,byMonster,difficultyLevels,partyBounds,owners,heroesFrom,availableDeck,hpFor,damageBudget,fastRoundLimit,validateConfig,start,newRound,allSlots,assignedHeroes,fromSlot,validAssignment,fillPlan,place,autofill,begin,current,performance,playerStars,trialScore,personalDifficulty,updateAdaptive,resolve,advance,stage,path,isAttack,isDamage,roleFit,recommendations,nextMini,rewardFor,summary};
 });
