@@ -5,9 +5,12 @@ for(let n=2;n<=10;n++)for(const party of C.partyBounds(n).choices){
  assert.equal(E.moveInfo(s).to.id,'hall');assert.equal(E.moveInfo(s,true).type,'wall');
  E.travel(s,'hall',1);assert.equal(E.moveInfo(s).type,'locked');assert(!E.unlock(s,'blue'));
  E.travel(s,'key',0);assert(E.visitObject(s,'key'));assert(!E.visitObject(s,'key'));assert(E.unlock(s,'blue'));
- E.travel(s,'hall',1);assert.equal(E.moveInfo(s).type,'move');E.travel(s,'gate',1);
- // Gate can be revisited but does not unlock portal yet.
- assert(!E.canPortal(s));for(const r of E.rooms)E.travel(s,r.id,0);assert(E.canPortal(s));assert.equal(s.visited.length,E.rooms.length);E.travel(s,'entry');assert(E.canPortal(s));
+ E.travel(s,'hall',1);assert.equal(E.moveInfo(s).type,'move');
+ // The eight rooms before the locked door are the only completion requirement.
+ assert(!E.canPortal(s));assert(!E.canContinue(s));for(const r of E.completionRooms)E.travel(s,r.id,0);assert(E.canPortal(s));assert.equal(E.explorationCount(s),8);assert(!s.visited.includes('gate'));assert(E.returnToDoor(s));assert.equal(s.room,'hall');assert.equal(s.facing,1);assert(E.canPortal(s));
+ E.travel(s,'gate',1);assert(E.canContinue(s));assert.equal(E.explorationCount(s),8);assert.equal(s.visited.length,9);
+ E.travel(s,'entry');assert(!E.canContinue(s));assert(E.canPortal(s));
+ const fresh=E.newState(cfg,h);E.travel(fresh,'gate',1);assert(!E.canContinue(fresh));assert(!E.canPortal(fresh));assert.equal(E.explorationCount(fresh),1);E.completeMap(fresh);assert(E.canPortal(fresh));assert(E.returnToDoor(fresh));assert(!E.canContinue(fresh));
  E.travel(s,'hearth');s.hp=40;assert(E.visitObject(s,'campfire'));assert.equal(s.hp,70);assert(!E.visitObject(s,'campfire'));assert.equal(s.hp,70);
  E.travel(s,'archive');assert(E.visitObject(s,'note'));assert.equal(s.notes.length,1);assert(!E.visitObject(s,'note'));
  const first=s.navigator;for(let k=0;k<n;k++)E.nextNavigator(s);assert.equal(s.navigator,first);assert(s.heroes.some(h=>h.owner===s.navigator&&h.id===s.navigatorHero));
