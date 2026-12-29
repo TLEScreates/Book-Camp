@@ -49,3 +49,38 @@ for(const e of C.MONSTERS){
  console.log(e.id,'perfect four-player trials',wins+'/100','turns',Math.min(...turns)+'–'+Math.max(...turns),'avg',(turns.reduce((a,b)=>a+b)/turns.length).toFixed(1),'HP',C.hpFor(e,ids4.map(id=>({id})),'medium'));
 }
 console.log('HP progression and first-round damage floor checked over',profileCount,'class/difficulty profiles.');
+
+// Zero stars must have exactly the same combat effect as leaving a slot empty,
+// including existing shields, damage-over-time, buffs, and debuffs.
+const idle={score:0,complete:false,errors:0,elapsed:8000,par:5000,hits:0,goal:5};
+assert.equal(C.playerStars(idle),0);assert.equal(C.performance(idle).factor,0);
+assert.equal(C.performance(0.1).factor,.25);assert.equal(C.performance(.65).factor,.75);assert.equal(C.performance(1).factor,1);
+const effectKinds=['damage','arrow','magic','enemy-poison','block','shield','heal','cure','interrupt','weaken','inspire'];
+function isolated(id,type,monster='zombie'){
+ const ids=[id,...C.CLASSES.map(c=>c.id).filter(c=>c!==id&&c!=='barbarian').slice(0,2),'barbarian'].filter((c,i,a)=>a.indexOf(c)===i);
+ if(ids.length<4)ids.push('wizard');
+ const m=C.start({players:4,party:4,difficulty:'medium',encounter:monster},ids,monster,rng(44));
+ m.partyHP=65;m.enemyHP=Math.round(m.enemyMax/2);m.shield=5;
+ m.partyPoison={amount:3,left:2};m.enemyPoison={amount:2,left:2};
+ m.weaken={factor:.4,left:2};m.enrage={factor:.2,left:2};m.charge=.55;m.bardBoost=.5;
+ m.slots=[[{id:'0-0',turn:0,index:0,type,power:8}]];m.assign={'0-0':id};m.phase='ready';
+ return m;
+}
+const state=m=>[m.partyHP,m.enemyHP,m.shield,m.partyPoison,m.enemyPoison,m.weaken,m.enrage,m.charge,m.bardBoost];
+let zeroCases=0;
+for(const c of C.CLASSES)for(const type of Object.keys(C.ACTIONS))for(const monster of ['zombie','dragon']){
+ const m=isolated(c.id,type,monster),empty=JSON.parse(JSON.stringify(m));empty.assign={};
+ C.resolve(m,{[c.id]:idle});C.resolve(empty,{});
+ assert.deepEqual(state(m),state(empty),c.id+' '+type+' '+monster+' changed state with no stars');
+ const rating=m.ratings[0];assert.equal(rating.stars,0);assert.equal(rating.value,0);assert.equal(rating.failed,true);assert.equal(rating.executed,false);assert.equal(C.summary(m).mvp.length,0);
+ assert(!m.last.events.some(e=>e.hero===c.id&&effectKinds.includes(e.kind)),c.id+' performed an ability despite zero stars');
+ assert(m.acted.includes(c.id),'Failed attempt still consumes the hero’s turn');
+ zeroCases++;
+}
+// Reproduce the classroom report: two students succeed while the Barbarian does nothing.
+const mixed=C.start({players:4,party:4,difficulty:'medium',encounter:'zombie'},['knight','barbarian','paladin','cleric'],'zombie',rng(17));
+mixed.slots=[[{id:'0-0',turn:0,index:0,type:'attack',power:8},{id:'0-1',turn:0,index:1,type:'weak',power:0},{id:'0-2',turn:0,index:2,type:'attack',power:8}]];
+mixed.assign={'0-0':'knight','0-1':'barbarian','0-2':'paladin'};mixed.phase='ready';let enemyBefore=mixed.enemyHP;
+C.resolve(mixed,{knight:1,barbarian:idle,paladin:1});
+assert.equal(mixed.enemyHP,enemyBefore);assert(mixed.last.events.some(e=>e.kind==='block'&&e.amount>0));assert(mixed.last.events.some(e=>e.kind==='shield'&&e.amount>0));assert(!mixed.last.events.some(e=>e.kind==='damage'&&e.hero==='barbarian'));
+console.log('Zero-star combat regression:',zeroCases,'class/action/encounter combinations, mixed success and idle player passed.');

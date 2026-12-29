@@ -139,3 +139,94 @@
 @media(max-height:750px){.mini-head img{height:39px}.mini-head{min-height:42px}.mini h2{font-size:clamp(15px,1.3vw,23px)}.mini-instruction{font-size:clamp(11px,.95vw,16px)}}
 @font-face{font-family:CampCanvas;src:url('../../../assets/dragon-dungeon/minis/camp-canvas.woff?v=20261229-5') format('woff');font-weight:700;font-display:swap}
 .mini h2 .ko,.mini-instruction .ko,.mini-head .ko{font-family:CampCanvas,"Malgun Gothic",system-ui,sans-serif}
+
+/* Response-first combat cards: keep the action colour even after placement.
+   The gold pulse is only a warning, never a second action category. */
+.plan-workspace{grid-template-columns:minmax(0,19fr) minmax(0,81fr)}
+.plan-workspace.wide-plan{grid-template-columns:minmax(0,1fr)}
+.wide-plan .plan-monster{display:none}
+.plan-title h2{font-size:1.15em}
+.screen .slot{
+  container-type:inline-size;
+  background:color-mix(in srgb,var(--action) 13%,#fffaf0);
+  border:2px solid var(--action);border-left-width:5px;
+  padding:.28em .38em;gap:.12em;justify-content:flex-start;
+  color:#231e1a;line-height:1.1
+}
+.slot-top{flex:none;gap:.30em}
+.slot-top .sym,.current-intent .sym{
+  display:inline-grid;place-items:center;
+  background:var(--action);color:white;border-radius:3px;
+  flex:none;width:1.45em;height:1.45em;font-size:1.25em;line-height:1
+}
+.slot-top .intent-title,.current-intent .intent-title{
+  font-family:system-ui,sans-serif;display:block;color:var(--action);
+  font-size:clamp(12px,6.3cqi,23px);font-weight:950;line-height:1.04
+}
+.intent-title .ko{display:inline;margin-left:.3em;font-size:.75em;color:inherit}
+.monster-description{display:block;flex:none;font-weight:760;line-height:1.12;font-size:clamp(11px,4.7cqi,20px)}
+.monster-description .ko{display:block;font-size:.84em;line-height:1.14;color:#383331;margin-top:.1em}
+.action-metric{display:block;flex:none;color:var(--action);font-weight:850;line-height:1.08;font-size:clamp(10px,4.3cqi,17px)}
+.action-metric .ko{display:inline;color:inherit;font-size:.8em;margin-left:.38em;font-weight:700}
+.slot .placeholder{min-height:0;flex:1;font-size:1em}
+.slot-tip{font-size:clamp(10px,4.2cqi,16px);gap:.18em;line-height:1.1;overflow:hidden}
+.slot-tip img{height:100%;max-width:22%;object-fit:contain;border-bottom:2px solid var(--hero-role);min-width:0}
+.slot-tip>span{font-weight:820;min-width:0}
+.slot-tip small{font-size:.82em;font-weight:700;color:#383331}
+.slot-hero{margin-top:.12em;padding:.10em .25em;border:2px solid var(--hero-role);border-radius:3px;background:color-mix(in srgb,var(--hero-role) 10%,#fffaf0);font-size:clamp(10px,4.7cqi,18px);flex:1}
+.slot-hero img{max-width:36%}
+.slot-hero small{font-size:.8em}
+.placed-check{margin-left:auto;color:var(--hero-role);font-weight:900}
+.screen .slot.is-assigned{border-color:var(--action);background:color-mix(in srgb,var(--action) 13%,#fffaf0)}
+.screen .slot.suggest{background:color-mix(in srgb,var(--action) 13%,#fffaf0);outline:2px solid #fff4b4;outline-offset:1px;box-shadow:inset 0 0 0 2px var(--action),0 0 8px #fff4b49c}
+.warning-icon{flex:none;margin-left:auto;background:#e6ad45;color:#39240d;font-weight:950;border:1px solid #986220;line-height:1;display:grid;place-items:center;border-radius:50%;height:1.25em;width:1.25em;font-size:.95em}
+.heavy-warning{animation:danger-pulse 1.65s ease-in-out infinite}
+@keyframes danger-pulse{0%,100%{box-shadow:inset 0 0 0 2px #e8ae4b,0 0 0 1px #e8ae4b99}50%{box-shadow:inset 0 0 0 4px #ffda83,0 0 6px 2px #f8bd57bc}}
+.timeline.many .slot-top strong,.boss-timeline.many .slot-top strong{font-size:clamp(10px,6.3cqi,20px)}
+.boss-timeline .turncol .slot{justify-content:flex-start}
+.boss-timeline .slot-tip,.boss-timeline .slot-hero{max-height:none}
+.screen .owner[style*="--role"]{border:2px solid var(--role);background:color-mix(in srgb,var(--role) 15%,#fff1d5)}
+.screen .owner.active{outline:2px solid #f2d27d;outline-offset:1px}
+.screen .character.chosen{background:color-mix(in srgb,var(--role) 20%,#f9eccf);box-shadow:inset 0 0 0 2px var(--role)}
+.character .ability{color:var(--role)}
+.screen .tray-hero.placed{background:color-mix(in srgb,var(--role) 18%,#f5e7c8);opacity:.75;border-color:var(--role)}
+.tray-hero strong .ko{display:block;font-size:.75em}
+.icons span{position:relative;display:inline-grid;place-items:center;min-width:1.35em;line-height:1.15;color:white}
+.icons sup{font-size:.6em;color:#ffe3a4;position:absolute;top:-.25em;right:-.12em;font-weight:950}
+.current-slots{height:clamp(100px,16vh,164px)}
+.current-slot{container-type:inline-size;background:color-mix(in srgb,var(--action) 13%,#fffaf0);color:#2e261e;padding:.25em .45em}
+.current-slot .slot-avatar{max-width:23%;border-bottom:3px solid var(--hero-role)}
+.current-slot .content{gap:.15em}
+.current-intent{display:flex;align-items:center;gap:.3em}
+.current-intent .intent-title{font-size:clamp(13px,3.6cqi,24px)}
+.current-slot .monster-description{font-size:clamp(11px,3.25cqi,20px)}
+.current-slot .monster-description .ko{display:inline;margin-left:.35em}
+.current-slot .action-metric{font-size:clamp(10px,2.9cqi,17px)}
+.current-slot .content .current-hero{font-size:clamp(10px,2.9cqi,17px);border-left:3px solid var(--hero-role,var(--action));padding-left:.35em;line-height:1.1}
+.current-slot .current-hero .ko{font-size:.78em}
+.log-row{border-left:3px solid var(--role,#b99867)}
+.log-row strong .ko{display:inline;font-size:.8em;margin-left:.2em}
+.action-legend .legend-item{background:color-mix(in srgb,var(--action) 11%,#fff4df);border-color:var(--action)}
+.action-legend .intent-title{color:var(--action)}
+.action-legend .monster-description{font-size:.92em;margin-top:.16em}
+.action-legend .monster-description .ko{display:inline;margin-left:.35em}
+.action-legend .big-symbol{position:relative}
+.big-symbol sup{position:absolute;top:0;right:0;font-size:.5em;color:#ffe09a}
+.tutorial-heroes>div{border-color:var(--role,#b28d5d)}
+.tutorial-slot .monster-description{text-align:center;font-size:.83em;margin:.25em 0}
+.tutorial-slot>strong{color:var(--action)}
+@media(max-height:800px){
+ .screen .slot{padding:.18em .24em;gap:.07em}
+ .slot-top .sym{font-size:1em}
+ .slot-top .intent-title{font-size:clamp(11px,5.6cqi,19px)}
+ .monster-description{font-size:clamp(10px,4.25cqi,16px)}
+ .action-metric{font-size:clamp(9px,3.7cqi,14px)}
+ .slot-tip{font-size:clamp(9px,3.8cqi,13px)}
+ .current-slots{height:clamp(90px,16vh,130px)}
+ .hero-tray{height:clamp(75px,14vh,125px)}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .plan-workspace{grid-template-columns:1fr}
+ .plan-workspace.wide-plan{grid-template-rows:1fr}
+}
+@media(prefers-reduced-motion:reduce){.heavy-warning{animation:none;box-shadow:inset 0 0 0 3px #f8bf57}}

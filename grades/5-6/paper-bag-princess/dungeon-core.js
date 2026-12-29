@@ -2,30 +2,34 @@
    No DOM, sounds, elapsed time or external dependencies. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.DungeonCore=api;})(typeof globalThis==='object'?globalThis:this,()=>{
 'use strict';
+// Player-facing role colours: one palette for hero cards and action prompts.
+const ROLE_COLORS=Object.freeze({attack:'#b83b43',defend:'#2869ad',interrupt:'#b45d16',precision:'#7544a6',support:'#28784e'});
 const CLASSES=[
- {id:'knight',name:'Knight',ko:'기사',race:'Dwarf',raceKo:'드워프',role:'defend',color:'#5091ce',ability:'Block',abilityKo:'방어',desc:'Block attacks.',descKo:'공격을 막아요.',study:'Following instructions'},
- {id:'barbarian',name:'Barbarian',ko:'전사',race:'Orc',raceKo:'오크',role:'damage',color:'#dc7759',ability:'Heavy hit',abilityKo:'강한 공격',desc:'Hit very hard.',descKo:'강하게 공격해요.',study:'Word matching',power:16},
- {id:'archer',name:'Archer',ko:'궁수',race:'Wood Elf',raceKo:'숲 엘프',role:'damage',color:'#69af79',ability:'Arrow shot',abilityKo:'화살 공격',desc:'Hit a dodging monster.',descKo:'피하는 몬스터도 맞혀요.',study:'Observation',power:13},
- {id:'wizard',name:'Wizard',ko:'마법사',race:'Gnome',raceKo:'노움',role:'damage',color:'#b792ec',ability:'Magic blast',abilityKo:'마법 공격',desc:'Magic hits through armor and dodges.',descKo:'마법은 갑옷과 회피를 무시해요.',study:'Reading comprehension',power:14},
- {id:'rogue',name:'Rogue',ko:'도적',race:'Goblin',raceKo:'고블린',role:'interrupt',color:'#4ab5b3',ability:'Interrupt',abilityKo:'방해',desc:'Stop the monster’s move.',descKo:'몬스터의 행동을 막아요.',study:'Spelling'},
- {id:'cleric',name:'Cleric',ko:'성직자',race:'Human',raceKo:'인간',role:'heal',color:'#eadfa1',ability:'Heal',abilityKo:'회복',desc:'Heal the party and remove poison.',descKo:'파티를 회복하고 독을 없애요.',study:'Sentence completion'},
- {id:'paladin',name:'Paladin',ko:'성기사',race:'Dragonborn',raceKo:'용족',role:'shield',color:'#e2b65b',ability:'Shield',abilityKo:'보호막',desc:'Give the party a shield.',descKo:'파티에 보호막을 만들어요.',study:'Vocabulary'},
- {id:'druid',name:'Druid',ko:'드루이드',race:'Treant',raceKo:'나무 정령',role:'weaken',color:'#87b96d',ability:'Weaken',abilityKo:'약화',desc:'Make the next 3 attacks weaker.',descKo:'다음 공격 3번을 약하게 해요.',study:'Memory'},
- {id:'bard',name:'Bard',ko:'음유시인',race:'Catfolk',raceKo:'고양이족',role:'boost',color:'#dd86ac',ability:'Inspire',abilityKo:'강화',desc:'Make allies hit harder.',descKo:'아군 공격을 강하게 해요.',study:'Listening'},
- {id:'alchemist',name:'Alchemist',ko:'연금술사',race:'Ratfolk',raceKo:'쥐족',role:'damage',color:'#dc9d53',ability:'Poison brew',abilityKo:'독 물약',desc:'Poison the monster for 3 turns.',descKo:'몬스터에게 3턴 동안 독 피해를 줘요.',study:'Patterns',power:15}
+ {id:'knight',name:'Knight',ko:'기사',race:'Dwarf',raceKo:'드워프',role:'defend',color:ROLE_COLORS.defend,ability:'Block',abilityKo:'방어',desc:'Block attacks.',descKo:'공격을 막아요.',study:'Following instructions'},
+ {id:'barbarian',name:'Barbarian',ko:'전사',race:'Orc',raceKo:'오크',role:'damage',color:ROLE_COLORS.attack,ability:'Heavy hit',abilityKo:'강한 공격',desc:'Hit very hard.',descKo:'강하게 공격해요.',study:'Word matching',power:16},
+ {id:'archer',name:'Archer',ko:'궁수',race:'Wood Elf',raceKo:'숲 엘프',role:'damage',color:ROLE_COLORS.precision,ability:'Arrow shot',abilityKo:'화살 공격',desc:'Hit a dodging monster.',descKo:'피하는 몬스터도 맞혀요.',study:'Observation',power:13},
+ {id:'wizard',name:'Wizard',ko:'마법사',race:'Gnome',raceKo:'노움',role:'damage',color:ROLE_COLORS.precision,ability:'Magic blast',abilityKo:'마법 공격',desc:'Magic hits through armor and dodges.',descKo:'마법은 갑옷과 회피를 무시해요.',study:'Reading comprehension',power:14},
+ {id:'rogue',name:'Rogue',ko:'도적',race:'Goblin',raceKo:'고블린',role:'interrupt',color:ROLE_COLORS.interrupt,ability:'Interrupt',abilityKo:'방해',desc:'Stop the monster’s move.',descKo:'몬스터의 행동을 막아요.',study:'Spelling'},
+ {id:'cleric',name:'Cleric',ko:'성직자',race:'Human',raceKo:'인간',role:'heal',color:ROLE_COLORS.support,ability:'Heal',abilityKo:'회복',desc:'Heal the party and remove poison.',descKo:'파티를 회복하고 독을 없애요.',study:'Sentence completion'},
+ {id:'paladin',name:'Paladin',ko:'성기사',race:'Dragonborn',raceKo:'용족',role:'shield',color:ROLE_COLORS.defend,ability:'Shield',abilityKo:'보호막',desc:'Give the party a shield.',descKo:'파티에 보호막을 만들어요.',study:'Vocabulary'},
+ {id:'druid',name:'Druid',ko:'드루이드',race:'Treant',raceKo:'나무 정령',role:'weaken',color:ROLE_COLORS.support,ability:'Weaken',abilityKo:'약화',desc:'Make the next 3 attacks weaker.',descKo:'다음 공격 3번을 약하게 해요.',study:'Memory'},
+ {id:'bard',name:'Bard',ko:'음유시인',race:'Catfolk',raceKo:'고양이족',role:'boost',color:ROLE_COLORS.support,ability:'Inspire',abilityKo:'강화',desc:'Make allies hit harder.',descKo:'아군 공격을 강하게 해요.',study:'Listening'},
+ {id:'alchemist',name:'Alchemist',ko:'연금술사',race:'Ratfolk',raceKo:'쥐족',role:'damage',color:ROLE_COLORS.attack,ability:'Poison brew',abilityKo:'독 물약',desc:'Poison the monster for 3 turns.',descKo:'몬스터에게 3턴 동안 독 피해를 줘요.',study:'Patterns',power:15}
 ];
 const byClass=Object.fromEntries(CLASSES.map(x=>[x.id,x]));
+// Names describe the monster for the DM; intent, icon and colour describe
+// the player's recommended response. These are display metadata, not rules.
 const ACTIONS={
- attack:{name:'Strike',ko:'공격',icon:'sword',color:'#c64e43',intent:'DEFEND',intentKo:'방어',desc:'Monster hits you.',descKo:'몬스터가 공격해요.'},
- heavy:{name:'Big hit',ko:'강한 공격',icon:'heavy',color:'#db8635',intent:'DEFEND',intentKo:'방어',desc:'A strong attack!',descKo:'강한 공격이에요!'},
- weak:{name:'Open target',ko:'약점',icon:'target',color:'#398a56',intent:'ATTACK',intentKo:'공격',desc:'Hit the monster now!',descKo:'지금 몬스터를 공격해요!'},
- heal:{name:'Healing',ko:'회복',icon:'heart',color:'#5889a5',intent:'STOP',intentKo:'방해',desc:'Stop its healing.',descKo:'몬스터의 회복을 막아요.',requires:'rogue'},
- armour:{name:'Armour',ko:'갑옷',icon:'shield',color:'#7975ad',intent:'MAGIC',intentKo:'마법',desc:'Magic goes through armour.',descKo:'마법으로 갑옷을 뚫어요.',requires:'wizard'},
- poison:{name:'Poison',ko:'독',icon:'drop',color:'#7f9d45',intent:'CURE',intentKo:'치료',desc:'Block or heal the poison.',descKo:'독을 막거나 치료해요.',requires:'cleric'},
- enrage:{name:'Angry',ko:'분노',icon:'flame',color:'#cc6543',intent:'WEAKEN',intentKo:'약화',desc:'Make its attacks weaker.',descKo:'몬스터의 공격을 약하게 해요.',requires:'druid'},
- charge:{name:'Charging',ko:'충전',icon:'spark',color:'#9f6cc2',intent:'STOP',intentKo:'방해',desc:'Stop its big move.',descKo:'강한 공격 준비를 막아요.',requires:'rogue'},
- dodge:{name:'Dodging',ko:'회피',icon:'wind',color:'#479f9f',intent:'AIM',intentKo:'조준',desc:'Arrows and magic can hit.',descKo:'화살과 마법은 맞힐 수 있어요.',requiresAny:['archer','wizard']},
- rest:{name:'Resting',ko:'휴식',icon:'moon',color:'#b08c58',intent:'SUPPORT',intentKo:'지원',desc:'Safe time to heal or hit.',descKo:'안전하게 회복하거나 공격해요.'}
+ attack:{name:'Strike',ko:'공격',icon:'shield',color:ROLE_COLORS.defend,intent:'DEFEND',intentKo:'방어',desc:'The monster will attack.',descKo:'몬스터가 공격해요.',advice:'Block, shield or stop the hit.',adviceKo:'공격을 막거나 보호막을 만들어요.',heroes:['knight','paladin','rogue','druid']},
+ heavy:{name:'Big hit',ko:'강한 공격',icon:'shield',color:ROLE_COLORS.defend,intent:'DEFEND',intentKo:'방어',desc:'The monster will hit hard!',descKo:'몬스터가 강하게 공격해요!',advice:'Block, shield or interrupt the big hit.',adviceKo:'강한 공격을 막거나 방해해요.',heroes:['knight','paladin','rogue','druid'],warning:true},
+ weak:{name:'Open target',ko:'약점',icon:'sword',color:ROLE_COLORS.attack,intent:'ATTACK',intentKo:'공격',desc:'The monster is vulnerable.',descKo:'몬스터가 약해졌어요.',advice:'Attack for 35% extra damage.',adviceKo:'공격 피해가 35% 증가해요.',heroes:['barbarian','alchemist','wizard','archer']},
+ heal:{name:'Healing',ko:'회복',icon:'stop',color:ROLE_COLORS.interrupt,intent:'INTERRUPT',intentKo:'방해',desc:'The monster will heal.',descKo:'몬스터가 체력을 회복해요.',advice:'Interrupt its healing.',adviceKo:'몬스터의 회복을 막아요.',heroes:['rogue'],requires:'rogue'},
+ armour:{name:'Armour',ko:'갑옷',icon:'magic',color:ROLE_COLORS.precision,intent:'MAGIC',intentKo:'마법',desc:'The monster has armour.',descKo:'몬스터가 갑옷을 입었어요.',advice:'Magic goes through armour.',adviceKo:'마법은 갑옷을 무시해요.',heroes:['wizard'],requires:'wizard'},
+ poison:{name:'Poison',ko:'독',icon:'support',color:ROLE_COLORS.support,intent:'SUPPORT',intentKo:'지원',desc:'The monster will use poison.',descKo:'몬스터가 독 공격을 해요.',advice:'Heal the poison or prevent the hit.',adviceKo:'독을 치료하거나 공격을 막아요.',heroes:['cleric','knight','rogue'],requires:'cleric'},
+ enrage:{name:'Angry',ko:'분노',icon:'support',color:ROLE_COLORS.support,intent:'SUPPORT',intentKo:'지원',desc:'The monster will get angry.',descKo:'몬스터가 화를 내요.',advice:'Weaken its attacks or stop the move.',adviceKo:'공격을 약하게 하거나 행동을 막아요.',heroes:['druid','rogue'],requires:'druid'},
+ charge:{name:'Charging',ko:'충전',icon:'stop',color:ROLE_COLORS.interrupt,intent:'INTERRUPT',intentKo:'방해',desc:'The monster will power up.',descKo:'몬스터가 힘을 모아요.',advice:'Stop its power-up.',adviceKo:'힘을 모으지 못하게 막아요.',heroes:['rogue'],requires:'rogue'},
+ dodge:{name:'Dodging',ko:'회피',icon:'magic',color:ROLE_COLORS.precision,intent:'PRECISION',intentKo:'정밀 공격',desc:'The monster will dodge.',descKo:'몬스터가 공격을 피하려 해요.',advice:'Arrows, magic or poison can hit.',adviceKo:'화살, 마법, 독은 맞힐 수 있어요.',heroes:['archer','wizard','alchemist'],requiresAny:['archer','wizard']},
+ rest:{name:'Resting',ko:'휴식',icon:'sword',color:ROLE_COLORS.attack,intent:'ATTACK',intentKo:'공격',desc:'The monster is resting.',descKo:'몬스터가 쉬고 있어요.',advice:'A safe chance to hit. No monster action.',adviceKo:'몬스터가 행동하지 않아요. 공격할 기회예요.',heroes:['barbarian','alchemist','wizard','archer']}
 };
 const MONSTERS=[
  {id:'zombie',name:'Zombie',ko:'좀비',title:'The Forgotten Guard',zone:'catacombs',deck:['attack','attack','weak','weak','rest','attack','poison'],hp:1.08,weight:.78},
@@ -180,7 +184,7 @@ function playerStars(v){
  if(detail&&detail.complete&&detail.errors===0&&Number.isFinite(detail.elapsed)&&detail.elapsed<=detail.par&&detail.hits===detail.goal&&detail.goal>0)return 5;
  return n>=.90?4:n>=.75?3:n>=.50?2:n>0?1:0;
 }
-function performance(value){const score=trialScore(value),stars=playerStars(value);return {...(score>=.85?{name:'Excellent',ko:'훌륭해요',factor:1}:score>=.48?{name:'Good',ko:'좋아요',factor:.75}:{name:'Keep going',ko:'힘내요',factor:.25}),stars};}
+function performance(value){const score=trialScore(value),stars=playerStars(value);return {...(stars===0?{name:'No action',ko:'행동 없음',factor:0}:score>=.85?{name:'Excellent',ko:'훌륭해요',factor:1}:score>=.48?{name:'Good',ko:'좋아요',factor:.75}:{name:'Keep going',ko:'힘내요',factor:.25}),stars};}
 function personalDifficulty(m,h){return difficultyLevels[m.adaptive[h.owner]?.level??difficultyLevels.indexOf(m.config.difficulty)]||'easy';}
 function updateAdaptive(m,h,score){
  if(!m.config.adaptive)return;const a=m.adaptive[h.owner]||(m.adaptive[h.owner]={level:difficultyLevels.indexOf(m.config.difficulty),streak:0});
@@ -203,14 +207,14 @@ function resolve(m,scores={}){
  };
  let boost=1;
  const bard=slots.find(s=>s.hero?.id==='bard');
- if(bard){const p=performance(scores.bard??0);if(boss)m.bardBoost=.50*p.factor;else boost+=.50*p.factor;add('inspire',Math.round(.50*p.factor*100),bard.hero,bard,{quality:p.name});}
+ if(bard){const p=performance(scores.bard??0);if(p.factor>0){if(boss)m.bardBoost=.50*p.factor;else boost+=.50*p.factor;add('inspire',Math.round(.50*p.factor*100),bard.hero,bard,{quality:p.name});}}
  for(const s of slots){
    if(m.partyHP<=0&&!boss||m.enemyHP<=0)break;
    const h=s.hero,c=h?byClass[h.id]:null,score=h?trialScore(scores[h.id]):0,quality=h?performance(scores[h.id]):null,f=quality?.factor||0;
-   if(h){if(!m.acted.includes(h.id))m.acted.push(h.id);if(!m.roundActed)m.roundActed=[];if(!m.roundActed.includes(h.id))m.roundActed.push(h.id);m.allActed=m.acted.length===m.heroes.length;updateAdaptive(m,h,score);add('hero',0,h,s,{quality:quality.name,score,ability:c.ability});}
+   if(h){if(!m.acted.includes(h.id))m.acted.push(h.id);if(!m.roundActed)m.roundActed=[];if(!m.roundActed.includes(h.id))m.roundActed.push(h.id);m.allActed=m.acted.length===m.heroes.length;updateAdaptive(m,h,score);add('hero',0,h,s,{quality:quality.name,score,ability:c.ability,failed:quality.stars===0});}
    // Successful defensive abilities are resolved before that enemy action.
-   if(c?.role==='shield'){const old=m.shield;m.shield=clamp(round(m.shield+18*f),0,35);add('shield',m.shield-old,h,s);}
-   if(c?.role==='weaken'){m.weaken={factor:.45*f,left:3};add('weaken',Math.round(45*f),h,s);}
+   if(f>0&&c?.role==='shield'){const old=m.shield;m.shield=clamp(round(m.shield+18*f),0,35);add('shield',m.shield-old,h,s);}
+   if(f>0&&c?.role==='weaken'){m.weaken={factor:.45*f,left:3};add('weaken',Math.round(45*f),h,s);}
    let cancel=c?.role==='interrupt'&&!['weak','rest','armour','dodge'].includes(s.type)?f:0;
    if(cancel)add('interrupt',Math.round(cancel*100),h,s);
    if(isAttack(s.type)){
@@ -229,11 +233,11 @@ function resolve(m,scores={}){
    else if(s.type==='enrage'&&!m.mortal&&cancel<1){m.enrage={factor:.35*(1-cancel),left:2};add('enrage',Math.round(m.enrage.factor*100),h,s);}
    else if(!isAttack(s.type)){add('window',0,h,s,{action:s.type});}
    // Offensive and restorative effects happen after the action in their slot.
-   if(c?.role==='heal'){
+   if(f>0&&c?.role==='heal'){
     const old=m.partyHP;m.partyHP=clamp(round(m.partyHP+18*f),0,100);add('heal',m.partyHP-old,h,s);
     if(m.partyPoison.left){if(f>=.75)m.partyPoison={amount:0,left:0};else m.partyPoison.left=Math.max(0,m.partyPoison.left-1);add('cure',0,h,s);}
    }
-   if(c?.role==='damage'&&!m.mortal){
+   if(f>0&&c?.role==='damage'&&!m.mortal){
     const multiplier=s.type==='weak'?1.35:s.type==='armour'&&h.id!=='wizard'?.48:s.type==='dodge'&&!['wizard','archer','alchemist'].includes(h.id)?.40:1;
     const amount=c.power*f*multiplier*boost*(boss?1+(m.bardBoost||0):1);if(boss)m.bardBoost=0;
     if(h.id==='alchemist'){const tick=round(amount/3);m.enemyPoison={amount:round(m.enemyPoison.amount+tick),left:Math.max(m.enemyPoison.left,3)};add('enemy-poison',tick,h,s);}
@@ -253,9 +257,9 @@ function resolve(m,scores={}){
  const final=m.enemyHP<=0?'win':m.partyHP<=0?'loss':m.turn>=m.slots.length-1?'round-end':'next';
  m.totalTurns++;
  for(const s of slots.filter(x=>x.hero)){
-  const h=s.hero,score=trialScore(scores[h.id]),q=performance(scores[h.id]),executed=events.some(e=>e.kind==='hero'&&e.hero===h.id);
+  const h=s.hero,score=trialScore(scores[h.id]),q=performance(scores[h.id]),attempted=events.some(e=>e.kind==='hero'&&e.hero===h.id),failed=attempted&&q.stars===0,executed=attempted&&!failed;
   const fit=fits[h.id];
-  (m.ratings||(m.ratings=[])).push({round:m.round,turn:m.turn,hero:h.id,owner:h.owner,score,stars:q.stars,trial:typeof scores[h.id]==='object'?{...scores[h.id]}:null,fit,value:.7*score+.2*fit+.1*(q.stars/5),executed,outcomes:events.filter(e=>e.hero===h.id&&!['hero','window','enemy-hit','shield-hit','enemy-heal','charge','enrage','poisoned'].includes(e.kind)).map(e=>({kind:e.kind,amount:e.amount}))});
+  (m.ratings||(m.ratings=[])).push({round:m.round,turn:m.turn,hero:h.id,owner:h.owner,score,stars:q.stars,trial:typeof scores[h.id]==='object'?{...scores[h.id]}:null,fit,value:q.stars===0?0:.7*score+.2*fit+.1*(q.stars/5),executed,failed,outcomes:events.filter(e=>e.hero===h.id&&!['hero','window','enemy-hit','shield-hit','enemy-heal','charge','enrage','poisoned'].includes(e.kind)).map(e=>({kind:e.kind,amount:e.amount}))});
  }
  if(boss&&stage(m)>previousStage&&m.enemyHP>0)add('phase',stage(m)+1,null,null);
  m.phase='result';m.last={events,before,final,turn:m.turn,round:m.round};
@@ -295,8 +299,8 @@ function summary(m){
  const a=m.ratings||[],players=Array.from({length:m.config.players},(_,i)=>{const rows=a.filter(x=>x.owner===i+1);return {owner:i+1,count:rows.length,score:rows.length?sum(rows.map(r=>r.value))/rows.length:0,stars:rows.length?sum(rows.map(r=>r.stars))/rows.length:0,heroes:m.heroes.filter(h=>h.owner===i+1).map(h=>h.id)};});
  const played=players.filter(p=>p.count),mean=played.length?sum(played.map(p=>p.score))/played.length:0,best=Math.max(0,...played.map(p=>p.score));
  const fastRounds=m.fastRounds||fastRoundLimit(byMonster[m.enemyId],m.config.difficulty),fast=m.fastTurns||m.slots.length*fastRounds;const rating=m.phase!=='win'?0:m.partyHP===100&&m.round<=fastRounds?5:m.partyHP>=80&&m.round<=fastRounds+1?4:m.partyHP>=60&&m.round<=fastRounds+2?3:m.partyHP>=30&&m.round<=fastRounds+3?2:1;
- return {players,mean,stars:rating,fastTurns:fast,fastRounds,mvp:played.filter(p=>best-p.score<.015).map(p=>p.owner)};
+ return {players,mean,stars:rating,fastTurns:fast,fastRounds,mvp:played.filter(p=>p.score>0&&best-p.score<.015).map(p=>p.owner)};
 }
 function path(length,rng=Math.random){const ordinary=shuffle(MONSTERS.filter(x=>!x.boss).map(x=>x.id),rng);return [...ordinary.slice(0,length==='long'?4:length==='normal'?2:1),'dragon'];}
-return {CLASSES,ACTIONS,MONSTERS,byClass,byMonster,difficultyLevels,partyBounds,owners,heroesFrom,availableDeck,hpFor,damageBudget,fastRoundLimit,validateConfig,start,newRound,allSlots,assignedHeroes,fromSlot,validAssignment,fillPlan,place,autofill,begin,current,performance,playerStars,trialScore,personalDifficulty,updateAdaptive,resolve,advance,stage,path,isAttack,isDamage,roleFit,recommendations,nextMini,rewardFor,summary};
+return {ROLE_COLORS,CLASSES,ACTIONS,MONSTERS,byClass,byMonster,difficultyLevels,partyBounds,owners,heroesFrom,availableDeck,hpFor,damageBudget,fastRoundLimit,validateConfig,start,newRound,allSlots,assignedHeroes,fromSlot,validAssignment,fillPlan,place,autofill,begin,current,performance,playerStars,trialScore,personalDifficulty,updateAdaptive,resolve,advance,stage,path,isAttack,isDamage,roleFit,recommendations,nextMini,rewardFor,summary};
 });

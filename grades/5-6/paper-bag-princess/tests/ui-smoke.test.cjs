@@ -9,7 +9,7 @@ class El{
 const nodes=new Map(),el=s=>{if(!nodes.has(s))nodes.set(s,new El);return nodes.get(s)},store=new Map();
 const document={querySelector:el,body:new El(),addEventListener(){},hidden:false},window={DungeonCore:C,DungeonMinis:M,addEventListener(){}};
 class Audio{load(){}play(){return Promise.resolve()}pause(){}}
-const source=fs.readFileSync(require.resolve('../dungeon.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.test={dispatch,changeSetting,renderSetup,renderSelect,beginMatch,renderPlan,startTurn,renderMinis,resolveTurn,finishEffects,advance,renderEnd,teacher,tutorial,classInfo,legend,get match(){return match},get cfg(){return cfg},get view(){return view},get minis(){return miniStates},get dm(){return dm},get dmBoards(){return dmBoards},get planLeft(){return planLeft},openDM,exitDM,dmChange,generateDM,renderDM,get phaseTick(){return phaseTick},set tutorialPage(v){tutorialPage=v}};})();');
+const source=fs.readFileSync(require.resolve('../dungeon.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.test={slotHTML,upcoming,currentSlots,suggested,eventTextKo,dispatch,changeSetting,renderSetup,renderSelect,beginMatch,renderPlan,startTurn,renderMinis,resolveTurn,finishEffects,advance,renderEnd,teacher,tutorial,classInfo,legend,get match(){return match},get cfg(){return cfg},get view(){return view},get minis(){return miniStates},get dm(){return dm},get dmBoards(){return dmBoards},get planLeft(){return planLeft},openDM,exitDM,dmChange,generateDM,renderDM,get phaseTick(){return phaseTick},set tutorialPage(v){tutorialPage=v}};})();');
 vm.runInNewContext(source,{document,window,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},location:{search:''},URLSearchParams,Audio,performance:{now:()=>0},requestAnimationFrame(){},clearTimeout(){},setTimeout(){},Math,console});
 const t=window.test,S=()=>el('#screen').innerHTML;
 assert(t);assert(S().includes('파티 준비'));assert(!S().includes('Visual theme'));
@@ -23,6 +23,31 @@ t.dispatch('choose',{});assert(S().includes('공격'));assert(S().includes('드�
 C.CLASSES.slice(0,7).forEach(h=>t.dispatch('hero',{dataset:{id:h.id}}));
 t.classInfo();assert(el('#modal-root').innerHTML.includes('공격을 막아요'));t.dispatch('close-modal',{});
 t.dispatch('start',{});assert(t.view==='plan');assert(S().includes('DEFEND'));assert(S().includes('라운드 계획'));
+// Response-first cards: class identity, instructions and warning state all share
+// one palette, even when optional Korean hints are disabled.
+const roles=C.ROLE_COLORS;
+for(const [id,role] of Object.entries({knight:'defend',paladin:'defend',barbarian:'attack',alchemist:'attack',archer:'precision',wizard:'precision',rogue:'interrupt',cleric:'support',druid:'support',bard:'support'}))assert.equal(C.byClass[id].color,roles[role]);
+const actionRoles={attack:'defend',heavy:'defend',weak:'attack',rest:'attack',heal:'interrupt',charge:'interrupt',armour:'precision',dodge:'precision',poison:'support',enrage:'support'};
+for(const [type,role] of Object.entries(actionRoles)){
+ const a=C.ACTIONS[type],s={type,power:8,id:'test-'+type,turn:0,index:0},html=t.slotHTML(s);
+ assert.equal(a.color,roles[role]);assert(html.includes('--action:'+roles[role]));
+ assert(html.includes(a.intent));assert(html.includes(a.intentKo));assert(html.includes(a.desc));assert(html.includes(a.descKo));
+ assert.equal(html.includes('heavy-warning'),type==='heavy');
+ assert(html.includes('action-metric'));
+ if(type==='heavy'){assert(html.includes('Knight'));assert(html.includes('Paladin'));assert(html.includes('Rogue'));}
+ if(type==='rest'){assert.equal(a.intent,'ATTACK');assert(html.includes('No monster action'));assert(html.includes('몬스터 행동 없음'));assert(t.suggested(s).every(h=>C.isDamage(h.id)));}
+ if(type==='weak')assert(html.includes('+35% damage'));
+ // Placing a hero must leave the action's border colour untouched.
+ t.match.assign[s.id]='knight';const placed=t.slotHTML(s);
+ assert(placed.includes('is-assigned'));assert(placed.includes('--action:'+roles[role]));assert(placed.includes('--hero-role:'+roles.defend));delete t.match.assign[s.id];
+}
+assert.equal(C.ACTIONS.attack.icon,C.ACTIONS.heavy.icon);assert.equal(C.ACTIONS.weak.icon,C.ACTIONS.rest.icon);
+const oldSlots=t.match.slots; t.match.slots=[[{id:'0-0',turn:0,index:0,type:'heavy',power:13},{id:'0-1',turn:0,index:1,type:'rest',power:0}]];
+assert(t.upcoming().includes('heavy-warning'));assert(t.upcoming().includes(C.ACTIONS.heavy.descKo));assert(t.currentSlots().includes('No monster action'));assert(t.currentSlots().includes(C.ACTIONS.heavy.desc));
+t.legend();assert(el('#modal-root').innerHTML.includes(C.ACTIONS.heavy.adviceKo));assert(el('#modal-root').innerHTML.includes('ATTACK'));t.dispatch('close-modal',{});
+t.match.slots=oldSlots;t.tutorialPage=1;t.tutorial();assert(el('#modal-root').innerHTML.includes('red attack, blue defend'));assert(el('#modal-root').innerHTML.includes(C.ACTIONS.attack.descKo));t.dispatch('close-modal',{});
+assert(t.eventTextKo({kind:'enemy-hit',amount:8}).includes('피해 8'));
+
 const before=JSON.stringify(t.match),time=t.planLeft;t.openDM();assert.equal(t.view,'dm');t.dispatch('dm-tab',{dataset:{tab:'monsters'}});assert(t.dm.live);assert.equal(JSON.stringify(t.dm.preview),before);t.dispatch('dm-next-round',{});assert(!t.dm.live);assert.equal(JSON.stringify(t.match),before);t.dispatch('dm-sim',{});assert.equal(t.dm.sim.length,2);assert(S().includes('65% score'));assert.equal(JSON.stringify(t.match),before);assert.equal(t.planLeft,time);t.exitDM();assert.equal(t.view,'plan');assert.equal(JSON.stringify(t.match),before);
 t.dispatch('fill',{});assert.equal(C.assignedHeroes(t.match).length,7);t.dispatch('begin-round',{});assert(t.view==='battle');assert(S().includes('Battle log'));
 if(C.current(t.match).some(s=>s.hero)){t.dispatch('start-turn',{});assert(t.view==='mini');assert(S().includes('canvas'));t.minis.forEach(o=>{M.draw(ctx,o.mini,'paper');});const miniRef=t.minis;const savedMatch=JSON.stringify(t.match);t.openDM();t.dispatch('dm-play',{});assert.equal(t.view,'dm-trial');assert.notEqual(t.dmBoards,miniRef);t.exitDM();assert.equal(t.view,'mini');assert.equal(t.minis,miniRef);assert.equal(JSON.stringify(t.match),savedMatch);t.resolveTurn(Object.fromEntries(t.minis.map(o=>[o.hero.id,1])));}else t.dispatch('start-turn',{});
