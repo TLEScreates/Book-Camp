@@ -1,53 +1,42 @@
 const assert=require('node:assert/strict'),E=require('../exploration-core.js'),C=require('../dungeon-core.js');
-for(let n=2;n<=10;n++)for(const party of C.partyBounds(n).choices){
- const h=C.heroesFrom(C.CLASSES.slice(0,party).map(h=>h.id),n),cfg={players:n,party,difficulty:'medium',campfires:'standard'},s=E.newState(cfg,h);E.applyLayout(s,['spider'],null);
- assert(E.valid(s));assert.equal(E.canPortal(s),false);
- assert.equal(E.moveInfo(s).to.id,'hall');assert.equal(E.moveInfo(s,true).type,'wall');
- E.travel(s,'hall',1);assert.equal(E.moveInfo(s).type,'locked');assert(!E.unlock(s,'blue'));
- E.travel(s,'key',0);assert(E.visitObject(s,'key'));assert(!E.visitObject(s,'key'));assert(E.unlock(s,'blue'));
- E.travel(s,'hall',1);assert.equal(E.moveInfo(s).type,'move');
- // The eight rooms before the locked door are the only completion requirement.
- assert(!E.canPortal(s));assert(!E.canContinue(s));for(const r of E.completionRooms)E.travel(s,r.id,0);assert(E.canPortal(s));assert.equal(E.explorationCount(s),8);assert(!s.visited.includes('gate'));assert(E.returnToDoor(s));assert.equal(s.room,'hall');assert.equal(s.facing,1);assert(E.canPortal(s));
- E.travel(s,'gate',1);assert(E.canContinue(s));assert.equal(E.explorationCount(s),8);assert.equal(s.visited.length,9);
- E.travel(s,'entry');assert(!E.canContinue(s));assert(E.canPortal(s));
- const fresh=E.newState(cfg,h);E.travel(fresh,'gate',1);assert(!E.canContinue(fresh));assert(!E.canPortal(fresh));assert.equal(E.explorationCount(fresh),1);E.completeMap(fresh);assert(E.canPortal(fresh));assert(E.returnToDoor(fresh));assert(!E.canContinue(fresh));
- E.travel(s,'hearth');s.hp=40;assert(E.visitObject(s,'campfire'));assert.equal(s.hp,70);assert(!E.visitObject(s,'campfire'));assert.equal(s.hp,70);
- E.travel(s,'archive');assert(E.visitObject(s,'note'));assert.equal(s.notes.length,1);assert(!E.visitObject(s,'note'));
- const first=s.navigator;for(let k=0;k<n;k++)E.nextNavigator(s);assert.equal(s.navigator,first);assert(s.heroes.some(h=>h.owner===s.navigator&&h.id===s.navigatorHero));
- for(let k=1;k<=n;k++){assert(E.canSelect(s,[],k,'solo'));E.record(s,[k],'solo');if(k<n)assert(!E.canSelect(s,[],k,'solo'));}assert.deepEqual(s.used,[]);
- // Carry remaining players across the cycle for a group challenge.
- s.used=Array.from({length:n-1},(_,i)=>i+1);assert(!E.canSelect(s,[],1,'duo'));assert(E.canSelect(s,[],n,'duo'));assert(E.canSelect(s,[n],1,'duo'));E.record(s,[n,1],'duo');assert.deepEqual(s.used,[1]);
- const before=s.used.slice();E.record(s,[1,2],'party');E.record(s,[1,2],'secret');assert.deepEqual(s.used,before);
- s.config.campfires='none';s.completed=[];E.travel(s,'hearth');assert(!E.visitObject(s,'campfire'));
- assert.equal(E.riskDamage(0,5),30);assert.equal(E.riskDamage(4,5),6);assert.equal(E.riskDamage(5,5),0);
+const config={players:4,party:4,difficulty:'medium',campfires:'standard'};
+const heroes=C.heroesFrom(['barbarian','rogue','knight','wizard'],4);
+assert.deepEqual(E.FLOORS.map(f=>f.rooms.length),[18,27,31,10]);
+assert.deepEqual(E.FLOORS.map(f=>f.edges.length),[17,27,30,9]);
+for(const f of E.FLOORS){
+ assert.equal(f.completionRooms.length,f.rooms.length-1);
+ assert.equal(f.edges.filter(e=>e[2]).length,f.lock?1:0);
+ assert(f.byId.entry);assert(f.byId.gate);assert(f.byId.camp);
+ assert.equal(f.rooms.filter(r=>r.object==='note').length,f.number<4?3:0);
+ for(const [a,b] of f.edges){assert.equal(f.adjacent(a,f.direction(a,b)).id,b);assert.equal(f.adjacent(b,f.direction(b,a)).id,a);}
+ const seen=new Set(['entry']),queue=['entry'];while(queue.length){const id=queue.shift();for(const edge of f.edges.filter(e=>e.includes(id))){const next=edge.find(x=>x!==id);if(!seen.has(next)){seen.add(next);queue.push(next);}}}
+ assert.equal(seen.size,f.rooms.length);
 }
-for(const edge of E.edges){const [a,b]=edge;assert.equal(E.adjacent(a,E.direction(a,b)).id,b);assert.equal(E.adjacent(b,E.direction(b,a)).id,a);}
-assert.equal(E.connection('archive','hearth'),undefined);
-console.log('Exploration graph, blocked doors, persistent objects, one-use campfires, portal, player ownership, rotation and hazard damage passed for all party sizes.');
-
-// Campaign allocation: two mini-boss floors, one portal-only, no dragon and
-// no repetition between the boss and the regular monsters on its floor.
-for(let i=0;i<400;i++){const plan=E.generateCampaign();assert.equal(plan.length,3);assert.equal(plan.filter(f=>f.boss).length,2);for(const floor of plan){assert([1,2].includes(floor.regular.length));assert.equal(new Set(floor.regular).size,floor.regular.length);assert(floor.regular.every(m=>E.MOB_IDS.includes(m)));if(floor.boss){assert(E.MOB_IDS.includes(floor.boss));assert(!floor.regular.includes(floor.boss));}}}
-const state=E.newState({players:4,party:4,campfires:'standard'},C.heroesFrom(['barbarian','rogue','knight','wizard'],4));E.applyLayout(state,['zombie','ghost'],'sorcerer');
-assert.equal(E.walkingDistance('watch','bridge'),3);assert.equal(E.walkingDistance('watch','gate'),Infinity);
-assert.equal(E.territoryFor(state,'watch').level,3);assert.equal(E.territoryFor(state,'junction').level,2);assert.equal(E.territoryFor(state,'key').level,1);
-assert.equal(E.territoryFor(state,'hearth').monster,'zombie');assert.equal(E.territoryFor(state,'hall').monster,'ghost');assert.equal(E.territoryFor(state,'archive').level,3);
-assert.equal(E.territoryFor(state,'gate').monster,'sorcerer');assert(E.territoryFor(state,'gate').boss);
-E.travel(state,'archive');assert(!E.visitObject(state,'note'));assert(E.clearEncounter(state,'archive'));assert(E.visitObject(state,'note'));assert(!E.encounterAt(state,'archive'));assert.equal(E.territoryFor(state,'archive').monster,'ghost');
-E.completeMap(state);assert(E.canPortal(state));assert(!state.visited.includes('gate'));state.keys.push('blue');E.unlock(state,'blue');E.travel(state,'gate',1);assert(!E.canContinue(state));assert(E.encounterAt(state,'gate').boss);assert(E.clearEncounter(state,'gate'));assert(E.canContinue(state));assert.equal(E.territoryFor(state,'gate').monster,'sorcerer');assert(!E.clearEncounter(state,'gate'));assert.equal(E.explorationCount(state),8);
-const snapshot=JSON.parse(JSON.stringify(state));E.ensureLayout(snapshot);assert.deepEqual(snapshot.encounters,state.encounters);assert.deepEqual(snapshot.campaign,state.campaign);assert(E.canContinue(snapshot));
-const legacy={...state,encounter:'troll',completed:['watch']};delete legacy.encounters;delete legacy.exitBoss;delete legacy.encounterCleared;E.ensureLayout(legacy);assert.equal(legacy.encounters[0].monster,'troll');assert(!E.encounterAt(legacy,'watch'));assert(E.portalRoom(legacy));
-console.log('Random campaign allocations, fixed spawns, topology-based territories, separate envelope and mob completion, boss gate and old-save migration passed.');
-// Changing a testing layout must not reset the floor or previously collected items.
-const live=E.newState({players:4,party:4,campfires:'standard'},C.heroesFrom(['barbarian','rogue','knight','wizard'],4));
-E.applyLayout(live,['zombie','ghost'],'sorcerer');E.travel(live,'key',0);assert(E.visitObject(live,'key'));E.unlock(live,'blue');
-E.travel(live,'archive',3);E.clearEncounter(live,'archive');E.visitObject(live,'note');E.travel(live,'watch');E.clearEncounter(live,'watch');E.travel(live,'gate',1);E.clearEncounter(live,'gate');
-E.completeMap(live);live.hp=39;live.used=[1,3];E.nextNavigator(live);
-const stable=JSON.stringify(Object.fromEntries(Object.entries(live).filter(([k])=>!['encounters','exitBoss','encounterCleared'].includes(k))));
-E.replaceLayout(live,['spider','ghost'],'troll');
-assert.equal(E.territoryFor(live,'watch').monster,'spider');assert.equal(E.territoryFor(live,'hall').monster,'ghost');
-assert.equal(E.encounterAt(live,'watch').monster,'spider');assert.equal(E.encounterAt(live,'archive'),null);assert.equal(E.encounterAt(live,'gate').monster,'troll');assert(!E.canContinue(live));
-assert.equal(JSON.stringify(Object.fromEntries(Object.entries(live).filter(([k])=>!['encounters','exitBoss','encounterCleared'].includes(k)))),stable);
-E.replaceLayout(live,['spider'],null);assert(!E.encounterAt(live,'archive',true));assert(E.canContinue(live));assert(live.completed.includes('archive'));assert(E.canPortal(live));
-for(let i=0;i<100;i++){const b=E.resolveTestBoss(['spider','ghost'],'random');assert(E.MOB_IDS.includes(b));assert(!['spider','ghost'].includes(b));}assert.equal(E.resolveTestBoss(['spider'],'troll'),'troll');assert.equal(E.resolveTestBoss(['spider'],''),null);
-console.log('Live layout changes preserve fog, loot, HP, doors, navigator and unaffected encounters. Random boss never duplicates.');
+for(let i=0;i<500;i++){
+ const plan=E.generateCampaign();assert.equal(plan.length,4);assert.equal(plan.slice(0,3).filter(f=>f.boss).length,2);assert.deepEqual(plan.map(f=>f.regular.length),[1,1,2,0]);
+ for(const f of plan.slice(0,3)){assert(f.regular.every(m=>E.MOB_IDS.includes(m)));assert.equal(new Set(f.regular).size,f.regular.length);assert(!f.regular.includes(f.boss));assert(!f.boss||E.MOB_IDS.includes(f.boss));}assert.equal(plan[3].boss,'dragon');
+}
+const s=E.newState(config,heroes);
+assert(E.valid(s));assert.equal(s.room,'entry');assert.equal(E.explorationCount(s),1);
+s.hp=64;s.used=[1];E.nextNavigator(s);
+for(let n=1;n<=3;n++){
+ const f=E.floor(s);assert.equal(f.number,n);assert(!E.canPortal(s));assert.equal(s.room,'entry');assert.equal(s.hp,64);assert.equal(s.navigator,2);
+ E.travel(s,f.doorRoom,f.direction(f.doorRoom,'gate'));assert.equal(E.moveInfo(s).type,'locked');assert(!E.unlock(s,f.lock));
+ if(n===1){E.travel(s,'key');assert(!E.visitObject(s,'key'));E.travel(s,'mob1');E.clearEncounter(s,'mob1');E.travel(s,'key');}
+ else if(n===2){E.travel(s,'mob1');assert(!E.visitObject(s,'key'));E.clearEncounter(s,'mob1');}
+ else{E.travel(s,'mob2');E.clearEncounter(s,'mob2');assert(!E.visitObject(s,'key'));E.travel(s,'mob1');E.clearEncounter(s,'mob1');assert.equal(s.keyRoom,'mob1');}
+ assert(E.visitObject(s,'key'));assert(!E.visitObject(s,'key'));assert(s.keys.includes(f.lock));assert(E.unlock(s,f.lock));
+ E.travel(s,'letter1');assert(E.visitObject(s,'note'));assert(!E.visitObject(s,'note'));assert.equal(s.notes.length,n);
+ E.completeMap(s);assert(E.canPortal(s));assert(!s.visited.includes('gate'));assert.equal(E.explorationCount(s),f.rooms.length-1);
+ assert(E.returnToDoor(s));assert.equal(s.room,f.doorRoom);assert.equal(E.moveInfo(s).to.id,'gate');E.travel(s,'gate',f.approach('gate'));
+ if(s.exitBoss){assert(!E.canContinue(s));assert(E.encounterAt(s,'gate').boss);assert(E.clearEncounter(s,'gate'));}assert(E.canContinue(s));assert(E.enterFloor(s,n+1));
+}
+assert.equal(s.floorNumber,4);assert.deepEqual(s.keys,['blue','green','purple']);assert.equal(s.hp,64);assert.equal(s.notes.length,3);assert.equal(s.exitBoss,'dragon');assert(!E.canPortal(s));
+E.travel(s,'camp');assert(E.visitObject(s,'campfire'));assert.equal(s.hp,94);assert(!E.visitObject(s,'campfire'));E.travel(s,'gate');assert.equal(E.encounterAt(s,'gate').monster,'dragon');E.clearEncounter(s,'gate');assert(!E.canContinue(s));
+const live=E.newState(config,heroes);E.enterFloor(live,3,{regular:['zombie','ghost'],boss:'sorcerer'});E.travel(live,'mob1');E.clearEncounter(live,'mob1');E.travel(live,'mob2');E.clearEncounter(live,'mob2');E.visitObject(live,'key');E.travel(live,'letter1');E.visitObject(live,'note');live.hp=31;E.completeMap(live);
+const old=JSON.stringify({room:live.room,visited:live.visited,keys:live.keys,notes:live.notes,hp:live.hp,used:live.used});
+E.replaceLayout(live,['spider','ghost'],'troll');assert.equal(E.encounterAt(live,'mob1').monster,'spider');assert(!E.encounterAt(live,'mob2'));assert.equal(E.territoryFor(live,'mob1').monster,'spider');assert.equal(E.territoryFor(live,'mob2').monster,'ghost');assert.equal(E.territoryFor(live,'gate').monster,'troll');
+assert.equal(JSON.stringify({room:live.room,visited:live.visited,keys:live.keys,notes:live.notes,hp:live.hp,used:live.used}),old);
+assert.throws(()=>E.applyLayout(live,['spider'],null));assert.throws(()=>E.applyLayout(live,['spider','ghost'],'spider'));
+for(const n of [2,3,4,5,6,7,8,9,10])for(const party of C.partyBounds(n).choices){const st=E.newState({players:n,party,campfires:'none'},C.heroesFrom(C.CLASSES.slice(0,party).map(h=>h.id),n));assert(E.valid(st));for(let k=0;k<n;k++)E.nextNavigator(st);assert.equal(st.navigator,1);for(let k=1;k<=n;k++){assert(E.canSelect(st,[],k,'solo'));E.record(st,[k],'solo');if(k<n)assert(!E.canSelect(st,[],k,'solo'));}assert.deepEqual(st.used,[]);}
+console.log('All four layouts, key gates, 500 campaign allocations, return portals, two-monster key, persistent party and live DM edits passed.');

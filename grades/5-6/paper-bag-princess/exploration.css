@@ -60,3 +60,38 @@
 .modal-card:has(.dm-encounter-grid) h3{font-size:clamp(14px,1.2vw,21px)}
 @media(max-width:700px){.dm-encounter-grid{grid-template-columns:1fr}.dm-encounter-choice img,.dm-encounter-icon{width:36px;height:36px}.dm-encounter label small{display:inline;margin-left:5px}.dm-encounter{padding:5px}.dm-test-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.modal-card:has(.dm-encounter-grid) .test-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:800px) and (min-width:701px){.modal-card:has(.dm-encounter-grid){gap:6px;padding:12px 18px}.modal-card:has(.dm-encounter-grid) h2{font-size:clamp(22px,2.1vw,32px)}.dm-encounter{padding:5px 7px}.dm-encounter-choice{margin:4px 0}.dm-encounter-choice select{min-height:44px}.modal-card:has(.dm-encounter-grid) .test-grid{gap:5px}.modal-card:has(.dm-encounter-grid) .test-grid button{min-height:40px;padding:4px 8px;font-size:clamp(11px,1vw,16px)}.modal-card:has(.dm-encounter-grid) .modal-buttons button{padding:.4em .6em}}
+
+/* Four-world campaign HUD. The long maps remain small but legible; tapping
+   opens the larger overview. Testing controls are not shown in class mode. */
+.zone-forest{background:#6a8d4b url('../../../assets/dragon-dungeon/explore/forest-sky.webp') center/cover}
+.zone-cavern{background:#353b58 url('../../../assets/dragon-dungeon/explore/cavern-sky.webp') center/cover}
+.zone-mountain{background:#a05c4b url('../../../assets/dragon-dungeon/explore/mountain-sky.webp') center/cover}
+.zone-forest .vignette{background:radial-gradient(ellipse at 50% 50%,transparent 48%,#304b3a50 100%)}
+.zone-cavern .vignette{background:radial-gradient(ellipse at 50% 50%,transparent 36%,#20233d8c 100%)}
+.zone-mountain .vignette{background:radial-gradient(ellipse at 50% 50%,transparent 40%,#763c334d 100%)}
+.zone-forest .hud:not(.map-panel){border-color:#a5ba75;background:#35492aee}
+.zone-cavern .hud:not(.map-panel){border-color:#a89ade;background:#34324fee}
+.zone-mountain .hud:not(.map-panel){border-color:#df916b;background:#57332aee}
+.floor>small{display:block;font-size:.72em;opacity:.85;margin:3px 0}
+.map-panel{width:clamp(116px,12vw,205px)}
+.map-panel canvas{height:clamp(205px,35vh,390px)}
+.map-big{height:min(68vh,680px)}
+.dm-floor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dm-floor-grid button{display:flex;align-items:center;flex-direction:column;gap:3px;padding:5px;min-width:0;line-height:1.1;font-size:clamp(11px,.98vw,16px)}
+.dm-floor-grid img{width:100%;height:clamp(28px,5vh,53px);object-fit:cover;border-radius:3px}
+.dm-floor-grid .primary{outline:2px solid #b98a46;outline-offset:-3px}
+.dm-jump{display:flex;align-items:center;gap:10px;background:#ead8b4;padding:7px;border:1px solid #b89361;border-radius:5px}
+.dm-jump label{flex:0 0 auto;font-weight:800;font-size:clamp(12px,1vw,18px)}
+.dm-jump label small{display:block;font-size:.75em}
+.dm-jump select{flex:1;min-width:0;background:#fff7e3;border:2px solid #a57c51;border-radius:5px;color:#493326;font-weight:700;min-height:44px;padding:5px}
+.dm-jump button{min-height:44px;flex:none}
+.dm-dragon{display:flex;justify-content:center;align-items:center;gap:16px}
+.dm-dragon img{height:90px;object-fit:contain}
+.dm-dragon small,.room-preview small,.inventory-list small{display:block;font-size:.78em}
+.room-preview{padding:18px;background:#fff3d7;border:2px dashed #b89765;border-radius:7px}
+.room-preview strong{font-size:clamp(20px,2vw,30px)}
+.room-preview p{margin-top:12px}
+.inventory-list{align-items:flex-start}
+#ambush .dragon-puppet{height:82%;max-width:90%;width:auto;object-fit:contain}
+@media(max-width:800px){.map-panel{width:20%;min-width:100px}.map-panel canvas{height:clamp(105px,28vh,190px)}.dm-floor-grid button small{font-size:.65em}.dm-jump{gap:5px}.dm-jump label{font-size:11px}}
+@media(max-height:650px) and (min-width:701px){.dm-floor-grid img{height:25px}.dm-floor-grid button{font-size:12px}.map-panel canvas{height:30vh}}
