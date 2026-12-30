@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),E=require('../exploration-core.js'),C=require('../dungeon-core.js');
 for(let n=2;n<=10;n++)for(const party of C.partyBounds(n).choices){
- const h=C.heroesFrom(C.CLASSES.slice(0,party).map(h=>h.id),n),cfg={players:n,party,difficulty:'medium',campfires:'standard'},s=E.newState(cfg,h);
+ const h=C.heroesFrom(C.CLASSES.slice(0,party).map(h=>h.id),n),cfg={players:n,party,difficulty:'medium',campfires:'standard'},s=E.newState(cfg,h);E.applyLayout(s,['spider'],null);
  assert(E.valid(s));assert.equal(E.canPortal(s),false);
  assert.equal(E.moveInfo(s).to.id,'hall');assert.equal(E.moveInfo(s,true).type,'wall');
  E.travel(s,'hall',1);assert.equal(E.moveInfo(s).type,'locked');assert(!E.unlock(s,'blue'));
@@ -24,3 +24,17 @@ for(let n=2;n<=10;n++)for(const party of C.partyBounds(n).choices){
 for(const edge of E.edges){const [a,b]=edge;assert.equal(E.adjacent(a,E.direction(a,b)).id,b);assert.equal(E.adjacent(b,E.direction(b,a)).id,a);}
 assert.equal(E.connection('archive','hearth'),undefined);
 console.log('Exploration graph, blocked doors, persistent objects, one-use campfires, portal, player ownership, rotation and hazard damage passed for all party sizes.');
+
+// Campaign allocation: two mini-boss floors, one portal-only, no dragon and
+// no repetition between the boss and the regular monsters on its floor.
+for(let i=0;i<400;i++){const plan=E.generateCampaign();assert.equal(plan.length,3);assert.equal(plan.filter(f=>f.boss).length,2);for(const floor of plan){assert([1,2].includes(floor.regular.length));assert.equal(new Set(floor.regular).size,floor.regular.length);assert(floor.regular.every(m=>E.MOB_IDS.includes(m)));if(floor.boss){assert(E.MOB_IDS.includes(floor.boss));assert(!floor.regular.includes(floor.boss));}}}
+const state=E.newState({players:4,party:4,campfires:'standard'},C.heroesFrom(['barbarian','rogue','knight','wizard'],4));E.applyLayout(state,['zombie','ghost'],'sorcerer');
+assert.equal(E.walkingDistance('watch','bridge'),3);assert.equal(E.walkingDistance('watch','gate'),Infinity);
+assert.equal(E.territoryFor(state,'watch').level,3);assert.equal(E.territoryFor(state,'junction').level,2);assert.equal(E.territoryFor(state,'key').level,1);
+assert.equal(E.territoryFor(state,'hearth').monster,'zombie');assert.equal(E.territoryFor(state,'hall').monster,'ghost');assert.equal(E.territoryFor(state,'archive').level,3);
+assert.equal(E.territoryFor(state,'gate').monster,'sorcerer');assert(E.territoryFor(state,'gate').boss);
+E.travel(state,'archive');assert(!E.visitObject(state,'note'));assert(E.clearEncounter(state,'archive'));assert(E.visitObject(state,'note'));assert(!E.encounterAt(state,'archive'));assert.equal(E.territoryFor(state,'archive').monster,'ghost');
+E.completeMap(state);assert(E.canPortal(state));assert(!state.visited.includes('gate'));state.keys.push('blue');E.unlock(state,'blue');E.travel(state,'gate',1);assert(!E.canContinue(state));assert(E.encounterAt(state,'gate').boss);assert(E.clearEncounter(state,'gate'));assert(E.canContinue(state));assert.equal(E.territoryFor(state,'gate').monster,'sorcerer');assert(!E.clearEncounter(state,'gate'));assert.equal(E.explorationCount(state),8);
+const snapshot=JSON.parse(JSON.stringify(state));E.ensureLayout(snapshot);assert.deepEqual(snapshot.encounters,state.encounters);assert.deepEqual(snapshot.campaign,state.campaign);assert(E.canContinue(snapshot));
+const legacy={...state,encounter:'troll',completed:['watch']};delete legacy.encounters;delete legacy.exitBoss;delete legacy.encounterCleared;E.ensureLayout(legacy);assert.equal(legacy.encounters[0].monster,'troll');assert(!E.encounterAt(legacy,'watch'));assert(E.portalRoom(legacy));
+console.log('Random campaign allocations, fixed spawns, topology-based territories, separate envelope and mob completion, boss gate and old-save migration passed.');
