@@ -7,7 +7,10 @@ const libraryBooks=[
  ['Fish','fish','A creature that swims in water.'],['Bird','bird','A small animal that sings in the morning.'],['Owl','owl','A bird that comes out at night.'],['Rabbit','rabbit','A little animal with long ears.'],['Deer','deer','A forest animal with antlers.'],['Frog','frog','A green animal that jumps near a pond.'],['Tree','tree','It has a trunk and many leaves.'],['Moon','moon','It shines in the sky at night.'],['Sun','sun','It gives us light in the daytime.'],['Key','key','It opens a locked door.'],['Crown','crown','A king or queen wears this.'],['Hammer','hammer','Use this tool to hit a nail.']
 ];
 const landmarks=[
- ['leaf','the leaf','Go to the green leaf.'],['mushroom','the mushroom','Go to the mushroom.'],['stone','the rock','Step on the flat rock.'],['rose','the flower','Walk past the red flower.'],['fern','the fern','Find the fern with long leaves.'],['tree','the tree','Walk beside the little tree.'],['berry','the berries','Pass the red berries.'],['wood','the log','Cross by the wooden log.']
+ ['bag','the paper bag','Go to the paper bag.'],['dress','the dress','Go to the dress.'],['dragon','the dragon','Go to the dragon.'],['fire','the fire','Go to the fire.'],['castle','the castle','Go to the castle.'],['crown','the crown','Go to the crown.']
+];
+const vineWords=[
+ ['bag','PAPER BAG','What did Elizabeth wear after the fire?'],['dragon','DRAGON','Who took Ronald away?'],['fire','FIRE','What did the dragon breathe?'],['castle','CASTLE','Where did Elizabeth live before the fire?'],['dress','DRESS','What did Elizabeth wear before the fire?'],['crown','CROWN','What might a prince wear on his head?'],['brave','BRAVE','Elizabeth faced the dragon. She was ___.'],['clever','CLEVER','Elizabeth used her mind. She was ___.']
 ];
 const seals=['sun','moon','crown'];
 function create(trial,rng=Math.random){
@@ -15,7 +18,7 @@ function create(trial,rng=Math.random){
  const easy=trial.lanes.some(l=>l.easy),heroes=trial.lanes.map(l=>l.hero),s={type,trial,easy,heroes,elapsed:0,total:0,correct:0,errors:0,done:false,feedback:null,round:0,phase:'play',intro:0};
  if(type==='vines'){
   const pairs=shuffle(Object.keys(colors).flatMap(color=>[1,2,3].map(n=>({color,n}))),rng).slice(0,easy?5:7);
-  s.vines=pairs.map((v,i)=>({...v,id:i,cut:false}));s.order=shuffle(s.vines.map(v=>v.id),rng);s.total=s.order.length;s.duration=easy?60:Math.max(47,trial.duration||50);s.perfectTime=s.duration*.82;
+  const words=shuffle(vineWords,rng);s.vines=pairs.map((v,i)=>({...v,id:i,cut:false,word:words[i][1],clue:words[i][2]}));s.order=shuffle(s.vines.map(v=>v.id),rng);s.total=s.order.length;s.duration=easy?60:Math.max(47,trial.duration||50);s.perfectTime=s.duration*.82;
  }else if(type==='library'){
   s.books=shuffle(libraryBooks.map(([name,art,clue],id)=>({name,art,clue,id,color:pick(Object.keys(colors),rng)})),rng);
   const levels=[
@@ -34,7 +37,7 @@ function create(trial,rng=Math.random){
    const available=[0,1,2].filter(r=>Math.abs(r-row)<=1),next=pick(available,rng);
    const objects=shuffle(landmarks,rng).slice(0,3).map(([art,label,clue],i)=>({art,label,clue,id:i,unsafe:false}));
    const answer=objects[next];for(let i=0;i<3;i++)if(i!==next&&rng()<.55)objects[i].unsafe=true;
-   const direction=next<row?'one path up':next>row?'one path down':'straight ahead';
+   const direction=next<row?'one step up':next>row?'one step down':'straight';
    // Every column has distinct landmarks. Spatial instructions depend on
    // the previous *intended* safe step; the landmark anchors the clue.
    s.cells.push(objects);s.route.push({row:next,object:answer.art,clue:col===0?answer.clue:'Go '+direction+' to '+answer.label+'.'});row=next;
@@ -121,7 +124,7 @@ function result(s,force=false){
 }
 const A='../../../assets/dragon-dungeon/',stage=A+'explore/stage-games/',props=A+'explore/activities/';
 const metadata={
- vines:{en:'Swipe across a vine’s cutting knot.',ko:'단서에 맞는 덩굴의 매듭을 가로질러 밀어요.',mode:'Solo · 개인'},
+ vines:{en:'Read the story clue, then swipe across the matching vine’s knot.',ko:'책 속 단서에 맞는 덩굴의 매듭을 가로질러 밀어요.',mode:'Solo · 개인'},
  library:{en:'Reader: open the request. Librarian: find and deliver the book.',ko:'독자는 요청서를 열고 사서는 책을 찾아 전달해요.',mode:'Duo · 2인'},
  ceiling:{en:'Hold the beam · Set the wheel · Pull the lever. Work together!',ko:'기둥 잡기 · 다이얼 맞추기 · 레버 당기기. 함께 협력해요!',mode:'Trio · 3인'},
  giant:{en:'Discuss the route. Tap connected stones, then tiptoe together.',ko:'함께 길을 정하고 이어진 발판을 눌러 조용히 지나가요.',mode:'Party · 전체'}
@@ -135,7 +138,7 @@ function start(container,trial,onFinish,playEffect=()=>{}){
  const el=container.querySelector('.sg-theatre'),canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),loading=container.querySelector('.sg-loading'),pause=container.querySelector('.sg-pause'),clock=container.querySelector('[data-sg-clock]'),progress=container.querySelector('[data-sg-progress]');
  const source={bg:stage+s.type+'-background.webp',book:stage+'book.webp',shelf:stage+'shelf.webp',openbook:stage+'openbook.webp',slab:stage+'slab.webp',brace:stage+'brace.webp',wheel:stage+'wheel.webp',lever:stage+'lever.webp',twigs:stage+'twigs.webp',sign:stage+(s.type==='library'||s.type==='ceiling'?'castle-clue':'sign-forest')+'.webp?v=20261230-11',star:stage+'castle-star.webp?v=20261230-11',giant:props+'forest-5.webp?v=20261230-10'};
  const tokens=['leaf','moon','sun','crown','rabbit','bird','deer','fish','frog','owl','tree','key','hammer','mushroom','stone','rose','fern','berry','wood'];
- for(const n of tokens)source[n]=props+'token-'+n+'.webp';
+ for(const n of tokens)source[n]=props+'token-'+n+'.webp';if(s.type==='giant')for(const n of landmarks.map(x=>x[0]))source[n]=stage+'forest-'+n+'.webp?v=20261230-12';
  for(const h of s.heroes)source['hero'+h.owner]=A+'paper/'+h.id+'.webp';
  // Only decode the art that this game actually draws.
  const needed={vines:['bg','leaf'],library:['bg','book','shelf','openbook',...libraryBooks.map(x=>x[1]),...seals],ceiling:['bg','slab','brace','wheel','lever'],giant:['bg','giant','twigs',...landmarks.map(x=>x[0])]}[s.type].concat(['sign'],s.heroes.map(h=>'hero'+h.owner));
@@ -173,7 +176,7 @@ function start(container,trial,onFinish,playEffect=()=>{}){
  function drawVines(){
   role(s.heroes[0],30,24,'Cutter','덩굴 자르기');
   const next=s.vines[s.order[Math.min(s.correct,s.total-1)]];
-  ribbon(s.correct===s.total?'The puppet is free!':'Cut the vine with '+({1:'one',2:'two',3:'three'}[next.n])+' '+next.color+' '+(next.n===1?'leaf.':'leaves.'),s.correct===s.total?'인형을 구했어요!':'영어 색과 개수 단서를 보고 매듭을 잘라요.',320,15,1040,85);
+  ribbon(s.correct===s.total?'The puppet is free!':next.clue,s.correct===s.total?'인형을 구했어요!':'책 속 단어가 적힌 덩굴의 매듭을 잘라요.',320,15,1040,85);
   const hero=s.heroes[0];drop(()=>img('hero'+hero.owner,542,170,356,520,Math.sin(s.elapsed*3)*.025));
   for(const v of s.vines){const g=vineLayout(v.id);if(v.cut&&s.elapsed-v.cutAt>.75)continue;const off=v.cut?Math.pow((s.elapsed-v.cutAt+(s.done?Math.min(.95,(performance.now()-finishAt)/1000||0):0))/.75,2)*410:0;
    ctx.save();ctx.translate(0,off);const wave=(Math.sin(s.elapsed*1.8+v.id)*9);const x=g.x,y=g.y;const pts=[[x-70,110],[x-50,165],[x+wave+12,225],[x,y],[x-28,y+83],[x+37,y+155],[x+23,608]];
@@ -181,7 +184,7 @@ function start(container,trial,onFinish,playEffect=()=>{}){
    // Distinct paper leaves, grouped immediately beside the cutting knot.
    for(let j=0;j<v.n;j++){const lx=x-66+j*48,ly=y-88-(j%2)*16;ctx.save();ctx.translate(lx+22,ly+32);ctx.rotate((j%2?1:-1)*.55);polygon([[-6,25],[-24,5],[-18,-17],[3,-34],[24,-10],[17,11]],colors[v.color],'#293e29');line([[-5,23],[4,-25]],'#f7edbd77',3);ctx.restore();}
    circle(x,y,28,'#ad9363','#513c2c');circle(x,y,19,'#6b864e','#e3ce97');line([[x-14,y-7],[x+15,y+7]],'#e9d2a2',4);line([[x-12,y+7],[x+14,y-7]],'#e9d2a2',4);
-   if(!v.cut)region('vine'+v.id,x-48,y-42,96,84,{type:'cut',id:v.id});
+   if(!v.cut){label(v.word,x,y+46,Math.min(136,1000/(s.vines.length-1)-9));region('vine'+v.id,x-57,y-44,114,112,{type:'cut',id:v.id});}
    ctx.restore();
   }
   if(cutTrail&&cutTrail.points.length>1)line(cutTrail.points.map(p=>[p.x,p.y]),'#ffe9ad',8);
@@ -264,7 +267,7 @@ function start(container,trial,onFinish,playEffect=()=>{}){
    text(String(i+1),x+19,y+22,22,'#62482d','left');wrap(s.route[i].clue,x+13,y+46,183,21,'#422e21',23);
   }
 
-  const giantX=1190,giantY=157;img('giant',giantX,giantY,245,245,Math.sin(s.elapsed*1.15)*.025,s.noise>=3?.92:1);text(s.noise>=3?'!':'Z z z',1315,170,36,s.noise>=3?'#ef8c6d':'#e5d7a1');
+  const giantX=1190,giantY=157;img('giant',giantX,giantY,245,245,Math.sin(s.elapsed*1.15)*.025,s.noise>=3?.92:1);text(s.noise>=3?'!':'Z z z',1315,170,36,s.noise>=3?'#ef8c6d':'#e5d7a1');if(s.phase==='walk'&&s.feedback&&s.elapsed-s.stepAt<.68){const good=s.feedback.good;circle(1315,213,28,good?'#597d48':'#ad5142','#e8d6aa');if(good)line([[1300,211],[1310,221],[1330,202]],'#e1edba',6);else{line([[1304,202],[1326,224]],'#ffe1bc',6);line([[1326,202],[1304,224]],'#ffe1bc',6);}}
   // Thin paper paths connect neighbouring stepping pads; selected route is a
   // piece of golden string laid out by the party.
   for(let col=0;col<s.total;col++)for(let row=0;row<3;row++){
@@ -294,7 +297,7 @@ function start(container,trial,onFinish,playEffect=()=>{}){
   dirty=false;
  }
  function segmentDistance(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,k=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(p.x-a.x-k*dx,p.y-a.y-k*dy);}
- function stageAction(a){const errors=s.errors,correct=s.correct,old=s.phase,ok=action(s,a);if(s.type==='library'||s.type==='ceiling'){if(s.errors>errors)playEffect('ambush');else if(s.correct>correct)playEffect(s.type==='ceiling'?'door':'key');else if(ok&&(a.type==='page'||a.type==='dial'))playEffect('note');}return ok;}
+ function stageAction(a){const errors=s.errors,correct=s.correct,old=s.phase,ok=action(s,a);if(['library','ceiling','giant','vines'].includes(s.type)){if(s.errors>errors)playEffect('ambush');else if(s.correct>correct)playEffect(s.type==='ceiling'?'door':'key');else if(ok&&(a.type==='page'||a.type==='dial'))playEffect('note');}return ok;}
  function down(e){if(stopped||paused||!ready||s.done)return;e.preventDefault();const p=point(e),h=target(p);try{canvas.setPointerCapture(e.pointerId);}catch{}const info={id:e.pointerId,p,last:p,h,action:h?.action,moved:false};pointers.set(e.pointerId,info);
   if(s.type==='vines'&&!cutTrail){cutTrail={id:e.pointerId,points:[p]};info.kind='cut';}
   if(s.type==='library'&&h?.action.type==='book'&&!dragBook){dragBook={pointer:e.pointerId,id:h.action.id,x:p.x,y:p.y};info.kind='book';}
@@ -307,7 +310,7 @@ function start(container,trial,onFinish,playEffect=()=>{}){
   if(i.kind==='pull'&&ceilingPull?.pointer===e.pointerId)ceilingPull.dy=p.y-i.p.y;dirty=true;
  }
  function up(e,cancel=false){const i=pointers.get(e.pointerId);if(!i)return;pointers.delete(e.pointerId);const p=point(e);if(i.kind==='hold'){if(holdPointer===e.pointerId){stageAction({type:'release',id:i.action.id});holdPointer=null;}}
-  else if(i.kind==='cut'&&cutTrail?.id===e.pointerId){if(!cancel){const pts=cutTrail.points.concat(p),candidate=s.vines.filter(v=>!v.cut).map(v=>{const g=vineLayout(v.id);let d=Math.hypot(g.x-p.x,g.y-p.y);for(let j=1;j<pts.length;j++)d=Math.min(d,segmentDistance(pts[j-1],pts[j],g));return {v,d};}).sort((a,b)=>a.d-b.d)[0];if(candidate&&candidate.d<46)action(s,{type:'cut',id:candidate.v.id});}cutTrail=null;}
+  else if(i.kind==='cut'&&cutTrail?.id===e.pointerId){if(!cancel){const pts=cutTrail.points.concat(p),candidate=s.vines.filter(v=>!v.cut).map(v=>{const g=vineLayout(v.id);let d=Math.hypot(g.x-p.x,g.y-p.y);for(let j=1;j<pts.length;j++)d=Math.min(d,segmentDistance(pts[j-1],pts[j],g));return {v,d};}).sort((a,b)=>a.d-b.d)[0];if(candidate&&candidate.d<46)stageAction({type:'cut',id:candidate.v.id});}cutTrail=null;}
   else if(i.kind==='book'&&dragBook?.pointer===e.pointerId){if(!cancel){const dest=target(p);if(dest?.action.type==='dock')stageAction({type:'deliver',id:dragBook.id});else if(!i.moved)stageAction({type:'select',id:dragBook.id});}dragBook=null;}
   else if(i.kind==='pull'&&ceilingPull?.pointer===e.pointerId){if(!cancel&&p.y-i.p.y>30){if(stageAction({type:'pull',id:ceilingPull.id}))holdPointer=null;}else if(!cancel)notice(s,'Drag the lever down.','레버를 아래로 당겨요.');ceilingPull=null;}
   else if(!cancel&&!paused&&i.action){if(i.action.type==='dock'&&s.selected!=null)stageAction({type:'deliver',id:s.selected});else stageAction(i.action);}
