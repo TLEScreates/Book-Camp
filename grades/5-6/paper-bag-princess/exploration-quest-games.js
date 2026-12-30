@@ -11,8 +11,8 @@ const pretty=x=>String(x).replace(/^[a-z]/,c=>c.toUpperCase()),t=(id,art=id,labe
 const spec={
  typewriter:{mechanic:'type',prop:'typewriter',help:['Tap the typewriter keys to build each sentence.','타자기 자판을 눌러 문장을 만들어요.']},
  password:{mechanic:'dial',prop:'lock',help:['Turn the three letter wheels, then unlock. One student at a time.','글자 바퀴를 돌려 잠금을 풀어요. 한 명씩 해요.']},
- bridge:{mechanic:'bridge',prop:'plank',help:['Read the opposite word clue, then step on a safe plank.','반대말을 읽고 안전한 널빤지를 밟아요.']},
- arrows:{mechanic:'dodge',prop:'castle-4',help:['Drag the puppet in the direction shown before the trap fires.','함정이 발사되기 전에 지시한 방향으로 인형을 옮겨요.']},
+ bridge:{mechanic:'bridge',prop:'castle-deck-plank',help:['Drag the word that completes the sentence into the missing bridge plank.','문장을 완성하는 단어 널빤지를 빈 곳에 끌어 놓아요.']},
+ arrows:{mechanic:'dodge',prop:'castle-arrow-slit',help:['Unscramble the word. Slide your puppet beside the matching word before the arrows fire!','뒤섞인 단어를 맞히고 화살이 발사되기 전에 인형을 옮겨요!']},
  trees:{mechanic:'tree',prop:'forest-0',help:['Listen to the trees’ clues and give each spirit its leaf.','나무의 단서를 읽고 잎을 찾아 줘요.']},
  mushrooms:{mechanic:'music',prop:'forest-1',help:['Watch and listen, then play the mushroom melody back.','버섯의 멜로디를 듣고 같은 순서로 눌러요.']},
  creatures:{mechanic:'guide',prop:'forest-2',help:['Reader opens the animal’s address; guide takes it to its home.','독자가 주소를 열고 안내자가 동물을 집으로 데려가요.']},
@@ -44,12 +44,31 @@ function originalItems(q){return q.items.map(i=>({...i,art:i.art||''}));}
 function trialRounds(trial,r){
  const id=trial.id,easy=easyOf(trial),n=easy?3:4,seq=()=>take(colors,easy?3:4,r),opps=()=>take(wordBank,n,r).map(([a,b,c,d])=>Q('Find the opposite of '+a+'.',words(shuffle([b,c,d],r)),b));
  if(id==='typewriter'){
-  const sentences=[['I','have','a','key.'],['The','door','is','blue.'],['We','can','see','a','ghost.'],['The','key','is','small.'],['I','like','the','moon.'],['A','bird','can','fly.'],['The','frog','is','green.']];
-  return take(sentences,n,r).map(a=>{const mapped=a.map((x,i)=>t('w'+i,'',x));return Q('Build the sentence.',shuffle(mapped,r),mapped.map(x=>x.id),{sentence:a.join(' '),art:a.includes('key.')?'key':a.includes('moon.')?'moon':a.includes('fly.')?'bird':a.includes('green.')?'frog':a.includes('ghost.')?'monster:ghost':a.includes('blue.')?'object:door':'',hint:'Build the sentence. Start with a capital letter.'});});
+  const sentences=[['I','have','a','key.'],['The','door','is','closed.'],['We','can','see','a','ghost.'],['The','key','is','small.'],['I','like','the','moon.'],['A','bird','can','fly.'],['The','frog','is','green.']];
+  return take(sentences,n,r).map(a=>{const mapped=a.map((x,i)=>t('w'+i,'',x));return Q('Build the sentence.',shuffle(mapped,r),mapped.map(x=>x.id),{sentence:a.join(' '),art:a.includes('key.')?'key':a.includes('moon.')?'moon':a.includes('fly.')?'bird':a.includes('green.')?'frog':a.includes('ghost.')?'monster:ghost':a.includes('closed.')?'castle-door':'',hint:'Build the sentence. Start with a capital letter.'});});
  }
  if(id==='password'){return trial.lanes.map(l=>{const q=l.steps[0],a=q.answers.map(x=>q.items.find(i=>i.id===x[0])?.label||x[0]);const wheels=a.map(letter=>shuffle([letter,...take('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(x=>x!==letter),easy?3:5,r)],r));return Q(q.en,[],a,{wheels,owner:l.hero.owner,hero:l.hero});});}
- if(id==='bridge')return opps();
- if(id==='arrows')return take(dirs,4,r).map(d=>Q('Move '+d.toUpperCase()+'!',words(dirs),d,{dir:d}));
+ if(id==='bridge'){
+  const bank=[
+   ['I open a door with a ___.','key','shoe','moon','fish'],['A bird can ___.','fly','read','cook','write'],['A fish lives in ___.','water','fire','sand','snow'],['The opposite of hot is ___.','cold','tall','old','long'],['At night we can see the ___.','moon','chair','apple','shoe'],['We wear shoes on our ___.','feet','hands','ears','eyes'],['The opposite of up is ___.','down','left','open','big'],['I read a ___.','book','rock','tree','ball'],['A spider has eight ___.','legs','wings','tails','noses'],['A king wears a ___.','crown','rope','book','bell'],['We use a hammer to hit a ___.','nail','cloud','flower','star'],['A door is locked. Find a ___.','key','cake','ball','leaf'],['We use an umbrella when it ___.','rains','sings','sleeps','reads'],['The opposite of slow is ___.','fast','wet','soft','sad'],['A rabbit has long ___.','ears','wings','fins','necks'],['Snow is very ___.','cold','hot','loud','fast']
+  ];
+  return take(bank,5,r).map(([en,answer,...rest])=>Q(en,words(shuffle([answer,...rest.slice(0,easy?2:3)],r)),answer));
+ }
+ if(id==='arrows'){
+  const simple=['cat','dog','sun','hat','key','cup','bed','pen','box','bag','red','run','map','book','door','fish','moon','tree','star','frog','bird','blue','gold','ship','king','bell','wood','rock'];
+  const medium=['book','door','fish','moon','tree','star','frog','bird','blue','gold','ship','king','bell','wood','rock','sword','crown','torch','water','bread','green','stone','ghost','horse','night','light','cloud','plant','queen','mouse'];
+  const hard=['sword','crown','torch','water','bread','green','stone','ghost','horse','night','light','cloud','plant','queen','mouse','castle','dragon','bridge','forest','flower','silver','rabbit','winter','shield','potion','little','yellow','purple','puzzle','animal'];
+  const pool=easy?simple:trial.duration===36?hard:medium;
+  return take(pool,5,r).map(answer=>{
+   const opts=shuffle([answer,...take(pool.filter(x=>x!==answer&&x.length===answer.length),4,r)],r);
+   if(opts.length<5)opts.push(...take(pool.filter(x=>!opts.includes(x)),5-opts.length,r));
+   // The resting position is never a free point.
+   if(opts[2]===answer)[opts[1],opts[2]]=[opts[2],opts[1]];
+   let scrambled=answer;for(let i=0;i<16&&scrambled===answer;i++)scrambled=shuffle(answer.split(''),r).join('');
+   if(scrambled===answer)scrambled=answer.slice(1)+answer[0];
+   return Q('Unscramble: '+scrambled.toUpperCase(),words(opts),answer,{scrambled});
+  });
+ }
  if(id==='trees'){const extra=[['The tree with red leaves.','red'],['The tree with blue leaves.','blue'],['The tree with yellow leaves.','yellow'],['The tree with green leaves.','green'],['The tree with purple leaves.','purple']];return take(extra,n,r).map(([en,a])=>Q('Give a leaf to '+en.toLowerCase(),colored(colors),a));}
  if(id==='mushrooms'){return Array.from({length:3},(_,i)=>{const a=Array.from({length:3+i},()=>rand(colors,r));return Q('Watch the '+(i+1)+' mushroom melody.',colored(colors),a,{preview:a});});}
  if(id==='creatures'){const m=[['fish','pond','I live in water.'],['rabbit','burrow','I live in a hole under the ground.'],['bird','nest','I build a nest in a tree.'],['owl','nest','I sleep in a tree.'],['deer','forest','I live among trees.'],['frog','pond','I live near a pond.']];return take(m,n,r).map(([a,b,en])=>Q(en,things(['pond','burrow','nest','forest']),b,{source:t(a),read:true}));}
@@ -80,8 +99,9 @@ function create(trial,rng=Math.random){
  if(!has(trial.id))throw Error('Unknown activity '+trial.id);const rounds=trialRounds(trial,rng),mechanic=spec[trial.id].mechanic,heroes=trial.lanes.map(x=>x.hero),secret=trial.secret;
  if(!rounds.length)throw Error('No stage rounds '+trial.id);
  const total=rounds.reduce((sum,q)=>sum+((['type','music','echo','trace','pour','seal','wind','story'].includes(mechanic)||q.sequence)?q.answer.length:1),0);
- const duration=trial.def.risk&&trial.def.floor!==4?(easyOf(trial)?64:trial.duration===36?49:57):null;
- return {trial,id:trial.id,mechanic,rounds,heroes,secret,round:0,part:0,correct:0,total,errors:0,elapsed:0,duration,perfectTime:duration?duration*.87:secret?rounds.length*35:Math.max(55,total*12),done:false,feedback:null,phase:secret?'handoff':'play',started:0,previewStarted:0,previewDone:false,selected:null,holds:{},holdAt:{},latch:0,ready:{},rubbing:0,hitCount:0,dials:[0,0,0],placed:[],scores:heroes.map(h=>({owner:h.owner,correct:0,total:secret?1:total,miss:0,elapsed:0})),pos:{x:1,y:1},steps:[],lastAction:0};
+ const waveSeconds=easyOf(trial)?9.5:trial.duration===36?7:8.5;
+ const duration=trial.id==='arrows'?rounds.length*(waveSeconds+2.55)+4:trial.id==='bridge'?(easyOf(trial)?72:trial.duration===36?58:65):trial.def.risk&&trial.def.floor!==4?(easyOf(trial)?64:trial.duration===36?49:57):null;
+ return {trial,id:trial.id,mechanic,rounds,heroes,secret,round:0,part:0,correct:0,total,errors:0,elapsed:0,duration,perfectTime:duration?(trial.id==='arrows'?duration:duration*.92):secret?rounds.length*35:Math.max(55,total*12),done:false,feedback:null,phase:secret?'handoff':trial.id==='arrows'?'arrow-ready':'play',started:0,previewStarted:0,previewDone:false,selected:null,holds:{},holdAt:{},latch:0,ready:{},rubbing:0,hitCount:0,dials:[0,0,0],placed:[],scores:heroes.map(h=>({owner:h.owner,correct:0,total:secret?1:total,miss:0,elapsed:0})),pos:{x:1,y:1},steps:[],lastAction:0,waveSeconds,lane:2,waveAt:0,shotAt:0,impactAt:0,lockedLane:null,castleFx:null,settleAt:0,bridgeWord:null,bridgeGood:false,secretAt:0};
 }
 const current=s=>s.rounds[Math.min(s.round,s.rounds.length-1)],expected=s=>current(s).answer[s.part],tell=(s,en,ko,good=false)=>{if(!s.secret)s.feedback={en,ko,good,until:s.elapsed+1.15};},sc=s=>s.secret?s.scores[s.round]:null;
 function fail(s,en='Try again.',ko='다시 해 봐요.'){s.errors++;if(sc(s))sc(s).miss++;tell(s,en,ko);return false;}
@@ -97,12 +117,25 @@ const held=s=>!!s.holds.support&&s.elapsed-(s.holdAt.support??s.elapsed)>=.25||s
 function match(s,id){const q=current(s);return q.any?q.answer.includes(id):q.equivalent?q.items.find(x=>x.id===id)?.label===q.items.find(x=>x.id===expected(s))?.label:expected(s)===id;}
 function act(s,a){
  if(s.done)return false;const q=current(s),m=s.mechanic;s.lastAction=s.elapsed;
+ if(m==='dodge'){
+  if(a.type==='begin'&&s.phase==='arrow-ready'){s.phase='aim';s.waveAt=s.elapsed;return true;}
+  if(a.type==='aim'&&s.phase==='aim'&&Number.isInteger(a.lane)&&a.lane>=0&&a.lane<5){s.lane=a.lane;return true;}
+  return false;
+ }
+ if(m==='bridge'){
+  if(s.phase!=='play'||!['choose','drop'].includes(a.type)||!q.items.some(x=>x.id===a.id))return false;
+  const good=match(s,a.id);s.bridgeWord=a.id;s.bridgeGood=good;s.settleAt=s.elapsed;s.phase='bridge-settle';
+  if(good){hit(s);s.steps.push(a.id);tell(s,'A safe plank!','안전한 널빤지!',true);}
+  else fail(s,'The plank breaks!','널빤지가 부서져요!');
+  return good;
+ }
+ if(s.phase==='secret-recorded'||s.phase==='type-settle')return false;
  if(a.type==='ready'&&s.phase==='handoff'){s.phase='play';s.started=s.elapsed;return true;}if(s.phase==='handoff')return false;
  if(a.type==='hold'){if(s.holds[a.id])return false;s.holds[a.id]=true;s.holdAt[a.id]=s.elapsed;return true;}
  if(a.type==='release'){delete s.holds[a.id];delete s.holdAt[a.id];return true;}
  if(a.type==='read'&&q.read){s.ready.read=true;return true;}
  if(a.type==='rub'&&m==='rubbing'){s.rubbing=Math.min(1,s.rubbing+a.amount);return true;}
- if(m==='dial'){if(a.type==='turn'&&q.wheels[a.i]){s.dials[a.i]=(s.dials[a.i]+a.dir+q.wheels[a.i].length)%q.wheels[a.i].length;return true;}if(a.type==='unlock'){const ok=q.wheels.every((w,i)=>w[s.dials[i]]===q.answer[i]);hit(s,ok);advance(s);return ok;}return false;}
+ if(m==='dial'){if(a.type==='turn'&&q.wheels[a.i]){s.dials[a.i]=(s.dials[a.i]+a.dir+q.wheels[a.i].length)%q.wheels[a.i].length;return true;}if(a.type==='unlock'){const ok=q.wheels.every((w,i)=>w[s.dials[i]]===q.answer[i]);hit(s,ok);s.secretAt=s.elapsed;s.phase='secret-recorded';return ok;}return false;}
  if(m==='music'||m==='echo'){if(!s.previewDone)return false;if(a.type==='replay'&&s.part===0){s.previewDone=false;s.previewStarted=s.elapsed;return true;}}
  if(m==='balance')return false; // solved by holding while the puppet balances
  if(m==='assemble'){if(a.type==='supply'){if(a.id!==q.answer[0])return fail(s,'Read the part name.','부품 이름을 읽어요.');s.ready.part=a.id;return true;}if(a.type==='fit'){if(s.ready.part!==q.answer[0])return false;return succeedOne(s,s.ready.part);}return false;}
@@ -120,6 +153,14 @@ function act(s,a){
  if(a.type!=='choose'&&a.type!=='trace'&&a.type!=='drop')return false;
  if(m==='oracle'){const good=q.answer.includes(a.id);hit(s,good);advance(s);return good;}
  if(m==='hammer'){if(!match(s,a.id)){s.hitCount=0;return fail(s);}s.hitCount++;if(s.hitCount<2){tell(s,'One more hit!','한 번 더!',true);return true;}return succeedOne(s,a.id);}
+ if(m==='type'){
+  if(s.placed.includes(a.id))return false;
+  s.castleFx={id:a.id,good:match(s,a.id),at:s.elapsed};
+  if(!s.castleFx.good)return fail(s,'Try another word.','다른 단어를 골라요.');
+  hit(s);s.placed.push(a.id);s.part++;
+  if(s.part>=q.answer.length){s.phase='type-settle';s.settleAt=s.elapsed;tell(s,'Sentence complete!','문장이 완성됐어요!',true);}
+  return true;
+ }
  if(m==='dodge'||m==='boat'){if(!match(s,a.id))return fail(s,'That direction is not safe.','그 방향은 안전하지 않아요.');if(m==='boat')s.pos={x:q.x,y:q.y};s.steps.push(a.id);return succeedOne(s,a.id);}
  if(m==='bridge'||m==='spell'){if(!match(s,a.id)){s.steps.push('fall');fail(s,'The stone cracks!','돌이 깨져요!');advance(s);return false;}s.steps.push(a.id);return succeedOne(s,a.id);}
  if(m==='lava'){if(!q.answer.includes(a.id))return fail(s);return succeedOne(s,a.id);}
@@ -130,16 +171,33 @@ function act(s,a){
  if(!match(s,a.id))return fail(s);
  return succeedOne(s,a.id);
 }
-function tick(s,dt){if(s.done||s.phase==='handoff')return;s.elapsed+=Math.max(0,dt);const q=current(s),m=s.mechanic;
+function tick(s,dt){if(s.done||s.phase==='handoff'||s.phase==='arrow-ready')return;s.elapsed+=Math.max(0,dt);const q=current(s),m=s.mechanic;
+ if(m==='bridge'&&s.phase==='bridge-settle'&&s.elapsed-s.settleAt>=1.55){
+  if(s.bridgeGood)advance(s);else{s.phase='play';s.bridgeWord=null;}
+ }
+ if(m==='type'&&s.phase==='type-settle'&&s.elapsed-s.settleAt>=1.35){advance(s);s.castleFx=null;}
+ if(m==='dial'&&s.phase==='secret-recorded'&&s.elapsed-s.secretAt>=.95)advance(s);
+ if(m==='dodge'){
+  // Select before the deadline; only a real volley decides the result.
+  if(s.phase==='aim'&&s.elapsed-s.waveAt>=s.waveSeconds){s.phase='volley';s.shotAt=s.elapsed;s.lockedLane=s.lane;}
+  else if(s.phase==='volley'&&s.elapsed-s.shotAt>=.65){
+   const good=q.items[s.lockedLane]?.id===q.answer[0];
+   hit(s,good);s.steps.push(good?'safe':'hit');s.impactAt=s.elapsed;s.phase='arrow-impact';
+   tell(s,good?'You dodged the arrows!':'Hit! The safe word was '+q.answer[0]+'.',good?'화살을 피했어요!':'화살에 맞았어요!',good);
+  }else if(s.phase==='arrow-impact'&&s.elapsed-s.impactAt>=1.75){
+   advance(s);if(!s.done){s.phase='aim';s.lane=2;s.lockedLane=null;s.waveAt=s.elapsed;}
+  }
+ }
+ if(s.done)return;
  if((m==='music'||m==='echo')&&!s.previewDone&&s.elapsed-s.previewStarted>=q.preview.length*.85+1)s.previewDone=true;
  if(m==='balance'){const h=Object.keys(s.holds)[0];if(h&&s.elapsed-s.holdAt[h]>=.85){if(h===q.answer[0])succeedOne(s,h);else{fail(s,'Careful! Lean the other way.','조심! 반대쪽으로 기울여요.');delete s.holds[h];delete s.holdAt[h];}}}
  if(s.heroes.length===2&&m==='guardians'&&s.holds.support&&s.elapsed-s.holdAt.support>.65)s.latch=s.elapsed+8;
- if(s.duration&&s.elapsed>=s.duration){s.elapsed=s.duration;s.done=true;s.phase='finished';}
+ if(s.duration&&s.elapsed>=s.duration){if(['bridge-settle','arrow-impact'].includes(s.phase)&&s.round===s.rounds.length-1&&s.correct===s.total){s.done=true;s.phase='finished';}else{s.elapsed=s.duration;s.done=true;s.phase='finished';}}
 }
 function result(s,force=false){const D=root.ExploreActivities||(typeof require==='function'?require('./exploration-activities-data.js'):null),full=s.correct===s.total,stars=D.rate(s.correct,s.total,s.errors,s.elapsed,s.perfectTime,full&&!force);const lanes=s.secret?s.scores.map(l=>({...l,stars:D.rate(l.correct,l.total,l.miss,l.elapsed,35,l.correct===l.total)})):s.heroes.map(h=>({owner:h.owner,correct:s.correct,total:s.total,miss:s.errors,elapsed:s.elapsed,stars}));return {stars,damage:(5-stars)*5,correct:s.correct,total:s.total,miss:s.errors,elapsed:s.elapsed,lanes};}
 /* Rendering toolkit: sprites, irregular paper surfaces and physical hit areas.
    Static scenes are drawn only when changed; active animations are capped at 30 Hz. */
-const cache=new Map(),stages=['typewriter','lock','mailbox','bottle','plank','boat','rock','rune','valve','fan','mask','crystal','burrow','nest','pond','cave','cubby','mallet','seal','signpost','envelope','barrel','socket','gate','openbook','book','shelf','slab','brace','wheel','lever','twigs'];
+const cache=new Map(),stages=['castle-bridge-frame','castle-typewriter','castle-deck-plank','castle-arrow','castle-arrow-slit','castle-clue','castle-star','castle-broken-plank','typewriter','lock','mailbox','bottle','plank','boat','rock','rune','valve','fan','mask','crystal','burrow','nest','pond','cave','cubby','mallet','seal','signpost','envelope','barrel','socket','gate','openbook','book','shelf','slab','brace','wheel','lever','twigs'];
 const font='"Bree Serif","Quest Korean",sans-serif';
 const clean=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function resolveArt(key){
@@ -148,8 +206,9 @@ function resolveArt(key){
  if(a==='scene'){const d=root.ExploreActivities?.byId?.[b];return d?P+d.art+'.webp?v=20261230-10':null;}
  if(a==='object'){const map={castle:'castle-0',forest:'forest-0',cavern:'cavern-0',mountain:'hazards-6',door:'gate',note:'envelope'};return resolveArt(map[b]||b);}
  if(a==='color'||a==='shape'||a==='dir')return null;
- if(stages.includes(key)||key.startsWith('sign-')||key.endsWith('-background'))return S+key+'.webp?v=20261230-10';
+ if(stages.includes(key)||key.startsWith('sign-')||key.endsWith('-background'))return S+key+'.webp?v=20261230-11';
  if(tokens.includes(key))return P+'token-'+key+'.webp';
+ if(key==='castle-door')return A+'explore/door.webp';
  if(key==='forest')return P+'forest-0.webp?v=20261230-10';
  if(key==='flame')return A+'explore/torch.webp';
  if(key==='campfire')return A+'explore/campfire.webp';
@@ -157,14 +216,14 @@ function resolveArt(key){
  return null;
 }
 function load(url){if(!url)return Promise.resolve(null);if(cache.has(url))return cache.get(url);const p=new Promise(resolve=>{const img=new Image();let ended=false;const fin=x=>{if(ended)return;ended=true;clearTimeout(timer);resolve(x);},timer=setTimeout(()=>fin(null),5000);img.onload=()=>{if(img.decode)img.decode().catch(()=>{}).then(()=>fin(img));else fin(img);};img.onerror=()=>fin(null);img.src=url;});cache.set(url,p);return p;}
-function start(container,trial,onFinish){
- const s=create(trial),d=spec[s.id],theme=['','castle','forest','cavern','mountain'][trial.def.floor],bg=theme==='castle'?(trial.def.risk?'ceiling-background':'library-background'):theme==='forest'?(trial.def.risk?'vines-background':'giant-background'):theme+'-background';
+function start(container,trial,onFinish,playEffect=()=>{}){
+ const s=create(trial),d=spec[s.id],theme=['','castle','forest','cavern','mountain'][trial.def.floor],bg=theme==='castle'?(trial.id==='bridge'?'castle-bridge-background':trial.id==='arrows'?'castle-arrows-background':trial.def.risk?'ceiling-background':'library-background'):theme==='forest'?(trial.def.risk?'vines-background':'giant-background'):theme+'-background';
  let ended=false,paused=false,raf=0,nowLast=0,lastDraw=0,dirty=true,ready=false,hitAreas=[],drag=null,selected=null,pointers=new Map(),finishAt=null,clockPrev='',progressPrev='',lastSpeak='',sound=null,roundSeen=0,flashAt=0;const images={};
  container.innerHTML='<div class="stage-game quest-game theme-'+theme+'"><header class="sg-header"><div><h2>'+clean(trial.def.name)+' <small>'+clean(trial.def.ko)+'</small></h2></div><div class="sg-status"><span data-quest-progress></span><span data-quest-clock></span></div></header><div class="sg-theatre"><canvas class="sg-canvas" aria-label="'+clean(trial.def.name+' — '+d.help[0])+'"></canvas><div class="sg-loading"><span>Preparing the paper theatre…</span><small>종이 극장 준비 중…</small></div></div><footer class="sg-footer"><div>'+clean(d.help[0])+'<small>'+clean(d.help[1])+'</small></div><button data-quest-teacher>Teacher <small>선생님</small></button><button data-quest-finish>Finish <small>종료</small></button></footer><div class="sg-pause" hidden><section><h2>Activity paused <small>활동 일시 정지</small></h2><button data-quest-resume>Resume <small>계속</small></button><button data-quest-skip>Skip — no HP lost <small>건너뛰기 · 피해 없음</small></button></section></div></div>';
  const theatre=container.querySelector('.sg-theatre'),canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),loading=container.querySelector('.sg-loading'),clock=container.querySelector('[data-quest-clock]'),progress=container.querySelector('[data-quest-progress]'),pause=container.querySelector('.sg-pause');
- const assets=new Set([bg,'sign-'+theme,d.prop,...s.heroes.map(h=>'hero:'+h.id)]);
+ const assets=new Set([bg,theme==='castle'?'castle-clue':'sign-'+theme,d.prop,...s.heroes.map(h=>'hero:'+h.id)]);if(theme==='castle')assets.add('castle-star');
  // Only decode the specific props and vocabulary used by this activity.
- const common={type:['openbook','typewriter'],dial:['lock'],bridge:['plank','rock'],dodge:['castle-4'],tree:['forest-0','leaf','tree'],music:['mushroom'],guide:['burrow','nest','pond','forest','envelope'],mail:['mailbox','envelope'],pour:['bottle','barrel','forest-4','openbook'],balance:['plank','rope','pond'],fan:['fan','barrel'],trace:['crystal'],rubbing:['rock','rune'],echo:['crystal','cavern-2'],assemble:['gear','socket','cubby','mallet','valve'],guardians:['rune','seal','crystal'],oracle:['crystal','cavern-5'],hammer:['rock','mallet'],boat:['boat','pond','stone'],overload:['crystal','valve','socket'],spell:['rock','stone'],plug:['valve','fan','mask','bottle'],seal:['seal','rune','crystal'],gate:['gate','flame','ice'],wind:['plank','rock'],lava:['rock','hazards-6'],story:['openbook','book']}[s.mechanic]||[];
+ const common={type:['castle-typewriter','typewriter'],dial:['lock'],bridge:['castle-deck-plank','castle-broken-plank','castle-bridge-frame'],dodge:['castle-arrow','castle-arrow-slit'],tree:['forest-0','leaf','tree'],music:['mushroom'],guide:['burrow','nest','pond','forest','envelope'],mail:['mailbox','envelope'],pour:['bottle','barrel','forest-4','openbook'],balance:['plank','rope','pond'],fan:['fan','barrel'],trace:['crystal'],rubbing:['rock','rune'],echo:['crystal','cavern-2'],assemble:['gear','socket','cubby','mallet','valve'],guardians:['rune','seal','crystal'],oracle:['crystal','cavern-5'],hammer:['rock','mallet'],boat:['boat','pond','stone'],overload:['crystal','valve','socket'],spell:['rock','stone'],plug:['valve','fan','mask','bottle'],seal:['seal','rune','crystal'],gate:['gate','flame','ice'],wind:['plank','rock'],lava:['rock','hazards-6'],story:['openbook','book']}[s.mechanic]||[];
  common.forEach(k=>assets.add(k));for(const q of s.rounds){for(const i of q.items)if(i.art)assets.add(i.art);if(q.art)assets.add(q.art);if(q.source?.art)assets.add(q.source.art);if(q.hero)assets.add('hero:'+q.hero.id);}
  // Front-facing character is intentionally the same papercraft puppet as combat.
  const promises=[...assets].map(async k=>images[k]=await load(resolveArt(k)));
@@ -185,11 +244,16 @@ function start(container,trial,onFinish){
  function region(x,y,w,h,data){hitAreas.push({x,y,w,h,...data});}
  function button(x,y,w,h,en,a,opts={}){const c=opts.color||'#754c35';shadow(()=>poly([[x+5,y],[x+w-5,y+2],[x+w,y+h-7],[x+w-7,y+h],[x,y+h-4]],c,opts.active?'#ffed9a':'#cdb080'));txt(en,x+w/2,y+h/2,opts.size||30,opts.ink||'#fff4d5','center',w-16);if(a)region(x,y,w,h,{kind:'press',a});}
  function label(x,y,t,w=170){rect(x-w/2,y-20,w,40,'#2d2432e8','#ae936a',5);txt(t,x,y,24,'#ffeaca','center',w-12);}
- function hero(h,x,y,w=110,hh=135){if(h)img('hero:'+h.id,x,y,w,hh,0);}
+ function hero(h,x,y,w=110,hh=135,angle=0){if(h)img('hero:'+h.id,x,y,w,hh,angle);}
  function role(i,x,y){const h=s.heroes[i];if(!h)return;hero(h,x,y,90,110);}
  function artItem(it,x,y,w,h){if(!it)return;const art=it.art;if(art?.startsWith('color:')){const c=art.split(':')[1];circle(x+w/2,y+h/2,Math.min(w,h)*.32,C[c]||'#d7c5a4','#e9c790');}else if(art?.startsWith('shape:')){shape(art.split(':')[1],x+w/2,y+h/2,Math.min(w,h)*.32,'#d4bb65');}else if(!img(art,x,y,w,h)&&!art?.startsWith('dir:'))txt(it.label,x+w/2,y+h/2,32,'#fff1cf','center',w-8);}
  function shape(name,x,y,r,c){if(name==='circle')circle(x,y,r,c,'#5f4737');else if(name==='square')rect(x-r,y-r,r*2,r*2,c,'#5f4737',2);else{const p=Array.from({length:10},(_,i)=>[x+Math.cos(i*Math.PI/5-Math.PI/2)*(i%2?r*.47:r),y+Math.sin(i*Math.PI/5-Math.PI/2)*(i%2?r*.47:r)]);poly(p,c,'#5f4737');}}
- function clue(q,override){const en=override||q.en,sign=images['sign-'+theme],w=Math.min(1250,Math.max(700,en.length*15)),x=(W-w)/2,y=8,h=125;
+ function fitText(t,x,y,maxW,start=37,min=22,ink='#3b2a22'){let size=start;ctx.font=size+'px '+font;while(size>min&&ctx.measureText(t).width>maxW){size--;ctx.font=size+'px '+font;}txt(t,x,y,size,ink,'center',maxW);}
+ function castleSign(en,ko){
+  const x=202,y=8,w=1036,h=113,art=images['castle-clue'];if(art){const e=Math.round(art.width*.18),dw=Math.min(110,Math.round(e/art.height*h));ctx.drawImage(art,0,0,e,art.height,x,y,dw,h);ctx.drawImage(art,e,0,art.width-2*e,art.height,x+dw,y,w-2*dw,h);ctx.drawImage(art,art.width-e,0,e,art.height,x+w-dw,y,dw,h);}else shadow(()=>poly([[x+12,y+4],[x+w-12,y],[x+w,y+h-7],[x+8,y+h],[x,y+12]],'#e9cf9f','#aa8055'));
+  fitText(en,W/2,ko?y+45:y+56,w-118,42,23);if(ko)fitText(ko,W/2,y+81,w-118,19,15,'#765338');
+ }
+ function clue(q,override){const en=override||q.en;if(theme==='castle'){castleSign(en,s.mechanic==='dodge'?'글자 순서를 맞혀요.':s.mechanic==='bridge'?'빈칸에 알맞은 단어를 넣어요.':s.mechanic==='dial'?'단서를 읽고 비밀 단어를 찾아요.':'문장을 완성해요.');return;}const sign=images['sign-'+theme],w=Math.min(1250,Math.max(700,en.length*15)),x=(W-w)/2,y=8,h=125;
   // The ends of the real paper prop are kept at their original scale, the centre extends to fit the text.
   if(sign){const e=Math.round(sign.width*.20),dw=Math.min(145,sign.width/sign.height*h*.20);ctx.drawImage(sign,0,0,e,sign.height,x,y,dw,h);ctx.drawImage(sign,e,0,sign.width-2*e,sign.height,x+dw,y,w-2*dw,h);ctx.drawImage(sign,sign.width-e,0,e,sign.height,x+w-dw,y,dw,h);}
   else poly([[x+15,y+10],[x+w-12,y],[x+w,y+h],[x,y+h-10]],'#cdb88c','#997456');
@@ -209,10 +273,103 @@ function start(container,trial,onFinish){
  function progressDots(x=720,y=714,n=s.rounds.length,done=s.round){for(let i=0;i<n;i++){const w=Math.min(38,600/n);circle(x+(i-(n-1)/2)*w,y,Math.min(12,w*.35),i<done?'#8abb79':i===done?'#f7d27d':'#353c33','#bba879');}}
  function stripPieces(items,y=530,kind='drag',max=12,opts={}){const all=items.slice(0,max),w=Math.min(166,Math.floor(1250/all.length)-9),gap=10,xx=(W-(w*all.length+gap*(all.length-1)))/2;all.forEach((it,i)=>{if(opts.hidePlaced&&s.placed.includes(it.id))return;itemCard(it,xx+i*(w+gap),y,w,Math.min(155,690-y),kind,{active:selected?.id===it.id,...opts});});}
  function displayFeedback(){if(!s.feedback||s.feedback.until<s.elapsed)return;const f=s.feedback;ctx.save();ctx.fillStyle=f.good?'#517b3de8':'#9b4846ed';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(405,674,630,49,12);else ctx.rect(405,674,630,49);ctx.fill();txt(f.en,720,693,24,'#fff4d1','center',600);txt(f.ko,720,709,15,'#fff4d1','center',600);ctx.restore();}
- function typewriter(q){img('typewriter',300,220,840,455);img(q.art,74,175,190,180);txt('Build the sentence.',720,167,30);const n=q.answer.length,w=Math.min(200,1050/n),x=(W-n*w)/2;for(let i=0;i<n;i++){const it=q.items.find(t=>t.id===s.placed[i]);rect(x+i*w+4,234,w-8,72,'#f0ddaa','#7e5d41',4);txt(it?.label||'…',x+i*w+w/2,271,32,'#3a291e','center',w-15);}stripPieces(q.items,510,'press',12,{hidePlaced:true,color:'#5b6549',size:34});}
- function password(q){img('lock',410,140,620,500);for(let i=0;i<3;i++){const x=563+i*157;button(x-61,239,122,62,'▲',{type:'turn',i,dir:1},{color:'#78532f'});rect(x-58,310,116,86,'#eddbaf','#9b6b3e');txt(q.wheels[i][s.dials[i]],x,353,49,'#432c22');button(x-61,406,122,62,'▼',{type:'turn',i,dir:-1},{color:'#78532f'});}button(574,590,292,66,'Unlock · 열기',{type:'unlock'},{color:'#8b542d'});}
- function bridge(q){for(let i=0;i<s.rounds.length;i++){const x=110+i*(1220/s.rounds.length);img('plank',x,470,220,165);if(i<s.round){const good=s.steps[i]!=='fall';label(x+110,612,good?'✓':'×',85);}}hero(s.heroes[0],70+s.round*(1200/s.rounds.length),320,130,170);q.items.forEach((it,i)=>{const x=210+i*360;img('plank',x,205,295,220);label(x+147,319,it.label,250);region(x,205,295,220,{kind:'press',a:{type:'choose',id:it.id}});});}
- function dodge(q){img('castle-4',100,170,225,290);const cx=720,cy=406,step=166;for(const d of dirs){const [dx,dy]=delta[d],x=cx+dx*step,y=cy+dy*step;shadow(()=>poly([[x-71,y-57],[x+66,y-60],[x+71,y+60],[x-70,y+58]],'#5b5654','#d3b892'));txt(arrows[d],x,y,62);region(x-78,y-65,156,130,{kind:'press',a:{type:'choose',id:d}});}hero(s.heroes[0],cx-72,cy-85,144,170);region(cx-86,cy-86,172,172,{kind:'swipe'});for(let i=0;i<3;i++){const y=225+i*105,x=1140-((s.elapsed*260+i*100)%260);line([[x,y],[x+110,y]],'#d7bc88',8);poly([[x+110,y-12],[x+140,y],[x+110,y+12]],'#a9b7b8','#614937');}txt('Drag the puppet · 인형 이동',720,662,25);}
+ function typewriter(q){
+  // Paper protrudes from the roller; word keys sit below the machine, not on top of the artwork.
+  const complete=s.phase==='type-settle',n=q.answer.length,w=Math.min(205,750/n),x=(W-n*w)/2;
+  // The full cut-out includes a blank sheet, roller and paper keys, at its natural ratio.
+  if(!img('castle-typewriter',250,130,940,470)){
+   shadow(()=>poly([[275,150],[1165,150],[1153,299],[287,299]],'#f2ddb2','#99754c'));
+   img('typewriter',465,285,510,310);
+  }
+  if(q.art)img(q.art,40,348,195,190);
+  const next=s.part,fx=s.castleFx,age=fx?s.elapsed-fx.at:99;
+  for(let i=0;i<n;i++){const xx=x+i*w+6,it=q.items.find(t=>t.id===s.placed[i]);line([[xx,255],[xx+w-12,255]],i===next?'#a97a36':'#bd9d69',i===next?5:2);if(it)fitText(it.label,xx+(w-12)/2,221,w-17,38,22,'#382d24');}
+  const keys=q.items,kw=Math.min(214,Math.floor(1140/keys.length)),kx=(W-kw*keys.length)/2;
+  keys.forEach((it,i)=>{const xx=kx+i*kw+6,y=605,used=s.placed.includes(it.id),bad=fx?.id===it.id&&!fx.good&&age<.75,good=fx?.id===it.id&&fx.good&&age<.75;
+   ctx.save();if(bad)ctx.translate(Math.sin(age*45)*8,0);
+   shadow(()=>{rect(xx,y+8,kw-12,82,'#5c4934','#322719',9);rect(xx,y,kw-12,82,used?'#8b8069':bad?'#b85e50':good?'#789555':'#ead4a7','#ad8952',9);});
+   if(used){tickMark(xx+(kw-12)/2,y+37,20,'#e8dabb');}else fitText(it.label,xx+(kw-12)/2,y+37,kw-26,39,23,'#3c2c20');
+   if(!used&&s.phase==='play')region(xx,y,kw-12,89,{kind:'press',a:{type:'choose',id:it.id}});ctx.restore();
+  });
+  if(complete){successBurst(1205,220,76);fitText('Sentence complete!',720,166,740,25,20,'#42723f');}
+ }
+ function crossMark(x,y,r=16,color='#ffad9a'){line([[x-r,y-r],[x+r,y+r]],color,Math.max(5,r*.22));line([[x+r,y-r],[x-r,y+r]],color,Math.max(5,r*.22));}
+ function tickMark(x,y,r=20,color='#dbe8ba'){line([[x-r,y],[x-r*.25,y+r*.7],[x+r,y-r*.7]],color,Math.max(5,r*.24));}
+ function successBurst(x,y,size=95){ctx.save();ctx.fillStyle='#f6d27725';circle(x,y,size*.78,'#f6d27730');for(let i=0;i<8;i++){const a=i*Math.PI/4;line([[x+Math.cos(a)*size*.72,y+Math.sin(a)*size*.72],[x+Math.cos(a)*size,y+Math.sin(a)*size]],'#ffdfa1',5);}if(!img('castle-star',x-size*.54,y-size*.54,size*1.08,size*1.08))txt('✓',x,y,size*.85,'#c6e9ae');ctx.restore();}
+
+ function password(q){
+  if(s.phase==='secret-recorded'){ctx.fillStyle='#211d26f7';ctx.fillRect(0,0,W,H);img('lock',600,160,240,280);txt('Answer recorded.',720,495,47);txt('답을 기록했어요.',720,548,25);return;}
+  img('lock',405,132,630,511);
+  // Letter wheels are grouped on a single bronze lock plate.
+  const bx=484,by=350,bw=472,bh=159;
+  shadow(()=>{rect(bx,by,bw,bh,'#977346','#4b3625',18);rect(bx+11,by+11,bw-22,bh-22,'#59432d','#c6a063',12);});
+  for(let i=0;i<3;i++){const x=562+i*158;
+   button(x-60,265,120,68,'',{type:'turn',i,dir:1},{color:'#856039'});poly([[x,282],[x-24,314],[x+24,314]],'#f5dda9','#c19c63');
+   rect(x-66,by+17,132,125,'#e7cda1','#a87d4f',9);line([[x-57,by+28],[x+57,by+28]],'#ffefd1',5);
+   txt(q.wheels[i][s.dials[i]],x,by+78,66,'#452e22');region(x-66,by+17,132,125,{kind:'dial-wheel',i});
+   button(x-60,523,120,68,'',{type:'turn',i,dir:-1},{color:'#856039'});poly([[x-24,542],[x+24,542],[x,574]],'#f5dda9','#c19c63');
+  }
+  button(542,635,356,70,'Unlock · 열기',{type:'unlock'},{color:'#896530',size:32});
+ }
+ function bridge(q){
+  const n=s.rounds.length,from=248,to=1192,pw=(to-from)/n,deckY=421,w=pw-8,idx=Math.min(s.round,n-1),gx=from+idx*pw+4,settling=s.phase==='bridge-settle',age=settling?s.elapsed-s.settleAt:0;
+  // The bridge is a single continuous suspended crossing. Only actual boards are drawn.
+  const rope=(y,col,width)=>line([[135,y-18],[from,y],[to,y],[1317,y-18]],col,width);
+  if(!img('castle-bridge-frame',85,117,1270,425)){
+   rope(deckY+29,'#3a2720',16);rope(deckY+29,'#947655',9);rope(deckY+69,'#483021',10);rope(deckY+69,'#bea07b',5);
+  }
+  for(let i=0;i<n;i++){
+   const x=from+i*pw+4,y=deckY+10;
+   if(i<s.round||settling&&s.bridgeGood&&i===idx){const word=s.steps[i]||s.bridgeWord;img('castle-deck-plank',x,y,w,83);fitText(word,x+w/2,y+39,w-28,31,20,'#3c291e');}
+   else if(i===idx){ctx.save();ctx.strokeStyle='#f3d091';ctx.lineWidth=4;ctx.setLineDash([8,7]);ctx.strokeRect(x+4,y+5,w-8,71);ctx.restore();if(!settling){txt('?',x+w/2,y+38,35,'#ffdaa1');region(x-12,y-24,w+24,137,{kind:'target',id:'gap',drop:id=>({type:'drop',id})});}}
+  }
+  // Hero wobbles forward only after the board is secured.
+  const walk=settling&&s.bridgeGood?clamp((age-.12)/1.02,0,1):0;const x=from-55+s.round*pw+pw*walk;
+  let wobble=settling&&!s.bridgeGood?Math.sin(age*24)*.15*Math.max(0,1-age):Math.sin(walk*Math.PI*6)*.08;
+  hero(s.heroes[0],x-73,deckY-157-Math.sin(walk*Math.PI)*14+(settling&&!s.bridgeGood?Math.sin(Math.min(1,age)*Math.PI)*24:0),146,188,wobble); // upright cut-out puppet
+  if(settling&&!s.bridgeGood){const f=clamp(age/1.05,0,1),dy=280*f*f;ctx.save();ctx.globalAlpha=1-Math.max(0,(f-.7)/.3);img('castle-broken-plank',gx,deckY+9+dy,w,83,wobble);ctx.restore();if(age<1.15)crossMark(gx+w/2,deckY-31,22,'#ee8b79');}
+  if(settling&&s.bridgeGood&&age<1.4)successBurst(gx+w/2,deckY-58,50);
+  const supplyW=230,sw=Math.min(supplyW,1120/q.items.length-15),left=(W-q.items.length*(sw+16)+16)/2;
+  if(!settling)q.items.forEach((it,i)=>{
+   const xx=left+i*(sw+16),yy=605;
+   if(drag?.item.id===it.id)return;
+   shadow(()=>img('castle-deck-plank',xx,yy,sw,84));if(selected?.id===it.id){ctx.strokeStyle='#ffde98';ctx.lineWidth=5;ctx.strokeRect(xx+2,yy+4,sw-4,76);}
+   fitText(it.label,xx+sw/2,yy+41,sw-29,34,22,'#3c291e');region(xx,yy,sw,88,{kind:'drag',id:it.id,item:it});
+  });
+  if(!settling){fitText('Complete the gap',720,565,800,25,20,'#f7dfb9');}
+  if(settling){fitText(s.bridgeGood?'Safe crossing!':'That plank crumbled.',720,610,900,36,25,s.bridgeGood?'#dbefad':'#ffb3a2');if(!s.bridgeGood)fitText('Try another plank. · 다른 널빤지를 골라요.',720,653,930,24,19,'#f7dfb9');}
+ }
+ const laneY=i=>202+i*109;
+ let arrowVisual=laneY(2),arrowRound=-1;
+ function dodge(q){
+  const aim=s.phase==='aim',intro=s.phase==='arrow-ready',firing=s.phase==='volley',impact=s.phase==='arrow-impact',safe=q.items.findIndex(it=>it.id===q.answer[0]),left=118;
+  const t=aim?Math.max(0,s.waveSeconds-(s.elapsed-s.waveAt)):0;
+  // Timer bar is separate from the playing field. The five paths have no drawn lane dividers.
+  rect(443,130,554,20,'#392a2a','#b69a74',7);if(aim){rect(447,134,546*t/s.waveSeconds,12,t<2.1?'#c5654a':'#cfb66a',null,5);txt(t<2.1?'Arrows ready!':'Arrows in '+Math.ceil(t)+'s',720,167,23,t<2.1?'#ffc394':'#f7e4c4');}else if(intro)txt('Read the word and move the puppet.',720,167,25);else if(firing)txt('Volley!',720,166,30,'#ffdd9e');
+  const selectedLane=firing||impact?s.lockedLane:s.lane;
+  if(arrowRound!==s.round){arrowRound=s.round;arrowVisual=laneY(2);}
+  arrowVisual+= (laneY(selectedLane??2)-arrowVisual)*(firing||impact?1:.58);
+  for(let i=0;i<5;i++){
+   const y=laneY(i),it=q.items[i];
+   img('castle-arrow-slit',30,y-48,180,96); 
+   const selected=i===selectedLane,showAnswer=impact&&i===safe;
+   if(showAnswer){shadow(()=>rect(924,y-34,278,68,'#526e48','#d8d998',10));}
+   else if(selected){shadow(()=>rect(924,y-34,278,68,'#786247','#f2d091',10));}
+   fitText(it.label,1063,y,255,42,28,showAnswer?'#fff1c6':'#f4e1bc');
+   if(firing||impact){
+    if(i!==safe){const progress=firing?clamp((s.elapsed-s.shotAt)/.65,0,1):1,x=left+progress*1190;const fade=impact?Math.max(0,1-(s.elapsed-s.impactAt)/.55):1;
+     ctx.save();ctx.globalAlpha=fade;img('castle-arrow',x-170,y-23,170,46);ctx.restore();}
+   }else if(aim&&t<1.8&&Math.floor(t*5)%2===0){ctx.save();ctx.globalAlpha=.32;circle(119,y,34,'#f19a5b');ctx.restore();}
+  }
+  ctx.save();const bad=impact&&s.steps.at(-1)==='hit',age=impact?s.elapsed-s.impactAt:0;
+  if(bad){ctx.translate(Math.sin(age*36)*12*Math.max(0,1-age),0);ctx.rotate(0);}
+  hero(s.heroes[0],1210,arrowVisual-65,135,130);
+  if(impact&&age<1.5){if(bad){circle(1277,arrowVisual,52,'#ab463d33','#da806f');crossMark(1277,arrowVisual-59,20,'#ff9f91');}else successBurst(1277,arrowVisual-49,48);}
+  ctx.restore();
+  if(aim)region(900,147,540,592,{kind:'arrow-aim'});
+  if(impact){const good=s.steps.at(-1)==='safe';shadow(()=>rect(370,328,590,112,good?'#405e43ee':'#743f3aee',good?'#c4d797':'#eaa18b',12));fitText(good?'Safe!':'Hit! '+q.answer[0].toUpperCase()+' was safe.',665,371,540,39,26,'#fff1d1');fitText(good?'화살을 피했어요!':'알맞은 단어를 확인해요.',665,412,540,22,16,'#ffe2c1');}
+  if(intro){ctx.fillStyle='#201b23d9';ctx.fillRect(0,0,W,H);castleSign('Arrow Trap','화살 함정');fitText('Find the correct word and drag the puppet to it.',720,250,1020,42,28,'#fff1cf');fitText('The arrows fire when time runs out.',720,308,1020,33,24,'#edd2a4');fitText('시간이 끝나기 전에 알맞은 단어로 이동해요.',720,360,1000,23,17,'#edd2a4');hero(s.heroes[0],650,382,140,160);button(530,602,380,81,'Ready · 준비',{type:'begin'},{color:'#54764b',size:36});}
+ }
  function trees(q){const items=q.items;items.forEach((it,i)=>{const x=55+i*273;img('tree',x,172,245,350);circle(x+122,338,29,C[it.id],'#d4c994');img('leaf',x+73,296,104,95,0,it.id);label(x+122,535,it.label,170);region(x,175,245,382,{kind:'target',id:it.id,drop:()=>({type:'drop',id:it.id})});});const source=t('leaf','leaf','Leaf');itemCard(source,644,578,152,121,'drag',{color:'#496d43'});}
  function mushroom(q){const p=s.previewDone?-1:Math.floor((s.elapsed-s.previewStarted)/.85),active=q.preview[p];q.items.forEach((it,i)=>{const x=68+i*266;const y=active===it.id?250:280;img('mushroom',x,y,234,250,0,it.id);circle(x+116,y+104,25,C[it.id],'#eed6a0');label(x+117,548,it.label,175);if(active===it.id)circle(x+115,219,22,'#fff0ac','#f2bd66');region(x,205,235,374,{kind:'press',a:{type:'choose',id:it.id}});});if(!s.previewDone)txt('Watch and listen… · 기억해요',720,625,34);else{txt('Play it back · 따라 연주해요',720,618,30);for(let i=0;i<q.answer.length;i++)circle(720+(i-(q.answer.length-1)/2)*50,664,15,i<s.part?'#88bd74':'#655e4e','#d0bc80');}}
  function guide(q){role(0,85,145);role(1,1190,145);if(!s.ready.read){img('envelope',510,178,420,300);button(550,487,340,72,'Open address · 주소',{type:'read'});return;}q.items.forEach((it,i)=>{const x=50+i*344;target(x,228,310,285,it.id,it.label,it.art);});itemCard(q.source,600,543,240,150,'drag',{color:'#65523d'});}
@@ -247,17 +404,19 @@ function start(container,trial,onFinish){
  function handoff(q){ctx.fillStyle='#211d26f8';ctx.fillRect(0,0,W,H);hero(q.hero||s.heroes[s.round],540,114,360,350);txt('Player '+(q.owner||s.heroes[s.round]?.owner)+' — your turn!',720,490,42);txt('다른 학생은 화면을 보지 마세요.',720,541,26);button(535,590,370,72,'Ready · 준비',{type:'ready'},{color:'#58794d'});}
  function draw(){if(!ready||ended||!ctx)return;ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);backdrop();hitAreas=[];const q=current(s);
   if(s.phase==='handoff'){handoff(q);dirty=false;return;}const m=s.mechanic;
-  if(s.done){img(d.prop,480,145,480,430);txt(s.correct===s.total?'Challenge complete!':'Trial ended',720,620,45);dirty=false;return;}
+  if(s.done){if(theme==='castle'){successBurst(720,315,160);fitText(s.correct===s.total?'Challenge complete!':'Trial ended',720,542,1080,51,32,'#ffe7b5');}else{img(d.prop,480,145,480,430);txt(s.correct===s.total?'Challenge complete!':'Trial ended',720,620,45);}dirty=false;return;}
   const override=q.read&&!s.ready.read?'Open the '+(m==='guide'?'animal’s address.':'potion recipe.'):m==='rubbing'&&s.rubbing<.95?'Rub the stone to reveal its picture.':null;
   clue(q,override);
   switch(m){case'type':typewriter(q);break;case'dial':password(q);break;case'bridge':bridge(q);break;case'dodge':dodge(q);break;case'tree':trees(q);break;case'music':mushroom(q);break;case'guide':guide(q);break;case'mail':post(q);break;case'pour':potion(q);break;case'balance':river(q);break;case'fan':pollen(q);break;case'trace':crystals(q);break;case'rubbing':rubbing(q);break;case'echo':echo(q);break;case'assemble':workshop(q);break;case'guardians':guardians(q);break;case'oracle':oracle(q);break;case'hammer':cavein(q);break;case'boat':lake(q);break;case'overload':overload(q);break;case'spell':spell(q);break;case'plug':gas(q);break;case'seal':crystals(q,true);break;case'gate':gate(q);break;case'wind':wind(q);break;case'lava':lava(q);break;case'story':wind(q,true);break;}
-  if(drag){const it=drag.item;if(it.art)artItem(it,drag.x-60,drag.y-55,120,110);else{rect(drag.x-73,drag.y-35,146,70,'#f0d89d','#8d6943');txt(it.label,drag.x,drag.y,27,'#37291d','center',138);}}
-  if(s.feedback&&s.feedback.until>=s.elapsed)displayFeedback();else if(!['pollen','post','potion','story','wind','echo','music','lava'].includes(m))progressDots(720,728);dirty=false;
+  if(drag){const it=drag.item;if(s.mechanic==='bridge'){img('castle-deck-plank',drag.x-105,drag.y-44,210,88);fitText(it.label,drag.x,drag.y,178,34,22,'#3b291d');}else if(it.art)artItem(it,drag.x-60,drag.y-55,120,110);else{rect(drag.x-73,drag.y-35,146,70,'#f0d89d','#8d6943');txt(it.label,drag.x,drag.y,27,'#37291d','center',138);}}
+  if(theme==='castle'){if(s.mechanic==='type'&&s.castleFx&&!s.castleFx.good&&s.elapsed-s.castleFx.at<.9){fitText('Try another word.',720,565,800,27,21,'#ffb4a4');}if(!s.secret&&s.mechanic!=='dodge')progressDots(720,732);}else if(s.feedback&&s.feedback.until>=s.elapsed)displayFeedback();else if(!['pollen','post','potion','story','wind','echo','music','lava'].includes(m))progressDots(720,728);dirty=false;
  }
  function point(e){const b=canvas.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height};}
  function targetAt(p){return [...hitAreas].reverse().find(v=>p.x>=v.x&&p.x<=v.x+v.w&&p.y>=v.y&&p.y<=v.y+v.h);}
- function apply(a){if(!a)return false;const prev=s.round,old=s.phase,ok=act(s,a);if(s.round!==prev){selected=null;roundSeen=s.round;}if(old!==s.phase||ok||s.feedback)dirty=true;return ok;}
+ function apply(a){if(!a)return false;const prev=s.round,old=s.phase,errors=s.errors,correct=s.correct,ok=act(s,a);
+  if(theme==='castle'){if(s.mechanic==='dial'&&ok&&a.type==='turn')playEffect('note');else if(s.mechanic==='dial'&&a.type==='unlock')playEffect('note');else if(s.errors>errors&&!s.secret)playEffect('ambush');else if(s.correct>correct&&!s.secret)playEffect(s.mechanic==='bridge'?'door':'key');}if(s.round!==prev){selected=null;roundSeen=s.round;}if(old!==s.phase||ok||s.feedback)dirty=true;return ok;}
  function onDown(e){if(ended||paused||!ready||s.done)return;e.preventDefault();const p=point(e),h=targetAt(p);if(!h)return;try{canvas.setPointerCapture(e.pointerId);}catch{}const i={h,start:p,last:p,round:s.round,moved:false,visited:new Set()};pointers.set(e.pointerId,i);
+  if(h.kind==='arrow-aim'){i.arrow=true;apply({type:'aim',lane:clamp(Math.round((p.y-laneY(0))/109),0,4)});}
   if(h.kind==='hold'&&apply({type:'hold',id:h.id}))i.ownsHold=true;
   if(h.kind==='drag'&&!drag){drag={pointer:e.pointerId,item:h.item,x:p.x,y:p.y};i.drag=true;}
   if(h.kind==='trace'){i.visited.add(h.id);apply({type:'trace',id:h.id});}
@@ -265,6 +424,7 @@ function start(container,trial,onFinish){
  }
  function segment(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,k=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(p.x-a.x-dx*k,p.y-a.y-dy*k);}
  function onMove(e){const i=pointers.get(e.pointerId);if(!i||paused||ended)return;const p=point(e);if(Math.hypot(p.x-i.start.x,p.y-i.start.y)>12)i.moved=true;
+  if(i.arrow&&i.round===s.round)apply({type:'aim',lane:clamp(Math.round((p.y-laneY(0))/109),0,4)});
   if(i.drag&&drag?.pointer===e.pointerId){drag.x=p.x;drag.y=p.y;}
   if(i.h.kind==='rub'&&i.round===s.round&&p.x>110&&p.x<730&&p.y>205&&p.y<625)apply({type:'rub',amount:Math.hypot(p.x-i.last.x,p.y-i.last.y)/950});
   if(i.h.kind==='trace'&&i.round===s.round){const hits=hitAreas.filter(h=>h.kind==='trace'&&!i.visited.has(h.id)).map(h=>({h,d:segment(i.last,p,{x:h.x+h.w/2,y:h.y+h.h/2})})).filter(h=>h.d<65).sort((a,b)=>Math.hypot(a.h.x-i.last.x,a.h.y-i.last.y)-Math.hypot(b.h.x-i.last.x,b.h.y-i.last.y));for(const {h} of hits){if(i.round!==s.round)break;i.visited.add(h.id);apply({type:'trace',id:h.id});}}
@@ -273,16 +433,17 @@ function start(container,trial,onFinish){
  function onUp(e,cancel=false){const i=pointers.get(e.pointerId);if(!i)return;pointers.delete(e.pointerId);const p=point(e);
   if(i.ownsHold){if(i.round===s.round)apply({type:'release',id:i.h.id});}
   else if(i.drag&&drag?.pointer===e.pointerId){const a=drag.item;drag=null;if(!cancel&&i.round===s.round){const dest=targetAt(p);if(dest?.kind==='target'){apply(dest.drop(a.id));selected=null;}else if(!i.moved)selected={id:a.id,item:a};}}
-  else if(!cancel&&i.round===s.round){if(i.h.kind==='press'&&!i.moved)apply(i.h.a);else if(i.h.kind==='target'&&selected){apply(i.h.drop(selected.id));selected=null;}else if(i.h.kind==='swipe'){const dx=p.x-i.start.x,dy=p.y-i.start.y;if(Math.hypot(dx,dy)>36)apply({type:'choose',id:Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')});}else if(i.h.kind==='rub'&&!i.moved)apply({type:'rub',amount:.16});}
+  else if(!cancel&&i.round===s.round){if(i.h.kind==='press'&&!i.moved)apply(i.h.a);else if(i.h.kind==='target'&&selected){apply(i.h.drop(selected.id));selected=null;}else if(i.h.kind==='dial-wheel'){const dy=p.y-i.start.y;if(Math.abs(dy)>24)apply({type:'turn',i:i.h.i,dir:dy<0?1:-1});}
+  else if(i.h.kind==='swipe'){const dx=p.x-i.start.x,dy=p.y-i.start.y;if(Math.hypot(dx,dy)>36)apply({type:'choose',id:Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')});}else if(i.h.kind==='rub'&&!i.moved)apply({type:'rub',amount:.16});}
   dirty=true;
  }
  const cancel=e=>onUp(e,true),up=e=>onUp(e,false);
  const soundEnabled=()=>{try{const a=JSON.parse(localStorage.getItem('bookcamp-dungeon-papercraft-5-sound')||'{}');return a.on?(a.effects??70)/100:0;}catch{return 0;}};
  function cue(q){if(!['music','echo'].includes(s.mechanic)||s.phase!=='play'||s.previewDone)return;const i=Math.floor((s.elapsed-s.previewStarted)/.85),id=q.preview?.[i],tag=s.round+':'+s.previewStarted+':'+i;if(!id||tag===lastSpeak)return;lastSpeak=tag;const vol=soundEnabled();if(!vol)return;try{if(s.mechanic==='echo'&&root.speechSynthesis&&root.SpeechSynthesisUtterance){const u=new SpeechSynthesisUtterance(id);u.lang='en-US';u.rate=.86;u.volume=vol;root.speechSynthesis.cancel();root.speechSynthesis.speak(u);}else{sound=sound||new (root.AudioContext||root.webkitAudioContext)();const oscillator=sound.createOscillator(),gain=sound.createGain(),time=sound.currentTime;oscillator.type='sine';oscillator.frequency.value=[330,392,440,523,587][Math.max(0,colors.indexOf(id))];gain.gain.setValueAtTime(vol*.12,time);gain.gain.exponentialRampToValueAtTime(.001,time+.36);oscillator.connect(gain);gain.connect(sound.destination);oscillator.start();oscillator.stop(time+.37);}}catch{}}
- function frame(now){if(ended)return;raf=requestAnimationFrame(frame);if(paused||document.hidden){nowLast=now;return;}const dt=clamp((now-nowLast)/1000,0,.25),p=s.round,phase=s.phase,preview=s.previewDone;nowLast=now;tick(s,dt);if(s.round!==p||phase!==s.phase||preview!==s.previewDone){dirty=true;selected=null;}if(s.feedback&&s.feedback.until<s.elapsed){s.feedback=null;dirty=true;}if(!s.done)cue(current(s));
-  const time=(s.duration?Math.max(0,Math.ceil(s.duration-s.elapsed)):Math.floor(s.elapsed))+'s · 초';if(time!==clockPrev){clock.textContent=time;clockPrev=time;}const n=s.secret?'Player '+Math.min(s.round+1,s.rounds.length)+' / '+s.rounds.length:s.correct+' / '+s.total;if(n!==progressPrev){progress.textContent=n;progressPrev=n;}
-  const animate=['dodge','balance','music','echo','fan','plug'].includes(s.mechanic)||s.feedback||Object.keys(s.holds).length;if(dirty||animate&&now-lastDraw>=34){draw();lastDraw=now;}
-  if(s.done){if(finishAt===null)finishAt=now;if(now-finishAt>=800)finish(true);}
+ function frame(now){if(ended)return;raf=requestAnimationFrame(frame);if(paused||document.hidden){nowLast=now;return;}const dt=clamp((now-nowLast)/1000,0,.25),p=s.round,phase=s.phase,preview=s.previewDone;nowLast=now;tick(s,dt);if(s.round!==p||phase!==s.phase||preview!==s.previewDone){dirty=true;selected=null;if(s.mechanic==='dodge'&&phase!==s.phase){if(s.phase==='volley')playEffect('note');if(s.phase==='arrow-impact')playEffect(s.steps.at(-1)==='safe'?'key':'ambush');}}if(s.feedback&&s.feedback.until<s.elapsed){s.feedback=null;dirty=true;}if(!s.done)cue(current(s));
+  const time=(s.mechanic==='dodge'?(s.phase==='aim'?Math.max(0,Math.ceil(s.waveSeconds-(s.elapsed-s.waveAt))):'—'):s.duration?Math.max(0,Math.ceil(s.duration-s.elapsed)):Math.floor(s.elapsed))+'s · 초';if(time!==clockPrev){clock.textContent=time;clockPrev=time;}const n=s.secret?'Player '+Math.min(s.round+1,s.rounds.length)+' / '+s.rounds.length:s.correct+' / '+s.total;if(n!==progressPrev){progress.textContent=n;progressPrev=n;}
+  const animate=['dodge','balance','music','echo','fan','plug'].includes(s.mechanic)||s.phase==='bridge-settle'||s.phase==='type-settle'||s.phase==='secret-recorded'||s.feedback||s.castleFx&&s.elapsed-s.castleFx.at<1||Object.keys(s.holds).length;if(dirty||animate&&now-lastDraw>=34){draw();lastDraw=now;}
+  if(s.done){if(finishAt===null)finishAt=now;if(now-finishAt>=(theme==='castle'?1300:800))finish(true);}
  }
  function clearPointers(){pointers.clear();s.holds={};s.holdAt={};s.latch=0;drag=null;selected=null;}
  function teacher(){if(ended||paused)return;paused=true;clearPointers();pause.hidden=false;dirty=true;try{root.speechSynthesis?.cancel()}catch{}}

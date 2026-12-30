@@ -11,15 +11,15 @@ test('each prototype completes cleanly across player counts and difficulty',()=>
  for(let n=2;n<=10;n++)for(const difficulty of ['easy','medium','hard'])for(const id of G.TYPES)for(let seed=1;seed<4;seed++){
   const s=G.create(trial(id,n,difficulty,seed),rng(seed));
   if(id==='vines'){for(const i of s.order){assert(act(s,'cut',i));G.tick(s,.6);}assert(s.vines.every(v=>v.cut));}
-  if(id==='library'){for(const r of s.requests){assert(act(s,'page'));assert(act(s,'select',r.id));assert(act(s,'deliver',r.id));G.tick(s,1);}}
-  if(id==='ceiling'){assert.equal(s.latchAssist,n===2);for(const r of s.rounds){assert(act(s,'hold',r.beam));G.tick(s,.8);if(n===2)assert(act(s,'release',r.beam));assert(G.supportReady(s));assert(act(s,'dial',r.dial));assert(act(s,'pull',r.lever));G.tick(s,.5);}}
+  if(id==='library'){for(const r of s.requests){assert(act(s,'page'));assert(act(s,'select',r.id));assert(act(s,'deliver',r.id));G.tick(s,1.36);}}
+  if(id==='ceiling'){assert.equal(s.latchAssist,n===2);for(const r of s.rounds){assert(act(s,'hold',r.beam));G.tick(s,.8);if(n===2)assert(act(s,'release',r.beam));assert(G.supportReady(s));assert(act(s,'dial',r.dial));assert(act(s,'pull',r.lever));G.tick(s,1.36);}}
   if(id==='giant'){for(let col=0;col<s.total;col++)assert(act(s,'plan',null,{col,row:s.route[col].row}));assert(act(s,'go'));for(let i=0;i<=s.total;i++)G.tick(s,.9);}
   assert(s.done,id);const r=G.result(s);assert.equal(r.stars,5,id);assert.equal(r.damage,0,id);assert.equal(r.correct,r.total,id);assert.equal(r.lanes.length,s.heroes.length);
  }
 });
 test('zero effort, mistakes and timeouts reduce stars and cost real HP',()=>{
  const s=G.create(trial('vines',3,'hard'),rng(1));const wrong=s.vines.find(v=>v.id!==s.order[0]);assert(!act(s,'cut',wrong.id));assert.equal(s.errors,1);G.tick(s,s.duration+1);assert(s.done);assert.equal(G.result(s).damage,25);
- const l=G.create(trial('library',4,'medium'),rng(2));assert(act(l,'page'));assert(!act(l,'deliver',l.books.find(b=>b.id!==l.requests[0].id).id));for(const r of l.requests){if(l.phase==='page')act(l,'page');act(l,'deliver',r.id);}assert.equal(G.result(l).stars,4);assert.equal(G.result(l).damage,5);
+ const l=G.create(trial('library',4,'medium'),rng(2));assert(act(l,'page'));assert(!act(l,'deliver',l.books.find(b=>b.id!==l.requests[0].id).id));for(const r of l.requests){if(l.phase==='page')act(l,'page');act(l,'deliver',r.id);G.tick(l,1.36);}assert.equal(G.result(l).stars,4);assert.equal(G.result(l).damage,5);
 });
 test('trio physically depends on all three roles, duo latch expires',()=>{
  for(const n of [2,3,7]){const s=G.create(trial('ceiling',n,'medium'),rng(3)),q=s.rounds[0];assert(!act(s,'pull',q.lever));assert(act(s,'dial',q.dial));assert(!act(s,'pull',q.lever));assert(act(s,'hold',q.beam));assert(!act(s,'pull',q.lever));G.tick(s,.7);assert(G.supportReady(s));act(s,'release',q.beam);if(n===2){assert(G.supportReady(s));G.tick(s,9.2);assert(!G.supportReady(s));}else assert(!G.supportReady(s));assert(!act(s,'pull',q.lever));assert(act(s,'hold',q.beam));G.tick(s,.8);assert(act(s,'pull',q.lever));assert.equal(s.correct,1);}
@@ -50,9 +50,9 @@ test('actual canvas controller handles independent fingers and returns score',as
    press('pointerdown',22,...dp);press('pointerup',22,...dp);
    for(let i=0;i<5;i++)step();
    press('pointerdown',33,lx,425);press('pointermove',33,lx,525);step();press('pointerup',33,lx,525);
-   press('pointerup',11,bx,450);step();
+   press('pointerup',11,bx,450);for(let i=0;i<15;i++)step();
   }
-  for(let i=0;i<12&&raf;i++)step();
+  for(let i=0;i<18&&raf;i++)step();
   assert(callback);assert.equal(callback.r.stars,5);assert(!callback.skip);assert.equal(callback.r.correct,model.total);
  }finally{session?.destroy();Math.random=originalRandom;global.performance=oldPerformance;for(const [k,v] of Object.entries(saved)){if(v===undefined)delete global[k];else global[k]=v;}}
 });
