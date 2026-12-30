@@ -8,6 +8,22 @@ const s=E.newState({players:4,party:4,campfires:'standard'},C.heroesFrom(['barba
 for(const n of [1,2,3,4]){
  const f=E.floor(n);E.enterFloor(s,n,{regular:n===4?[]:n===3?['spider','ghost']:['spider'],boss:n===4?'dragon':null});
  const R=global.ExploreRenderer.create(canvas,E,n);
+ // Regression for the previous double-drawn room divisions. There must
+ // be one silhouette on each closed boundary and none across open paths.
+ if(n===2||n===3){
+  const scenery=R.scenery(),boundaries=scenery.filter(p=>p.kind==='boundary'),seen=new Set();
+  for(const p of boundaries){
+   const r=f.byId[p.room],key=p.room+':'+p.dir;
+   assert(r&&!f.adjacent(p.room,p.dir),'Scenery across an open passage');
+   assert(!seen.has(key),'Double-drawn boundary '+key);seen.add(key);
+   assert(p.w<R.size,'Scenery crosses the adjoining room boundary');
+  }
+  for(const r of f.rooms)for(let d=0;d<4;d++)assert.equal(seen.has(r.id+':'+d),!f.adjacent(r.id,d),'Every closed edge has one owner');
+  for(const p of scenery)assert([p.x,p.y,p.z,p.w,p.h].every(Number.isFinite),'Invalid scenery coordinate');
+  if(n===3)assert(scenery.some(p=>p.n==='cavern-lake')&&scenery.some(p=>p.n==='cavern-stalactites'));
+ }
+ if(n===4){assert(f.rooms.every(r=>r.elevation===0));assert(R.scenery().some(p=>p.n==='treasure'));assert(R.scenery().some(p=>p.n==='lava'));}
+
  function targets(id,dir=f.approach(id)){E.travel(s,id,dir);const cam=R.position(s);R.render(cam,s,1100);return R.interactives(s,cam).map(o=>({id:o.id,b:R.bounds(o)})).filter(o=>o.b);}
  function check(id,dir,expected){const a=targets(id,dir).find(v=>v.id===expected);assert(a,'Floor '+n+': '+expected+' missing in '+id+' at '+dir);assert(a.b.width>=2.5&&a.b.height>=3);assert(a.b.left>=0&&a.b.top>=0&&a.b.left+a.b.width<=100.001&&a.b.top+a.b.height<=100.001);return a.b;}
  if(f.lock){const dir=f.direction(f.doorRoom,'gate');for(const [w,h] of [[1920,1000],[1366,700],[1024,768]]){canvas.clientWidth=w;canvas.clientHeight=h;check(f.doorRoom,dir,'door');check('letter1',f.approach('letter1'),'note');check('camp',f.approach('camp'),'campfire');}
@@ -17,8 +33,8 @@ for(const n of [1,2,3,4]){
   s.keys.push(f.lock);E.unlock(s,f.lock);check('gate',f.approach('gate'),'next');assert(!targets('gate').some(o=>o.id==='return'));
   for(const m of E.MOB_IDS){const second=E.MOB_IDS.find(x=>x!==m);E.applyLayout(s,n===3?[m,second]:[m],null);targets('mob1');assert(R.decorations(s).length>0);assert(R.objectFor(f.byId.mob1,s)===null);}
  }else{
-  check('camp',f.approach('camp'),'campfire');assert(R.objectFor(f.byId.gate,s)===null);E.travel(s,'entry');const bottom=R.position(s).y;E.travel(s,'gate');assert(R.position(s).y>bottom+2);assert(!targets('gate').some(t=>t.id==='next'));
+  check('camp',f.approach('camp'),'campfire');assert(R.objectFor(f.byId.gate,s)===null);E.travel(s,'entry');const bottom=R.position(s).y;E.travel(s,'gate');assert.equal(R.position(s).y,bottom);assert(!targets('gate').some(t=>t.id==='next'));
  }
  R.destroy();
 }
-console.log('All four floor scenes, projected item/door/portal touch targets at 3 sizes, altitude and dragon gate passed.');
+console.log('All four floor scenes, projected item/door/portal touch targets at 3 sizes, unique scenery boundaries, flat mountain and dragon gate passed.');

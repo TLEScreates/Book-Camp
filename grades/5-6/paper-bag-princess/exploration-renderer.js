@@ -7,9 +7,10 @@ const A='../../../assets/dragon-dungeon/explore/';
 const paper='../../../assets/dragon-dungeon/paper/';
 function create(canvas,core,floorNumber=1){
  const world=core.floor(floorNumber),theme=world.theme,openAir=theme!=='castle',mountain=theme==='mountain',zone=floorNumber-1;
- const elevation=z=>mountain?Math.max(0,-z/SIZE*.27):0;
+ const elevation=()=>0;
  const groundMat=openAir?theme+'-ground':'floor';
  const obstacle=theme==='forest'?'trees':theme==='cavern'?'cave-rocks':'volcanic-rocks';
+ const cavern=theme==='cavern',forest=theme==='forest';
  const decorationProp=theme==='forest'?'woodland-plants':theme==='cavern'?'cave-crystals':'volcanic-rocks';
  const doorMaterial=theme==='forest'?'forest-gate':theme==='cavern'?'cave-gate':'door';
  const lockTint=world.lock?core.COLORS[world.lock].tint:[1,1,1];
@@ -18,8 +19,8 @@ function create(canvas,core,floorNumber=1){
  const vs=`attribute vec3 p;attribute vec2 uv;uniform vec3 cam;uniform vec2 rot;uniform vec2 scale;varying vec2 v;varying vec3 world;varying float dep;void main(){vec3 d=p-cam;float x=d.x*rot.y+d.z*rot.x;float z=d.x*rot.x-d.z*rot.y;gl_Position=vec4(x*scale.x,d.y*scale.y,1.0008*z-.20,z);v=uv;world=p;dep=z;}`;
  const fs=`precision mediump float;varying vec2 v;varying vec3 world;varying float dep;uniform sampler2D tex;uniform vec3 tint;uniform float light;uniform float pulse;uniform float sprite;uniform float glow;uniform float zone;void main(){vec4 c=texture2D(tex,v);if(c.a<0.12)discard;vec2 cell=mod(world.xz+2.7,5.4)-2.7;float lamp=0.22+0.32*exp(-0.14*dot(cell,cell));float fall=exp(-max(dep,0.0)*0.038);vec3 l1=vec3(cell.x-1.8,world.y-2.2,cell.y+2.48);vec3 l2=vec3(cell.x+1.8,world.y-2.2,cell.y-2.48);float warm=(exp(-.33*dot(l1,l1))+exp(-.33*dot(l2,l2)))*(.88+.12*pulse);vec3 shade=mix(vec3(0.34,0.31,0.43),vec3(1.16,0.97,0.76),clamp(lamp*fall*light+0.15,0.0,1.0));shade+=vec3(.69,.39,.09)*warm;
  if(zone>0.5&&zone<1.5)shade=mix(vec3(.70,.82,.62),vec3(1.05,1.05,.92),fall*.72);
- else if(zone>1.5&&zone<2.5)shade=mix(vec3(.50,.57,.79),vec3(.90,.98,1.10),fall*.64);
- else if(zone>2.5)shade=mix(vec3(.88,.57,.45),vec3(1.15,.96,.82),fall*.65);vec3 baseColor=c.rgb*tint; if(sprite>2.5){float value=max(c.r,max(c.g,c.b));vec3 color=tint/max(tint.r,max(tint.g,tint.b));if(sprite>3.5 || c.b>c.r*1.10 && c.b>c.g*0.90){baseColor=mix(color*value,vec3(value),smoothstep(.55,1.0,value)*.27);}else{baseColor=c.rgb;}}vec3 result=baseColor*mix(shade,vec3(1.0),min(sprite*0.48,1.0));result+=vec3(.19,.16,.07)*glow*(.55+.45*pulse)*c.rgb;gl_FragColor=vec4(result,c.a);}`;
+ else if(zone>1.5&&zone<2.5){shade=mix(vec3(.25,.28,.42),vec3(.66,.72,.90),fall*.68);float crystal=exp(-.7*((abs(cell.x)-2.1)*(abs(cell.x)-2.1))-.32*((abs(cell.y)-1.5)*(abs(cell.y)-1.5)))*(1.0-smoothstep(.0,3.3,world.y));shade+=vec3(.04,.19,.24)*crystal;}
+ else if(zone>2.5)shade=mix(vec3(.88,.57,.45),vec3(1.15,.96,.82),fall*.65);vec3 baseColor=c.rgb*tint; if(sprite>2.5){float value=max(c.r,max(c.g,c.b));vec3 color=tint/max(tint.r,max(tint.g,tint.b));if(sprite>3.5 || c.b>c.r*1.10 && c.b>c.g*0.90){baseColor=mix(color*value,vec3(value),smoothstep(.55,1.0,value)*.27);}else{baseColor=c.rgb;}}float spriteLight=zone>1.5&&zone<2.5&&sprite<1.5?.26:.48;vec3 result=baseColor*mix(shade,vec3(1.0),min(sprite*spriteLight,1.0));if(zone>1.5&&zone<2.5&&sprite<1.5){float haze=smoothstep(17.0,65.0,max(dep,0.0));result=mix(result,vec3(.12,.13,.22),haze*.82);}result+=vec3(.19,.16,.07)*glow*(.55+.45*pulse)*c.rgb;gl_FragColor=vec4(result,c.a);}`;
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
  const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
  const p=gl.getAttribLocation(program,'p'),uv=gl.getAttribLocation(program,'uv'),u=Object.fromEntries(['cam','rot','scale','tex','tint','light','pulse','sprite','glow','zone'].map(n=>[n,gl.getUniformLocation(program,n)]));gl.enableVertexAttribArray(p);gl.enableVertexAttribArray(uv);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.105,.075,.12,1);
@@ -27,19 +28,43 @@ function create(canvas,core,floorNumber=1){
  for(const [n,c] of Object.entries({wall:[105,93,111,255],floor:[145,112,83,255],ceiling:[67,55,76,255],wood:[125,77,45,255]}))texture(n,A+n+'.webp',c,true);
  for(const n of ['door','arch','torch','note','campfire','portal','web','key','coffin','debris','egg-sacs','corner-web','bones','armour','furniture','troll-signs','blue-candles','wisps','rubble','statue-fragment','purple-candles','spellbooks','portal-banner','portal-crystal'])texture(n,A+n+'.webp?v=20261230-2',[0,0,0,0]);
  
- if(openAir){texture(groundMat,A+groundMat+'.webp',[100,95,80,255],true);texture(theme+'-sky',A+theme+'-sky.webp',[75,91,75,255]);for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava'])if(!mats[n])texture(n,A+n+'.webp',[0,0,0,0]);}
- const groups={};let currentRoom='';function quad(group,a,b,c,d,tx=1,ty=1){const key=currentRoom+':'+group,v=groups[key]||(groups[key]=[]);for(const [q,s,t] of [[a,0,ty],[b,tx,ty],[c,tx,0],[a,0,ty],[c,tx,0],[d,0,0]])v.push(...q,s,t);}
- const props=[],doorProps=[];
- const at=(x,z,y=0)=>[x,elevation(z)+y,z];
- // Distant continuous ground, slightly below the walkable surfaces.
  if(openAir){
-  currentRoom='far';const b=world.bounds,x0=b.minX*SIZE-18,x1=b.maxX*SIZE+18,z0=b.minZ*SIZE-18,z1=b.maxZ*SIZE+18;
-  quad(groundMat,at(x0,z0,-.07),at(x1,z0,-.07),at(x1,z1,-.07),at(x0,z1,-.07),(x1-x0)/SIZE*1.4,(z1-z0)/SIZE*1.4);
+  texture(groundMat,A+groundMat+'.webp',[100,95,80,255],true);
+  if(cavern)texture('cavern-roof',A+'cavern-roof.webp',[61,53,86,255],true);
+  texture(theme+'-sky',A+theme+'-sky.webp',[75,91,75,255]);
+  texture(theme+'-vista',A+theme+'-vista.webp',forest?[148,183,142,255]:cavern?[31,34,55,255]:[209,118,89,255]);
+  const themed=forest?['forest-tall-trees','forest-mushrooms','forest-log']:cavern?['cavern-stalactites','cavern-pillar','cavern-lake']:['mountain-volcano','mountain-basalt','mountain-smoke'];
+  for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava',...themed])if(!mats[n])texture(n,A+n+'.webp',[0,0,0,0]);
+ }
+ const groups={};let currentRoom='';function quad(group,a,b,c,d,tx=1,ty=1){const key=currentRoom+':'+group,v=groups[key]||(groups[key]=[]);for(const [q,s,t] of [[a,0,ty],[b,tx,ty],[c,tx,0],[a,0,ty],[c,tx,0],[d,0,0]])v.push(...q,s,t);}
+ const props=[],doorProps=[],distant=[];
+ const at=(x,z,y=0)=>[x,elevation(z)+y,z];
+ // A single, lower continuous landscape supports all room tiles. The
+ // summit and walking plane are flat; no intersecting slope/plateau surfaces.
+ const rand=(x,z,k=0)=>{const a=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return a-Math.floor(a);};
+ const b=world.bounds,occupied=new Set(world.rooms.map(r=>r.x+','+r.z)),roofStep=SIZE*2,roofHeight=(i,j)=>8.8+rand(i,j,91)*3.0;
+ if(openAir){
+  currentRoom='far';const margin=mountain?88:58,x0=b.minX*SIZE-margin,x1=b.maxX*SIZE+margin,z0=b.minZ*SIZE-margin,z1=b.maxZ*SIZE+margin;
+  quad(groundMat,at(x0,z0,-.14),at(x1,z0,-.14),at(x1,z1,-.14),at(x0,z1,-.14),(x1-x0)/SIZE*1.35,(z1-z0)/SIZE*1.35);
+  if(cavern){
+   // A gently irregular, genuinely three-dimensional roof extending over
+   // and beyond the reachable map. Adjacent roof polygons share vertices.
+   const step=roofStep,roof=roofHeight;
+   for(let i=Math.floor(x0/step);i<Math.ceil(x1/step);i++)for(let j=Math.floor(z0/step);j<Math.ceil(z1/step);j++){
+    const midX=i*2+1,midZ=j*2+1;
+    const distance=Math.min(...world.rooms.map(r=>Math.hypot(r.x-midX,r.z-midZ)));
+    if(distance>4.2+rand(i,j,96)*1.1)continue;
+    const a=[i*step,roof(i,j),j*step],b=[(i+1)*step,roof(i+1,j),j*step],c=[(i+1)*step,roof(i+1,j+1),(j+1)*step],d=[i*step,roof(i,j+1),(j+1)*step];
+    currentRoom='roof';quad('cavern-roof',a,b,c,c,1.5,1.5);currentRoom='roof-dark';quad('cavern-roof',a,c,d,d,1.5,1.5);
+   }
+  }
  }
  for(const r of world.rooms){
-  currentRoom=r.id;const x=r.x*SIZE,z=r.z*SIZE,h=SIZE/2,base=elevation(z),summit=mountain&&r.id==='gate';
-  const width=summit?h*2.7:h;
-  quad(groundMat,at(x-width,z-h),at(x+width,z-h),at(x+width,z+h),at(x-width,z+h),width/h*1.6,1.6);
+  currentRoom=r.id;const x=r.x*SIZE,z=r.z*SIZE,h=SIZE/2,base=0,summit=mountain&&r.id==='gate';
+  // Keep all tiles disjoint even in the wider summit. Its surrounding
+  // arena is drawn on the continuous landscape, outside the graph.
+  const width=h;
+  quad(groundMat,at(x-width,z-h),at(x+width,z-h),at(x+width,z+h),at(x-width,z+h),width/h*1.35,1.35);
   if(!openAir)quad('ceiling',[x-h,H,z-h],[x+h,H,z-h],[x+h,H,z+h],[x-h,H,z+h],1.4,1.4);
   for(let dir=0;dir<4;dir++){
    const [dx,dz]=world.directions[dir],xx=x+dx*h,zz=z+dz*h,ux=-dz,uz=dx,to=world.adjacent(r.id,dir),edge=to&&world.connection(r.id,to.id),angle=Math.atan2(dx,-dz);
@@ -48,42 +73,112 @@ function create(canvas,core,floorNumber=1){
     if(!to)rect('wall',-h,h,0,H,.008);
     else{rect('wall',-h,-OPEN/2,0,H,.014);rect('wall',OPEN/2,h,0,H,.014);rect('wall',-OPEN/2,OPEN/2,DH,H,.014);props.push({n:'arch',x:xx-dx*.04,z:zz-dz*.04,y:0,w:3.18,h:3.38,angle});}
     if(dir===0||dir===2||!to&&dir===1){const side=to?1.92:1.54;props.push({n:'torch',x:xx+ux*side-dx*.11,z:zz+uz*side-dz*.11,y:1.4,w:.46,h:1.16,angle,torch:true});}
-   }else{
-    // Actual paper scenery silhouettes instead of masonry walls; openings
-    // correspond to navigable paths. Summit is deliberately much wider.
-    const offset=summit&&dx?width:h;
-    const bx=x+dx*offset,bz=z+dz*h;
-    const height=theme==='forest'?4.3:theme==='cavern'?4.0:2.7;
+   }else if(!mountain){
+    // Each blocked boundary is owned by exactly one walkable cell.
+    // Open boundaries have NO duplicated posts. Card widths stop short
+    // of the perpendicular boundaries, so the meeting corners cannot
+    // intersect or lie on top of neighbouring cards.
     if(!to){
-     const span=summit&&!dx?width*2:SIZE;
-     const segments=summit&&!dx?3:1;
-     for(let i=0;i<segments;i++){const pos=segments===1?0:(i-1)*span/3;const px=bx+ux*pos,pz=bz+uz*pos;
-      props.push({n:obstacle,x:px,z:pz,y:elevation(pz)-.08,w:span/segments+.8,h:height+(dir%2)*.5,angle});
-      if(theme!=='mountain')props.push({n:obstacle,x:px+dx*1.45,z:pz+dz*1.45,y:elevation(pz)-.07,w:span/segments+2.1,h:height+1.5,angle});
-     }
-    }else if(theme!=='mountain'){
-     for(const side of [-1,1]){const px=xx+ux*side*2.65,pz=zz+uz*side*2.65;props.push({n:obstacle,x:px,z:pz,y:elevation(pz),w:3.05,h:2.3,angle});}
-    }else if(!summit){for(const side of [-1,1]){const px=xx+ux*side*2.35,pz=zz+uz*side*2.35;props.push({n:obstacle,x:px,z:pz,y:elevation(pz),w:1.15,h:1.0,angle});}}
-    if(!summit&&(dir===0||dir===2)){
-     const px=x+ux*1.88+dx*1.78,pz=z+uz*1.88+dz*1.78;props.push({n:decorationProp,x:px,z:pz,y:elevation(pz)+.02,w:1.2,h:theme==='forest'?.67:1.05,angle,glow:theme==='cavern'?.5:0});
+     const p=rand(r.x,r.z,dir+1),bx=xx+dx*.12,bz=zz+dz*.12;
+     const n=forest?(p>.55?'forest-tall-trees':'trees'):obstacle;
+     props.push({kind:'boundary',room:r.id,dir,n,x:bx,z:bz,y:-.02,w:SIZE-.26,h:forest?4.0+p*1.05:(p<.65?1.25+p*.9:2.45+p*.65),angle});
+     if(cavern&&p>.68)props.push({n:'cavern-pillar',x:bx+dx*1.1+ux*1.0,z:bz+dz*1.1+uz*1.0,y:-.08,w:2.7,h:5.5+p*1.9,angle:angle+.12,tint:[.86,.90,1]});
     }
    }
    if(edge?.[2]&&edge[0]===r.id)doorProps.push({n:doorMaterial,x:xx,z:zz,y:elevation(zz),w:openAir?3.1:OPEN,h:openAir?3.3:DH,angle,lock:edge[2]});
   }
-  if(summit){
-   // Gold theatrical props around the central dragon approach; lava is
-   // outside the walkable island, not a hazard in this development stage.
+  if(cavern){
+   // Tactile paper-rock teeth in all directions, lit face by face.
+   // Every stalactite is uniquely anchored inside its roof cell; no
+   // coincident billboard pairs. Upper faces naturally meet the roof.
    for(const side of [-1,1]){
-    props.push({n:'lava',x:x+side*5.5,z:z-.5,y:base+.015,w:3.9,h:5.6,angle:0,flat:true,glow:1});
-    for(const [dx,dz,w] of [[2.2,-1.35,2.1],[3.75,.7,2.9],[4.5,-1.9,2.3]])props.push({n:'treasure',x:x+side*dx,z:z+dz,y:elevation(z+dz)+.02,w,h:w*.65,angle:0,glow:.5});
+    const v=rand(r.x,r.z,side+79),px=x+side*(1.45+v*.65),pz=z+(v-.5)*1.2,top=11.5;
+    const w=1.0+v*.75,d=.82+v*.45,tip=[px+(v-.5)*.5,3.55+v*2.25,pz+(v-.5)*.48],pts=[[px-w,top,pz-d],[px+w,top,pz-d],[px+w,top,pz+d],[px-w,top,pz+d]];
+    for(let i=0;i<4;i++){currentRoom=i%2?'roof-dark':'roof';quad('cavern-roof',pts[i],pts[(i+1)%4],tip,tip,.9,1.1);}
+   }currentRoom=r.id;
+  }
+  if(forest||cavern){
+   // Scenery clustered by room, with no collision with objects or D-pad
+   // approach. Perimeter-facing decorations sit well off their planes.
+   for(const side of [-1,1]){
+    const dir=world.approach(r.id),[dx,dz]=world.directions[dir],ux=-dz,uz=dx;
+    const p=rand(r.x,r.z,side+12);
+    const px=x+ux*side*2.18+dx*.88,pz=z+uz*side*2.18+dz*.88;
+    const n=forest?(p<.36?'forest-mushrooms':p<.70?'woodland-plants':'forest-log'):'cave-crystals';
+    props.push({n,x:px,z:pz,y:.035,w:forest?1.2+p*.38:1.05+p*.33,h:forest?(n==='forest-log'?.67:.97+p*.38):1.12+p*.36,glow:cavern?.9:0});
+    if(cavern&&side===1&&rand(r.x,r.z,22)>.30){
+     const sx=x+ux*.2+dx*1.65,sz=z+uz*.2+dz*1.65;
+     // The upper part reaches into the roof. No floating stalactites.
+     props.push({n:'cavern-stalactites',x:sx,z:sz,y:5.2+p*.65,w:8.1,h:5.95,angle:dir*Math.PI/2,tint:[.81,.85,1]});
+    }
    }
+  }
+  if(mountain){
+   // Broader volcanic valley: the walking graph is unchanged; no tiny
+   // rock partitions or repetitive transverse barriers on open trail.
+   for(const side of [-1,1]){
+    if(!summit){
+     const p=rand(r.x,r.z,side+44),dist=5.0+p*2.3;
+     props.push({n:p>.53?'mountain-basalt':'volcanic-rocks',x:x+side*dist,z:z-.8+p*1.6,y:-.075,w:3.9+p*1.6,h:2.1+p*2.1,angle:side*.14+p*.35});
+     if(p>.16)props.push({n:'lava',x:x+side*(5.7+p*.85),z:z+.36,y:-.08,w:5.2,h:4.65,angle:0,flat:true,glow:1});
+     if(p<.56)props.push({n:'mountain-basalt',x:x+side*(3.2+p*.7),z:z+1,y:-.03,w:1.9,h:.85,angle:side*.4});
+    }else{
+     // Final chamber proper: a broad clear approach, layers of gold,
+     // banks of lava, rocky amphitheatre and volcano rising behind it.
+     for(const [dx,dz,w] of [[3.7,-1.2,2.4],[5,1.35,2.8],[6.8,-2.7,3.6],[9.5,-5.7,4.0],[10.4,1.4,3.6]])props.push({n:'treasure',x:x+side*dx,z:z+dz,y:-.075,w,h:w*.65,angle:side*.16,glow:.55});
+     for(const [dx,dz,w,h] of [[7.8,-6.6,7.3,4.1],[11.6,-1.0,8.4,5.4],[14.2,-7.5,12,7.4]])props.push({n:'mountain-basalt',x:x+side*dx,z:z+dz,y:-.10,w,h,angle:side*.27});
+     for(const [dx,dz,w,h] of [[7.5,-.4,6.8,5.2],[12.2,-5.8,8.1,7.1]])props.push({n:'lava',x:x+side*dx,z:z+dz,y:-.081,w,h,flat:true,angle:side*.2,glow:1});
+    }
+   }
+  }
+ }
+ if(forest||cavern){
+  // Build additional layers exclusively in NON-walkable cells. This
+  // makes a real environment beyond the visible room boundaries, without
+  // intersecting a path or having the same scenery duplicated by rooms.
+  const lakeCells=new Set();
+  if(cavern){
+   // Lakes occupy open side chambers several cells wide. Reserve their
+   // surrounding ground before adding distant columns.
+   for(const r of world.rooms){
+    if(rand(r.x,r.z,88)<.60)continue;
+    for(let dir=0;dir<4;dir++){const [dx,dz]=world.directions[dir],ux=-dz,uz=dx;
+     const cells=[];for(let a=1;a<=3;a++)for(let b=-1;b<=1;b++)cells.push([r.x+dx*a+ux*b,r.z+dz*a+uz*b]);
+     if(cells.some(([a,b])=>occupied.has(a+','+b)||lakeCells.has(a+','+b)))continue;
+     for(const [a,b] of cells)lakeCells.add(a+','+b);
+     props.push({n:'cavern-lake',x:(r.x+dx*1.94)*SIZE,z:(r.z+dz*1.94)*SIZE,y:-.096,w:12.0,h:10.2,flat:true,angle:dir*Math.PI/2,glow:1});
+     break;
+    }
+   }
+  }
+  for(let i=b.minX-7;i<=b.maxX+7;i++)for(let j=b.minZ-7;j<=b.maxZ+7;j++){
+   if(occupied.has(i+','+j)||lakeCells.has(i+','+j))continue;
+   const d=Math.min(...world.rooms.map(r=>Math.abs(r.x-i)+Math.abs(r.z-j)));
+   const p=rand(i,j,13);if(d<1||p<(cavern?.62:.34))continue;
+   const px=i*SIZE+(rand(i,j,14)-.5)*.9,pz=j*SIZE+(rand(i,j,15)-.5)*.9;
+   const n=forest?(p<.67?'trees':'forest-tall-trees'):(p<.81?'cave-rocks':'cavern-pillar');
+   // All these cards sit within their own cell, well behind trail cards.
+   props.push({n,x:px,z:pz,y:-.09,w:cavern&&n==='cavern-pillar'?2.8:3.3+p*1.15,h:forest?4.1+p*2.4:n==='cavern-pillar'?7.5+p*1.7:1.5+p*2.1,angle:(rand(i,j,16)-.5)*.86,tint:forest?[.88,.98,.92]:[.74,.82,.98]});
+
+  }
+ }
+ if(mountain){
+  // A fixed landmark at the north end: it grows naturally as the party
+  // approaches, rather than moving around with the camera.
+  const vz=b.minZ*SIZE-59;
+  distant.push({n:'mountain-volcano',x:1.3,z:vz,y:-.12,w:76,h:42,angle:0});
+  distant.push({n:'mountain-smoke',x:12.8,z:vz+.34,y:36.9,w:33,h:21,angle:0,smoke:true});
+  for(const side of [-1,1])for(let j=-11;j<=4;j++){
+   const p=rand(side,j,50);
+   props.push({n:p<.45?'mountain-basalt':'volcanic-rocks',x:side*(15+p*6.2),z:j*10.6-3,y:-.11,w:6.6+p*4,h:5.5+p*5,angle:side*p*.42,tint:[.84,.81,.89]});
+   props.push({n:'volcanic-rocks',x:side*(31+p*8),z:j*11.9-7,y:-.12,w:13+p*6,h:9+p*5,angle:side*.17,tint:[.68,.64,.77]});
   }
  }
  const buffers={};for(const [n,arr] of Object.entries(groups)){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);buffers[n]={b,count:arr.length/5};}
  const dynamic=gl.createBuffer();const opening=new Map();let previouslyLocked=new Set();let initial=true;
  function bind(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);}
  function material(name,light=1,sprite=0,tint=[1,1,1],glow=0){gl.bindTexture(gl.TEXTURE_2D,mats[name]);gl.uniform3fv(u.tint,tint);gl.uniform1f(u.light,light);gl.uniform1f(u.sprite,sprite);gl.uniform1f(u.glow,glow);}
- function sprite(o,cam,t){const ang=o.angle??cam.yaw,uX=Math.cos(ang),uZ=Math.sin(ang),w=o.w/2,y=(o.y||0)+(o.float?.09*Math.sin(t*1.8+o.x+o.z):0),h=o.h*(o.torch?(1+.045*Math.sin(t*8+o.x)):1);let a,b,c,d;
+ function sprite(o,cam,t){if(o.smoke)o={...o,x:o.x+Math.sin(t*.38)*1.5,y:o.y+Math.sin(t*.32)*.6,w:o.w*(1+.045*Math.sin(t*.4))};const ang=o.angle??cam.yaw,uX=Math.cos(ang),uZ=Math.sin(ang),w=o.w/2,y=(o.y||0)+(o.float?.09*Math.sin(t*1.8+o.x+o.z):0),h=o.h*(o.torch?(1+.045*Math.sin(t*8+o.x)):1);let a,b,c,d;
  if(o.flat){const vx=-uZ*h/2,vz=uX*h/2;a=[o.x-w*uX+vx,y,o.z-w*uZ+vz];b=[o.x+w*uX+vx,y,o.z+w*uZ+vz];c=[o.x+w*uX-vx,y,o.z+w*uZ-vz];d=[o.x-w*uX-vx,y,o.z-w*uZ-vz];}
  else{a=[o.x-w*uX,y,o.z-w*uZ];b=[o.x+w*uX,y,o.z+w*uZ];c=[b[0],y+h,b[2]];d=[a[0],y+h,a[2]];}
  const arr=[];for(const [q,s,j] of [[a,0,1],[b,1,1],[c,1,0],[a,0,1],[c,1,0],[d,0,0]])arr.push(...q,s,j);gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);bind(dynamic);material(o.n,o.torch?1.65:1,o.backdrop?2:o.n==='portal'?3:o.n==='key'?4:1,o.tint||[1,1,1],o.glow||0);gl.drawArrays(gl.TRIANGLES,0,6);}
@@ -95,7 +190,7 @@ function create(canvas,core,floorNumber=1){
   const dir=world.approach(r.id),[dx,dz]=world.directions[dir],base=r.elevation||0;
   if(n==='exit'&&core.portalRoom(s))return {id:'next',n:'portal',x:r.x*SIZE+dx*1.92,z:r.z*SIZE+dz*1.92,y:base+.04,w:2.22,h:2.85,tint:world.tint,glow:1,angle:dir*Math.PI/2};
   if(!['key','note','campfire'].includes(n))return null;
-  return {id:n,n,x:r.x*SIZE+dx*1.45-dz*.95,z:r.z*SIZE+dz*1.45+dx*.95,tint:n==='key'?lockTint:undefined,y:base+(n==='key'?.68:n==='note'?.65:.01),w:n==='campfire'?1.15:1.05,h:n==='campfire'?1.08:1.08,glow:1};
+  return {id:n,n,x:r.x*SIZE+dx*1.45-dz*.95,z:r.z*SIZE+dz*1.45+dx*.95,tint:n==='key'?lockTint:undefined,y:base+(n==='key'?.68:n==='note'?.65:.08),w:n==='campfire'?1.30:1.05,h:n==='campfire'?1.35:1.08,glow:1};
  }
  function returnPortal(s){if(!core.canPortal(s)||s.room==='gate')return null;const r=world.byId[s.room],[dx,dz]=world.directions[s.facing];return {id:'return',n:'portal',x:r.x*SIZE+dx*1.10+dz*1.65,z:r.z*SIZE+dz*1.10-dx*1.65,y:(r.elevation||0)+.08,w:1.18,h:1.65,glow:1,tint:[.92,1.2,1.4]};}
  function interactives(s,cam){
@@ -172,8 +267,9 @@ function create(canvas,core,floorNumber=1){
  function render(cam,s,ms){
   last=cam;const w=Math.max(1,Math.min(1800,Math.round(canvas.clientWidth*(devicePixelRatio||1)))),h=Math.max(1,Math.round(w*canvas.clientHeight/Math.max(1,canvas.clientWidth)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}aspect=w/h;
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniform3f(u.cam,cam.x,cam.y,cam.z);gl.uniform2f(u.rot,Math.sin(cam.yaw),Math.cos(cam.yaw));gl.uniform2f(u.scale,1.12/aspect,1.12);gl.uniform1i(u.tex,0);gl.uniform1f(u.pulse,.6+.4*Math.sin(ms/210));gl.uniform1f(u.zone,zone);gl.depthMask(true);
-  if(openAir){const dx=Math.sin(cam.yaw),dz=-Math.cos(cam.yaw);gl.depthMask(false);sprite({n:theme+'-sky',x:cam.x+dx*65,z:cam.z+dz*65,y:cam.y-67.5,w:150*aspect,h:135,angle:cam.yaw,backdrop:true},cam,ms/1000);gl.depthMask(true);}
-  const decoration=themesFor(s);for(const [key,v] of Object.entries(buffers)){const [id,name]=key.split(':');bind(v.b);material(name,name==='ceiling'?.8:1,0,roomTint(territoryCache[id],name));gl.drawArrays(gl.TRIANGLES,0,v.count);}
+  if(openAir){const dx=Math.sin(cam.yaw),dz=-Math.cos(cam.yaw),bw=Math.max(270*aspect,368),bh=bw/1.51;gl.depthMask(false);sprite({n:theme+'-vista',x:cam.x+dx*135,z:cam.z+dz*135,y:cam.y-bh*.49,w:bw,h:bh,angle:cam.yaw,backdrop:true,tint:cavern?[.65,.66,.84]:undefined},cam,ms/1000);gl.depthMask(true);}
+  for(const o of distant)sprite(o,cam,ms/1000);
+  const decoration=themesFor(s);for(const [key,v] of Object.entries(buffers)){const [id,name]=key.split(':');bind(v.b);material(name,name==='ceiling'?.8:1,0,id==='roof'?[.68,.71,.9]:id==='roof-dark'?[.45,.47,.72]:roomTint(territoryCache[id],name));gl.drawArrays(gl.TRIANGLES,0,v.count);}
   for(const o of doorProps){
    const locked=!s.unlocked.includes(o.lock);
    if(locked){previouslyLocked.add(o.lock);opening.delete(o.lock);sprite({...o,glow:1},cam,ms/1000);
@@ -182,10 +278,10 @@ function create(canvas,core,floorNumber=1){
   }initial=false;
   const sceneProps=props.concat(decoration);for(const r of world.rooms){const o=objectFor(r,s);if(o)sceneProps.push(o);}
   const portal=returnPortal(s);if(portal)sceneProps.push(portal);
-  sceneProps.sort((a,b)=>((b.x-cam.x)**2+(b.z-cam.z)**2)-((a.x-cam.x)**2+(a.z-cam.z)**2));for(const o of sceneProps){if((o.x-cam.x)**2+(o.z-cam.z)**2<(openAir?850:380))sprite(o,cam,ms/1000);}
+  sceneProps.sort((a,b)=>((b.x-cam.x)**2+(b.z-cam.z)**2)-((a.x-cam.x)**2+(a.z-cam.z)**2));for(const o of sceneProps){if((o.x-cam.x)**2+(o.z-cam.z)**2<(mountain?6500:openAir?2900:380)){const dx=o.x-cam.x,dz=o.z-cam.z,dep=dx*Math.sin(cam.yaw)-dz*Math.cos(cam.yaw),side=dx*Math.cos(cam.yaw)+dz*Math.sin(cam.yaw),radius=Math.max(o.w,o.flat?o.h:0)*.65,tan=aspect/1.12;if(dep>-radius&&Math.abs(side)<=Math.max(0,dep)*tan+radius*(1+tan))sprite(o,cam,ms/1000);}}
  }
  function destroy(){destroyed=true;for(const t of Object.values(mats))gl.deleteTexture(t);for(const b of Object.values(buffers))gl.deleteBuffer(b.b);gl.deleteBuffer(dynamic);gl.deleteProgram(program);}
- return {render,position,project,objectFor,interactives,bounds,destroy,decorations:themesFor,size:SIZE};
+ return {render,position,project,objectFor,interactives,bounds,destroy,decorations:themesFor,scenery:()=>props.map(p=>({...p})),size:SIZE};
 }
 root.ExploreRenderer={create,SIZE};
 })(globalThis);

@@ -17,7 +17,7 @@ const defs=[
   names:{entry:['Cavern mouth','동굴 입구'],gate:['Crystal seal chamber','수정 봉인 방'],mob1:['Lower cavern','아래 동굴'],mob2:['Deep cavern','깊은 동굴'],camp:['Crystal camp','수정 모닥불'],hazard1:['Upper chasm','위쪽 절벽'],hazard2:['Underground crossing','지하 건널목'],puzzle1:['Crystal shrine','수정 제단'],puzzle2:['Echo chamber','메아리 방']}},
  {name:'Dragon’s Mountain',ko:'드래곤의 산',theme:'mountain',lock:null,tint:null,music:'mountain',
   rows:['..D..','..n..','..n..','..n..','..n..','..C..','..n..','..n..','..n..','..E..'],
-  names:{entry:['Mountain foothills','산기슭'],camp:['Last campfire','마지막 모닥불'],gate:['Volcano summit','화산 정상']}}
+  names:{entry:['Mountain foothills','산기슭'],camp:['Last campfire','마지막 모닥불'],gate:['Volcanic arena','화산 결전장']}}
 ];
 function makeFloor(def,i){
  const rooms=[],counts={n:0,L:0,H:0,P:0},idFor={E:'entry',G:'gate',D:'gate',M:'mob1',N:'mob2',K:'key',C:'camp'},objects={G:'exit',D:'dragon',M:'encounter',N:'encounter',K:'key',C:'campfire',L:'note',H:'risk',P:'puzzle'},labels={L:['Letter','편지'],H:['Hazard','위험 구역'],P:['Puzzle','퍼즐'],n:[['Castle passage','성 통로'],['Forest path','숲길'],['Cavern passage','동굴 통로'],['Mountain trail','산길']][i]};
@@ -26,7 +26,7 @@ function makeFloor(def,i){
   const seq=idFor[symbol]?0:++counts[symbol],id=idFor[symbol]||({L:'letter',H:'hazard',P:'puzzle',n:'path'})[symbol]+seq;
   const label=def.names[id]||[labels[symbol][0]+' '+seq,labels[symbol][1]+' '+seq];
   const z=row-def.rows.length+1;
-  rooms.push({id,x:col-2,z,name:label[0],ko:label[1],object:objects[symbol]||null,elevation:i===3?-z*.27:0});
+  rooms.push({id,x:col-2,z,name:label[0],ko:label[1],object:objects[symbol]||null,elevation:0});
  }
  const byId=Object.fromEntries(rooms.map(r=>[r.id,r])),edges=[];
  for(const r of rooms)for(const [dx,dz] of [[1,0],[0,1]]){
