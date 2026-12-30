@@ -35,6 +35,7 @@ function create(canvas,core,floorNumber=1){
   texture(theme+'-vista',A+theme+'-sky-hd.webp',forest?[148,183,142,255]:cavern?[31,34,55,255]:[209,118,89,255]);
   const themed=forest?['forest-tall-trees','forest-mushrooms','forest-log','forest-arch','forest-dense-wall']:cavern?['cavern-stalactites','cavern-pillar','cavern-lake','cavern-arch','cavern-rock-wall']:['mountain-volcano-wall','mountain-basalt','mountain-smoke','treasure-coins','treasure-chest'];
   for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava',...themed])if(!mats[n])texture(n,A+n+'.webp?v=20261230-7',[0,0,0,0]);
+  if(typeof ExploreActivities!=='undefined')for(const d of ExploreActivities.catalogue.filter(d=>d.floor===floorNumber))if(!mats['activity-'+d.art])texture('activity-'+d.art,A+'activities/'+d.art+'.webp',[0,0,0,0]);
   if(mountain)texture('lair-dragon',paper+'enemy-dragon.webp',[0,0,0,0]);
  }
  const groups={};let currentRoom='';function quad(group,a,b,c,d,tx=1,ty=1){const key=currentRoom+':'+group,v=groups[key]||(groups[key]=[]);for(const [q,s,t] of [[a,0,ty],[b,tx,ty],[c,tx,0],[a,0,ty],[c,tx,0],[d,0,0]])v.push(...q,s,t);}
@@ -203,19 +204,21 @@ function create(canvas,core,floorNumber=1){
  }
  const arr=[];for(const [q,s,j] of [[a,0,1],[b,1,1],[c,1,0],[a,0,1],[c,1,0],[d,0,0]])arr.push(...q,s,j);gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);bind(dynamic);material(o.n,o.torch?1.65:1,o.backdrop?2:o.n==='portal'?3:o.n==='key'?4:1,o.tint||[1,1,1],o.glow||0);gl.drawArrays(gl.TRIANGLES,0,6);}
  function position(s){const r=world.byId[s.room];const yaw=s.facing*Math.PI/2;return{x:r.x*SIZE-Math.sin(yaw)*1.25,z:r.z*SIZE+Math.cos(yaw)*1.25,y:1.75+(r.elevation||0),yaw};}
+ const activityRatios={"castle-5":0.98,"forest-0":0.862,"cavern-1":0.758,"hazards-0":0.781,"hazards-2":0.781,"cavern-2":0.845,"castle-0":0.888,"forest-2":0.821,"hazards-3":0.772,"cavern-4":0.834,"cavern-6":0.839,"forest-6":0.936,"forest-5":0.847,"forest-1":0.857,"hazards-5":0.756,"forest-3":0.767,"hazards-1":0.79,"cavern-5":0.793,"castle-7":0.882,"castle-2":0.974,"hazards-6":0.756,"forest-7":0.787,"castle-4":0.833,"forest-4":0.822,"hazards-7":0.749,"hazards-4":0.756,"cavern-3":0.85,"castle-3":1.031,"castle-6":0.831,"cavern-7":0.845,"castle-1":0.752,"cavern-0":0.807};
  function objectFor(r,s){
-  const n=core.objectAt(s,r.id);if(!n)return null;
+  const n=core.objectAt(s,r.id)||(['risk','puzzle'].includes(r.object)?r.object:null);if(!n)return null;
   // Place items in view of the normal approach, away from the puppet centre.
   // In the exit chamber approach from its connected room.
   const dir=world.approach(r.id),[dx,dz]=world.directions[dir],base=r.elevation||0;
   if(n==='exit'&&core.portalRoom(s))return {id:'next',n:'portal',x:r.x*SIZE+dx*1.92,z:r.z*SIZE+dz*1.92,y:base+.04,w:2.22,h:2.85,tint:world.tint,glow:1,angle:dir*Math.PI/2};
+  if(n==='risk'||n==='puzzle'){const d=typeof ExploreActivities!=='undefined'?ExploreActivities.get(s,r.id):null;if(d)return {id:'activity',n:'activity-'+d.art,x:r.x*SIZE+dx*1.6,z:r.z*SIZE+dz*1.6,y:base+.03,w:Math.min(3.7,2.55*(activityRatios[d.art]||1)),h:Math.min(2.55,3.7/(activityRatios[d.art]||1)),angle:dir*Math.PI/2,glow:1};return null;}
   if(!['key','note','campfire'].includes(n))return null;
   return {id:n,n,x:r.x*SIZE+dx*1.45-dz*.95,z:r.z*SIZE+dz*1.45+dx*.95,tint:n==='key'?lockTint:undefined,y:base+(n==='key'?.68:n==='note'?.65:.08),w:n==='campfire'?1.30:1.05,h:n==='campfire'?1.35:1.08,glow:1};
  }
  function returnPortal(s){if(!core.canPortal(s)||s.room==='gate')return null;const r=world.byId[s.room],[dx,dz]=world.directions[s.facing];return {id:'return',n:'portal',x:r.x*SIZE+dx*1.10+dz*1.65,z:r.z*SIZE+dz*1.10-dx*1.65,y:(r.elevation||0)+.08,w:1.18,h:1.65,glow:1,tint:[.92,1.2,1.4]};}
  function interactives(s,cam){
   const room=world.byId[s.room],ob=objectFor(room,s),returning=returnPortal(s),m=core.moveInfo(s),out=[];
-  if(ob&&(ob.id!=='next'||core.canContinue(s)))out.push(ob);
+  if(ob&&ob.id!=='activity'&&(ob.id!=='next'||core.canContinue(s)))out.push(ob);
   if(m.type==='locked'){const d=doorProps.find(o=>o.lock===m.lock);if(d)out.push({...d,id:'door'});}
   if(returning)out.push(returning);
   return out;

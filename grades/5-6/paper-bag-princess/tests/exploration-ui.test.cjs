@@ -1,12 +1,12 @@
 /* Exercise real UI controller with a lightweight fake DOM. No browser rendering claim. */
-const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),C=require('../dungeon-core.js'),E=require('../exploration-core.js');
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),C=require('../dungeon-core.js'),E=require('../exploration-core.js'),D=require('../exploration-activities-data.js');
 const ctx=new Proxy({}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 function run(search='',realScene=false){
  class El{constructor(){this.innerHTML='';this.textContent='';this.hidden=false;this.dataset={};this.style={};this.clientWidth=320;this.clientHeight=200;this.classList={add(){},remove(){},toggle(){}};this.listeners={};}addEventListener(k,f){this.listeners[k]=f;}getContext(){return ctx;}querySelector(){return null;}querySelectorAll(){return [];} }
  const nodes=new Map(),el=s=>{if(!nodes.has(s))nodes.set(s,new El);return nodes.get(s)},store=new Map(),document={querySelector:el,querySelectorAll:()=>[],addEventListener(){},documentElement:new El()},window={addEventListener(){}},loc={search,href:''};
  const sounds=[];class Audio{load(){}play(){sounds.push(this.src);return Promise.resolve()}pause(){}}
- const src=fs.readFileSync(require.resolve('../exploration.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.test={dispatch,get s(){return s},get cfg(){return cfg},get view(){return view},get activeModal(){return activeModal},get motion(){return motion},get challenge(){return challenge},get ambush(){return ambush},get mapRevealed(){return mapRevealed},jump,frame,move,object,collect,teacher,dmHub,beginChallenge,endChallenge,drawMap};})();');
- vm.runInNewContext(src,{document,window,location:loc,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},ExploreCore:E,DungeonCore:C,ExploreRenderer:{create(){return realScene?{position(){return {x:0,z:0,y:1.75,yaw:0}},interactives(){return []},render(){},destroy(){}}:null;}},URLSearchParams,Audio,performance:{now:()=>0},requestAnimationFrame(){},clearTimeout(){},setTimeout(fn,ms){if(ms!==2300)fn()},devicePixelRatio:1,Math,console});
+ const src=fs.readFileSync(require.resolve('../exploration.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.test={dispatch,get s(){return s},get cfg(){return cfg},get view(){return view},get activeModal(){return activeModal},get motion(){return motion},get challenge(){return challenge},get ambush(){return ambush},get mapRevealed(){return mapRevealed},jump,frame,move,object,collect,teacher,dmHub,beginActivity,endChallenge,drawMap};})();');
+ vm.runInNewContext(src,{document,window,location:loc,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},ExploreCore:E,DungeonCore:C,ExploreActivities:D,PaperActivity:{start(_el,trial,cb){return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},ExploreRenderer:{create(){return realScene?{position(){return {x:0,z:0,y:1.75,yaw:0}},interactives(){return []},render(){},destroy(){}}:null;}},URLSearchParams,Audio,performance:{now:()=>0},requestAnimationFrame(){},clearTimeout(){},setTimeout(fn,ms){if(ms!==2300&&ms!==3500)fn()},devicePixelRatio:1,Math,console});
  return{t:window.test,el,store,sounds};
 }
 
@@ -16,8 +16,8 @@ act('forward');t.frame(1200);assert.notEqual(t.s.room,'entry');
 for(let n=1;n<=4;n++){
  const f=E.floor(t.s);assert.equal(f.number,n);
  if(n<4){
-  t.jump('hazard1',0);assert.equal(t.activeModal,'placeholder');assert(el('#modal').innerHTML.includes('Hazard room'));const hp=t.s.hp;act('complete-placeholder');act('ready');assert.equal(t.s.hp,hp);assert(t.s.completed.includes('hazard1'));
-  t.jump('puzzle1',0);assert.equal(t.activeModal,'placeholder');assert(el('#modal').innerHTML.includes('Puzzle room'));act('complete-placeholder');act('ready');
+  t.jump('hazard1',0);assert.equal(t.activeModal,'challenge');assert(el('#modal').innerHTML.includes(D.get(t.s).name));const hp=t.s.hp;act('challenge-skip');act('new-navigator');act('ready');assert.equal(t.s.hp,hp);assert(t.s.completed.includes('hazard1'));
+  t.jump('puzzle1',0);assert.equal(t.activeModal,'challenge');assert(el('#modal').innerHTML.includes(D.get(t.s).name));act('challenge-skip');act('new-navigator');act('ready');
   t.jump('mob1',0);assert(t.ambush);t.frame(2000);act('clear-encounter');act('ready');
   if(n===3){t.jump('mob2',0);assert(t.ambush);t.frame(2000);act('clear-encounter');act('ready');}
   if(n===1)t.jump('key',0);t.frame(2200);assert(el('#scene-targets').innerHTML.includes('data-type="key"'));act('object',{type:'key'});assert(t.s.keys.includes(f.lock));act('new-navigator');act('ready');
@@ -30,8 +30,8 @@ assert(store.get('bookcamp-exploration-campaign-2-save'));
 const lab=run('?test=1'),l=(a,data={})=>lab.t.dispatch(a,{dataset:data});
 l('test-rooms');assert(lab.el('#modal').innerHTML.includes('data-floor="4"'));l('test-floor',{floor:'3'});assert.equal(lab.t.s.floorNumber,3);assert.equal(lab.t.s.room,'entry');assert.equal(lab.t.s.encounters.length,2);l('test-rooms');l('grant-test-key');l('reveal-map');l('layout-choice',{key:'a',value:'spider'});l('layout-choice',{key:'b',value:'ghost'});l('layout-choice',{key:'boss',value:'random'});l('apply-layout');assert(lab.t.s.keys.includes('purple'));assert(lab.t.mapRevealed);assert.equal(lab.t.s.room,'entry');
 l('test-rooms');l('jump',{id:'gate'});assert(lab.t.ambush.boss);lab.t.frame(2000);l('clear-encounter');l('ready');assert(E.canContinue(lab.t.s));l('test-rooms');l('reset-test-encounters');assert(lab.t.ambush.boss);lab.t.frame(2000);l('clear-encounter');l('ready');l('test-rooms');l('test-floor',{floor:'4'});assert.equal(lab.t.s.floorNumber,4);l('test-rooms');assert(!lab.el('#modal').innerHTML.includes('data-layout-key='));l('test-next');assert.equal(lab.t.ambush.monster,'dragon');lab.t.frame(2900);l('clear-encounter');l('test-rooms');l('test-floor',{floor:'2'});assert.equal(lab.t.s.floorNumber,2);assert.equal(lab.t.s.room,'entry');l('test-rooms');l('randomise-layout');assert.equal(lab.t.s.encounters.length,1);assert.equal(lab.store.size,0);
-const practice=run('?test=1&lab=puzzles');assert.equal(practice.t.activeModal,'lab');practice.t.dispatch('test-challenge',{dataset:{mode:'party'}});practice.t.dispatch('challenge-start',{dataset:{}});assert.equal(practice.t.activeModal,'question');
-console.log('Campaign UI: four-floor traversal, placeholders, live DM floor changes, monster edits, dragon completion and save isolation passed.');
+const practice=run('?test=1&lab=puzzles');assert.equal(practice.t.activeModal,'lab');practice.t.dispatch('lab-floor',{dataset:{floor:'4'}});practice.t.dispatch('lab-activity',{dataset:{id:'windy'}});assert.equal(practice.t.s.floorNumber,4);assert.equal(practice.t.s.room,'path5');practice.t.dispatch('challenge-start',{dataset:{}});assert.equal(practice.t.activeModal,'activity-play');practice.t.endChallenge(false,{stars:4,damage:5,correct:3,total:3,lanes:[]});assert.equal(practice.t.activeModal,'activity-done');practice.t.dispatch('puzzle-lab',{dataset:{}});assert.equal(practice.t.activeModal,'lab');assert.equal(practice.store.size,0);
+console.log('Campaign UI: four-floor traversal, real activity selection, live DM floor changes, monster edits, dragon completion and save isolation passed.');
 
 // The storm rides the scene clock. Thunder fires once after the bolt has
 // actually descended. It cannot activate on another floor or replay each frame.

@@ -29,6 +29,10 @@ function makeFloor(def,i){
   const z=row-def.rows.length+1;
   rooms.push({id,x:col-2,z,name:label[0],ko:label[1],object:objects[symbol]||null,elevation:0});
  }
+ if(i===3){
+  const camp=rooms.find(r=>r.id==='camp'),near=rooms.find(r=>r.id==='path1');[camp.z,near.z]=[near.z,camp.z];
+  for(const [id,name,ko] of [['path7','Burning gate','불타는 문'],['path5','Windy bridge','바람 부는 다리'],['path3','Lava stones','용암 디딤돌'],['path2','Trial of memories','기억의 시험']]){const r=rooms.find(q=>q.id===id);Object.assign(r,{object:'risk',name,ko});}
+ }
  const byId=Object.fromEntries(rooms.map(r=>[r.id,r]));let edges=[];
  for(const r of rooms)for(const [dx,dz] of [[1,0],[0,1]]){
   const q=rooms.find(a=>a.x===r.x+dx&&a.z===r.z+dz);if(!q)continue;

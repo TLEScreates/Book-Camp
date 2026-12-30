@@ -1,13 +1,13 @@
 /* Real scene geometry and projected touch target checks, mock WebGL transport. */
 const assert=require('node:assert/strict'),E=require('../exploration-core.js'),C=require('../dungeon-core.js');
-global.devicePixelRatio=1;global.Image=class{set src(v){this.url=v}};
+global.ExploreActivities=require('../exploration-activities-data.js');global.devicePixelRatio=1;global.Image=class{set src(v){this.url=v}};
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>0},{get:(o,k)=>o[k]??(()=>({}))});
 const canvas={clientWidth:1920,clientHeight:1000,width:0,height:0,getContext:()=>gl};
 require('../exploration-renderer.js');
 const s=E.newState({players:4,party:4,campfires:'standard'},C.heroesFrom(['barbarian','rogue','knight','wizard'],4));
 for(const n of [1,2,3,4]){
  const f=E.floor(n);E.enterFloor(s,n,{regular:n===4?[]:n===3?['spider','ghost']:['spider'],boss:n===4?'dragon':null});
- const R=global.ExploreRenderer.create(canvas,E,n);
+ global.ExploreActivities.ensure(s);const R=global.ExploreRenderer.create(canvas,E,n);for(const room of f.rooms.filter(r=>['risk','puzzle'].includes(r.object))){const prop=R.objectFor(room,s);assert(prop?.n.startsWith('activity-'));assert(prop.w>0&&prop.h>0);E.complete(s,room.id);assert(R.objectFor(room,s)?.n===prop.n,'Room theme remains after task');s.completed=s.completed.filter(id=>id!==room.id);}
  // Regression for the previous double-drawn room divisions. There must
  // be one silhouette on each closed boundary and none across open paths.
  if(n===2||n===3){
