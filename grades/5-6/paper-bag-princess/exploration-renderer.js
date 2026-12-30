@@ -33,8 +33,9 @@ function create(canvas,core,floorNumber=1){
   if(cavern)texture('cavern-roof',A+'cavern-roof.webp',[61,53,86,255],true);
   texture(theme+'-sky',A+theme+'-sky.webp',[75,91,75,255]);
   texture(theme+'-vista',A+theme+'-sky-hd.webp',forest?[148,183,142,255]:cavern?[31,34,55,255]:[209,118,89,255]);
-  const themed=forest?['forest-tall-trees','forest-mushrooms','forest-log','forest-arch','forest-dense-wall']:cavern?['cavern-stalactites','cavern-pillar','cavern-lake','cavern-arch','cavern-rock-wall']:['mountain-volcano-wall','mountain-basalt','mountain-smoke'];
-  for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava',...themed])if(!mats[n])texture(n,A+n+'.webp?v=20261230-6',[0,0,0,0]);
+  const themed=forest?['forest-tall-trees','forest-mushrooms','forest-log','forest-arch','forest-dense-wall']:cavern?['cavern-stalactites','cavern-pillar','cavern-lake','cavern-arch','cavern-rock-wall']:['mountain-volcano-wall','mountain-basalt','mountain-smoke','treasure-coins','treasure-chest'];
+  for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava',...themed])if(!mats[n])texture(n,A+n+'.webp?v=20261230-7',[0,0,0,0]);
+  if(mountain)texture('lair-dragon',paper+'enemy-dragon.webp',[0,0,0,0]);
  }
  const groups={};let currentRoom='';function quad(group,a,b,c,d,tx=1,ty=1){const key=currentRoom+':'+group,v=groups[key]||(groups[key]=[]);for(const [q,s,t] of [[a,0,ty],[b,tx,ty],[c,tx,0],[a,0,ty],[c,tx,0],[d,0,0]])v.push(...q,s,t);}
  const props=[],doorProps=[],distant=[];
@@ -129,7 +130,10 @@ function create(canvas,core,floorNumber=1){
     }else{
      // Final chamber proper: a broad clear approach, layers of gold,
      // banks of lava, rocky amphitheatre and volcano rising behind it.
-     for(const [dx,dz,w] of [[3.7,-1.2,2.4],[5,1.35,2.8],[6.8,-2.7,3.6],[9.5,-5.7,4.0],[10.4,1.4,3.6]])props.push({n:'treasure',x:x+side*dx,z:z+dz,y:-.075,w,h:w*.65,angle:side*.16,glow:.55});
+     for(const [dx,dz,w,n] of [[3.8,-2.1,2.6,'treasure-coins'],[5.3,.8,2.8,'treasure-chest'],[6.8,-3.9,3.7,'treasure'],[8.5,-6.4,4.6,'treasure-chest'],[10.1,-3.7,4.0,'treasure-coins'],[4.9,-8.8,3.9,'treasure-chest'],[8.5,-9.4,4.5,'treasure-coins'],[12.6,-8.8,4.6,'treasure'],[2.45,-7.8,2.9,'treasure-coins']]){
+      const ratio=n==='treasure-coins'?.50:n==='treasure-chest'?.72:.64;
+      props.push({kind:'hoard',n,x:x+side*dx,z:z+dz+(side===1?.14:0),y:-.055,w,h:w*ratio,angle:side*(.10+.08*rand(r.x,r.z,dx)),glow:.38});
+     }
      for(const [dx,dz,w,h] of [[7.8,-6.6,7.3,4.1],[11.6,-1.0,8.4,5.4],[14.2,-7.5,12,7.4]])props.push({n:'mountain-basalt',x:x+side*dx,z:z+dz,y:-.10,w,h,angle:side*.27});
      for(const [dx,dz,w,h] of [[7.5,-.4,6.8,5.2],[12.2,-5.8,8.1,7.1]])props.push({n:'lava',x:x+side*dx,z:z+dz,y:-.081,w,h,flat:true,angle:side*.2,glow:1});
     }
@@ -169,10 +173,16 @@ function create(canvas,core,floorNumber=1){
  if(mountain){
   // A fixed landmark at the north end: it grows naturally as the party
   // approaches, rather than moving around with the camera.
-  const vz=b.minZ*SIZE-6.0, vx=world.byId.gate.x*SIZE;
+  const gate=world.byId.gate,vz=gate.z*SIZE-10.2, vx=gate.x*SIZE;
   // The volcano IS the rear wall of the arena, directly behind the dragon.
-  distant.push({kind:'boss-wall',n:'mountain-volcano-wall',x:vx,z:vz,y:-.13,w:34,h:21.7,angle:0});
-  distant.push({n:'mountain-smoke',x:vx+3,z:vz+.44,y:19.3,w:14,h:9,angle:0,smoke:true});
+  distant.push({kind:'boss-wall',n:'mountain-volcano-wall',x:vx,z:vz,y:-.13,w:37,h:23.5,angle:0,tint:[.80,.76,.80]});
+  distant.push({n:'mountain-smoke',x:vx+3,z:vz+.44,y:20.8,w:14,h:9,angle:0,smoke:true});
+  // A real fixed scenery card, visible from the very first mountain tile.
+  // It is in front of the volcano and behind the nearest gold, not a HUD image.
+  const dz=gate.z*SIZE-8.8;
+  props.push({kind:'lair-dragon',n:'lair-dragon',x:vx,z:dz,y:-.015,w:10.5,h:10.5*434/463,angle:0,puppet:true,dragonAlive:true,glow:.15});
+  // Small, layered smoke-paper cutouts puff up from near the mouth.
+  props.push({kind:'dragon-puff',n:'mountain-smoke',x:vx+.48,z:dz+.16,y:7.2,w:1.65,h:1.25,angle:0,puff:true,dragonAlive:true,tint:[.79,.79,.82]});
   for(const side of [-1,1])for(let j=-11;j<=4;j++){
    const p=rand(side,j,50);
    props.push({n:p<.45?'mountain-basalt':'volcanic-rocks',x:side*(15+p*6.2),z:j*10.6-3,y:-.11,w:6.6+p*4,h:5.5+p*5,angle:side*p*.42,tint:[.84,.81,.89]});
@@ -183,9 +193,14 @@ function create(canvas,core,floorNumber=1){
  const dynamic=gl.createBuffer();const opening=new Map();let previouslyLocked=new Set();let initial=true;
  function bind(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);}
  function material(name,light=1,sprite=0,tint=[1,1,1],glow=0){gl.bindTexture(gl.TEXTURE_2D,mats[name]);gl.uniform3fv(u.tint,tint);gl.uniform1f(u.light,light);gl.uniform1f(u.sprite,sprite);gl.uniform1f(u.glow,glow);}
- function sprite(o,cam,t){if(o.smoke)o={...o,x:o.x+Math.sin(t*.38)*1.5,y:o.y+Math.sin(t*.32)*.6,w:o.w*(1+.045*Math.sin(t*.4))};const ang=o.angle??cam.yaw,uX=Math.cos(ang),uZ=Math.sin(ang),w=o.w/2,y=(o.y||0)+(o.float?.09*Math.sin(t*1.8+o.x+o.z):0),h=o.h*(o.torch?(1+.045*Math.sin(t*8+o.x)):1);let a,b,c,d;
+ function sprite(o,cam,t){if(o.puff){const phase=((t+1.4)%6.7)/2.0;if(phase>1)return;const size=Math.sin(Math.PI*phase)*(.75+phase*.65);o={...o,x:o.x+phase*.95,y:o.y+phase*1.35,w:o.w*size,h:o.h*size};}if(o.smoke)o={...o,x:o.x+Math.sin(t*.38)*1.5,y:o.y+Math.sin(t*.32)*.6,w:o.w*(1+.045*Math.sin(t*.4))};const ang=o.angle??cam.yaw,uX=Math.cos(ang),uZ=Math.sin(ang),w=o.w/2,y=(o.y||0)+(o.float?.09*Math.sin(t*1.8+o.x+o.z):0),h=o.h*(o.torch?(1+.045*Math.sin(t*8+o.x)):1);let a,b,c,d;
  if(o.flat){const vx=-uZ*h/2,vz=uX*h/2;a=[o.x-w*uX+vx,y,o.z-w*uZ+vz];b=[o.x+w*uX+vx,y,o.z+w*uZ+vz];c=[o.x+w*uX-vx,y,o.z+w*uZ-vz];d=[o.x-w*uX-vx,y,o.z-w*uZ-vz];}
  else{a=[o.x-w*uX,y,o.z-w*uZ];b=[o.x+w*uX,y,o.z+w*uZ];c=[b[0],y+h,b[2]];d=[a[0],y+h,a[2]];}
+ if(o.puppet){
+  // The stick is the pivot; a puppeteer rocks the whole paper silhouette.
+  const p=o.intro??0,tilt=o.reduceMotion?0:Math.sin(t*1.6)*.021+(p>0&&p<1?Math.sin(p*22)*.045*Math.sin(Math.PI*p):0);
+  const rotate=q=>{const lx=(q[0]-o.x)*uX+(q[2]-o.z)*uZ,ly=q[1]-y,rx=lx*Math.cos(tilt)-ly*Math.sin(tilt),ry=lx*Math.sin(tilt)+ly*Math.cos(tilt);return [o.x+rx*uX,y+ry,o.z+rx*uZ];};[a,b,c,d]=[a,b,c,d].map(rotate);
+ }
  const arr=[];for(const [q,s,j] of [[a,0,1],[b,1,1],[c,1,0],[a,0,1],[c,1,0],[d,0,0]])arr.push(...q,s,j);gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);bind(dynamic);material(o.n,o.torch?1.65:1,o.backdrop?2:o.n==='portal'?3:o.n==='key'?4:1,o.tint||[1,1,1],o.glow||0);gl.drawArrays(gl.TRIANGLES,0,6);}
  function position(s){const r=world.byId[s.room];const yaw=s.facing*Math.PI/2;return{x:r.x*SIZE-Math.sin(yaw)*1.25,z:r.z*SIZE+Math.cos(yaw)*1.25,y:1.75+(r.elevation||0),yaw};}
  function objectFor(r,s){
@@ -277,7 +292,7 @@ function create(canvas,core,floorNumber=1){
   if(right-left<.025||bottom-top<.03)return null;
   return {left:left*100,top:top*100,width:(right-left)*100,height:(bottom-top)*100};
  }
- function render(cam,s,ms){
+ function render(cam,s,ms,presentation={}){
   last=cam;const w=Math.max(1,Math.min(2304,Math.round(canvas.clientWidth*(devicePixelRatio||1)))),h=Math.max(1,Math.round(w*canvas.clientHeight/Math.max(1,canvas.clientWidth)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}aspect=w/h;
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniform3f(u.cam,cam.x,cam.y,cam.z);gl.uniform2f(u.rot,Math.sin(cam.yaw),Math.cos(cam.yaw));gl.uniform2f(u.scale,1.12/aspect,1.12);gl.uniform1i(u.tex,0);gl.uniform1f(u.pulse,.6+.4*Math.sin(ms/210));gl.uniform1f(u.zone,zone);gl.depthMask(true);
   if(openAir){const dx=Math.sin(cam.yaw),dz=-Math.cos(cam.yaw),ratio=forest?1.5:3,bw=Math.max(252*aspect,252*ratio),bh=bw/ratio;gl.depthMask(false);sprite({n:theme+'-vista',x:cam.x+dx*135,z:cam.z+dz*135,y:cam.y-bh*.5,w:bw,h:bh,angle:cam.yaw,backdrop:true,tint:cavern?[.65,.66,.84]:undefined},cam,ms/1000);gl.depthMask(true);}
@@ -289,7 +304,8 @@ function create(canvas,core,floorNumber=1){
     const [nx,nz]=[Math.sin(o.angle),-Math.cos(o.angle)];sprite({n:'key',x:o.x-nx*.025,z:o.z-nz*.025,y:o.y+1.06,w:.31,h:.53,angle:o.angle,tint:lockTint,glow:1},cam,ms/1000);
    }else if(!initial&&previouslyLocked.has(o.lock)){if(!opening.has(o.lock))opening.set(o.lock,ms);const t=Math.min(1,(ms-opening.get(o.lock))/620),a=o.angle-t*Math.PI/2,hx=o.x-Math.cos(o.angle)*o.w/2,hz=o.z-Math.sin(o.angle)*o.w/2;if(t<1)sprite({...o,angle:a,x:hx+Math.cos(a)*o.w/2,z:hz+Math.sin(a)*o.w/2},cam,ms/1000);else previouslyLocked.delete(o.lock);}
   }initial=false;
-  const sceneProps=props.concat(decoration);for(const r of world.rooms){const o=objectFor(r,s);if(o)sceneProps.push(o);}
+  const dragonAlive=mountain&&core.encounterAt(s,'gate')?.monster==='dragon';
+  const sceneProps=props.concat(decoration).filter(o=>!o.dragonAlive||dragonAlive).map(o=>o.puppet?{...o,intro:presentation.dragonIntro||0,reduceMotion:!!presentation.reduceMotion}:o);for(const r of world.rooms){const o=objectFor(r,s);if(o)sceneProps.push(o);}
   const portal=returnPortal(s);if(portal)sceneProps.push(portal);
   sceneProps.sort((a,b)=>((b.x-cam.x)**2+(b.z-cam.z)**2)-((a.x-cam.x)**2+(a.z-cam.z)**2));for(const o of sceneProps){if((o.x-cam.x)**2+(o.z-cam.z)**2<(mountain?6500:openAir?2900:380)){const dx=o.x-cam.x,dz=o.z-cam.z,dep=dx*Math.sin(cam.yaw)-dz*Math.cos(cam.yaw),side=dx*Math.cos(cam.yaw)+dz*Math.sin(cam.yaw),radius=Math.max(o.w,o.flat?o.h:0)*.65,tan=aspect/1.12;if(dep>-radius&&Math.abs(side)<=Math.max(0,dep)*tan+radius*(1+tan))sprite(o,cam,ms/1000);}}
  }

@@ -30,7 +30,7 @@ for(const n of [1,2,3,4]){
   for(const p of scenery)assert([p.x,p.y,p.z,p.w,p.h].every(Number.isFinite),'Invalid scenery coordinate');
   if(n===3)assert(scenery.some(p=>p.n==='cavern-lake')&&scenery.some(p=>p.n==='cavern-stalactites'));
  }
- if(n===4){assert(f.rooms.every(r=>r.elevation===0));assert(R.scenery().some(p=>p.n==='treasure'));assert(R.scenery().some(p=>p.n==='lava'));const wall=R.scenery().find(p=>p.kind==='boss-wall');assert(wall&&wall.z===f.byId.gate.z*R.size-6&&wall.w>=30);}
+ if(n===4){assert(f.rooms.every(r=>r.elevation===0));assert(R.scenery().some(p=>p.n==='treasure'));assert(R.scenery().some(p=>p.n==='lava'));const wall=R.scenery().find(p=>p.kind==='boss-wall');assert(wall&&wall.z===f.byId.gate.z*R.size-10.2&&wall.w>=30);}
 
  function targets(id,dir=f.approach(id)){E.travel(s,id,dir);const cam=R.position(s);R.render(cam,s,1100);return R.interactives(s,cam).map(o=>({id:o.id,b:R.bounds(o)})).filter(o=>o.b);}
  function check(id,dir,expected){const a=targets(id,dir).find(v=>v.id===expected);assert(a,'Floor '+n+': '+expected+' missing in '+id+' at '+dir);assert(a.b.width>=2.5&&a.b.height>=3);assert(a.b.left>=0&&a.b.top>=0&&a.b.left+a.b.width<=100.001&&a.b.top+a.b.height<=100.001);return a.b;}
@@ -42,6 +42,15 @@ for(const n of [1,2,3,4]){
   for(const m of E.MOB_IDS){const second=E.MOB_IDS.find(x=>x!==m);E.applyLayout(s,n===3?[m,second]:[m],null);targets('mob1');assert(R.decorations(s).length>0);assert(R.objectFor(f.byId.mob1,s)===null);}
  }else{
   check('camp',f.approach('camp'),'campfire');assert(R.objectFor(f.byId.gate,s)===null);E.travel(s,'entry');const bottom=R.position(s).y;E.travel(s,'gate');assert.equal(R.position(s).y,bottom);assert(!targets('gate').some(t=>t.id==='next'));
+  const scene=R.scenery(),dragon=scene.find(p=>p.kind==='lair-dragon'),wall=scene.find(p=>p.kind==='boss-wall');
+  assert(dragon.w>9&&dragon.z>wall.z&&dragon.z<f.byId.gate.z*R.size);
+  assert(scene.filter(p=>p.kind==='hoard').length>=16);
+  const projected=[];
+  for(const id of ['entry','camp','gate']){E.travel(s,id,f.approach(id));const cam=R.position(s);R.render(cam,s,1100);const p=R.project({x:dragon.x,z:dragon.z,y:dragon.y+dragon.h*.5});assert(p&&p.x>.4&&p.x<.6&&p.y>0&&p.y<1);projected.push(R.bounds(dragon)?.width||0);}
+  assert(projected[0]>3&&projected[0]<projected[1]&&projected[1]<projected[2],'Dragon grows naturally on approach');
+  assert(!R.interactives(s,R.position(s)).some(o=>o.n==='lair-dragon'),'Boss scenery cannot be tapped early');
+  E.clearEncounter(s,'gate');R.render(R.position(s),s,1100);
+
  }
  R.destroy();
 }
