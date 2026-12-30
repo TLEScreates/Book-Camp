@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),E=require('../exploration-core.js'),C=require('../dungeon-core.js');
 const config={players:4,party:4,difficulty:'medium',campfires:'standard'};
 const heroes=C.heroesFrom(['barbarian','rogue','knight','wizard'],4);
-assert.deepEqual(E.FLOORS.map(f=>f.rooms.length),[18,27,31,10]);
-assert.deepEqual(E.FLOORS.map(f=>f.edges.length),[17,27,30,9]);
+assert.deepEqual(E.FLOORS.map(f=>f.rooms.length),[14,27,27,10]);
+assert.deepEqual(E.FLOORS.map(f=>f.edges.length),[13,27,26,9]);
 for(const f of E.FLOORS){
  assert.equal(f.completionRooms.length,f.rooms.length-1);
  assert.equal(f.edges.filter(e=>e[2]).length,f.lock?1:0);
@@ -40,3 +40,13 @@ assert.equal(JSON.stringify({room:live.room,visited:live.visited,keys:live.keys,
 assert.throws(()=>E.applyLayout(live,['spider'],null));assert.throws(()=>E.applyLayout(live,['spider','ghost'],'spider'));
 for(const n of [2,3,4,5,6,7,8,9,10])for(const party of C.partyBounds(n).choices){const st=E.newState({players:n,party,campfires:'none'},C.heroesFrom(C.CLASSES.slice(0,party).map(h=>h.id),n));assert(E.valid(st));for(let k=0;k<n;k++)E.nextNavigator(st);assert.equal(st.navigator,1);for(let k=1;k<=n;k++){assert(E.canSelect(st,[],k,'solo'));E.record(st,[k],'solo');if(k<n)assert(!E.canSelect(st,[],k,'solo'));}assert.deepEqual(st.used,[]);}
 console.log('All four layouts, key gates, 500 campaign allocations, return portals, two-monster key, persistent party and live DM edits passed.');
+
+for(const n of [1,3]){
+ const st=E.newState(config,heroes),f=E.floor(n);E.enterFloor(st,n);
+ const old=Object.keys(f.retired)[0],near=f.retired[old].find(id=>f.byId[id]);
+ st.room=old;st.visited.push(old,near);st.hp=39;
+ E.ensureLayout(st);assert.equal(st.room,near);assert(!st.visited.includes(old));assert.equal(st.hp,39);assert(E.valid(st));
+ const counts=Object.fromEntries(['risk','puzzle','note','campfire','encounter','exit','key'].map(k=>[k,f.rooms.filter(r=>r.object===k).length]));
+ assert.deepEqual(Object.values(counts),n===1?[1,1,3,1,1,1,1]:[2,2,3,1,2,1,0]);
+}
+console.log('Shortened layouts preserve all activities and migrate existing saves.');

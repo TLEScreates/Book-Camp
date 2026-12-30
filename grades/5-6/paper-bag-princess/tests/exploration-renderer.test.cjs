@@ -13,16 +13,24 @@ for(const n of [1,2,3,4]){
  if(n===2||n===3){
   const scenery=R.scenery(),boundaries=scenery.filter(p=>p.kind==='boundary'),seen=new Set();
   for(const p of boundaries){
-   const r=f.byId[p.room],key=p.room+':'+p.dir;
-   assert(r&&!f.adjacent(p.room,p.dir),'Scenery across an open passage');
-   assert(!seen.has(key),'Double-drawn boundary '+key);seen.add(key);
-   assert(p.w<R.size,'Scenery crosses the adjoining room boundary');
+   const physical=p.owners.map(o=>o.room+':'+o.dir);
+   for(const owner of p.owners){
+    const r=f.byId[owner.room],key=owner.room+':'+owner.dir;
+    assert(r&&!f.adjacent(owner.room,owner.dir),'Scenery across an open passage');
+    assert(!seen.has(key),'Double-drawn boundary '+key);seen.add(key);
+   }
+   assert(physical.length<=2&&p.w<R.size);
   }
   for(const r of f.rooms)for(let d=0;d<4;d++)assert.equal(seen.has(r.id+':'+d),!f.adjacent(r.id,d),'Every closed edge has one owner');
+  const frames=scenery.filter(p=>p.kind==='archway');
+  assert.equal(frames.length,f.edges.length);
+  assert.equal(new Set(frames.map(p=>p.rooms.slice().sort().join(':'))).size,f.edges.length);
+  for(const frame of frames)assert(f.connection(...frame.rooms));
+
   for(const p of scenery)assert([p.x,p.y,p.z,p.w,p.h].every(Number.isFinite),'Invalid scenery coordinate');
   if(n===3)assert(scenery.some(p=>p.n==='cavern-lake')&&scenery.some(p=>p.n==='cavern-stalactites'));
  }
- if(n===4){assert(f.rooms.every(r=>r.elevation===0));assert(R.scenery().some(p=>p.n==='treasure'));assert(R.scenery().some(p=>p.n==='lava'));}
+ if(n===4){assert(f.rooms.every(r=>r.elevation===0));assert(R.scenery().some(p=>p.n==='treasure'));assert(R.scenery().some(p=>p.n==='lava'));const wall=R.scenery().find(p=>p.kind==='boss-wall');assert(wall&&wall.z===f.byId.gate.z*R.size-6&&wall.w>=30);}
 
  function targets(id,dir=f.approach(id)){E.travel(s,id,dir);const cam=R.position(s);R.render(cam,s,1100);return R.interactives(s,cam).map(o=>({id:o.id,b:R.bounds(o)})).filter(o=>o.b);}
  function check(id,dir,expected){const a=targets(id,dir).find(v=>v.id===expected);assert(a,'Floor '+n+': '+expected+' missing in '+id+' at '+dir);assert(a.b.width>=2.5&&a.b.height>=3);assert(a.b.left>=0&&a.b.top>=0&&a.b.left+a.b.width<=100.001&&a.b.top+a.b.height<=100.001);return a.b;}

@@ -6,13 +6,14 @@ const directions=[[0,-1],[1,0],[0,1],[-1,0]],MOB_IDS=['zombie','skeleton','spide
 const COLORS={blue:{name:'Blue',ko:'파란',hex:'#2860c8',tint:[.20,.65,2.8]},green:{name:'Green',ko:'초록',hex:'#319453',tint:[.40,1.7,.50]},purple:{name:'Purple',ko:'보라',hex:'#9854c7',tint:[1.25,.45,2.0]}};
 const defs=[
  {name:'Abandoned Castle',ko:'버려진 성',theme:'castle',lock:'blue',tint:[.68,1.58,.72],music:'explore',
-  // Two empty straight corridor cells shortened. G is the room beyond the door.
+  // Four additional empty straight connector cells retired; ids preserved.
+  removeRows:[3,5,8,10],
   rows:['K.G..','MnnnL','C.P..','..n..','..L..','..n..','..H..','..n..','..n..','..L..','..n..','..E..'],extra:'letter1',
   names:{entry:['Castle entrance','성 입구'],gate:['Sealed chamber','봉인된 방'],mob1:['Guard chamber','경비실'],key:['Key vault','열쇠 보관실'],hazard1:['Broken passage','무너진 통로'],puzzle1:['Rune hall','룬의 방'],camp:['Hearth room','모닥불 방']}},
  {name:'Enchanted Forest',ko:'마법의 숲',theme:'forest',lock:'green',tint:[.95,.58,1.9],music:'forest',
   rows:['..G..','..n..','..C..','..n..','LPn..','..n..','..nPL','..n.n','Mnn.n','n...n','nnLnn','..n..','..H..','..E..'],extra:'letter2',
   names:{entry:['Forest trail','숲길 입구'],gate:['Ancient tree gate','고대 나무 문'],mob1:['Wild grove','야생 숲'],hazard1:['Stream crossing','개울 건너기'],camp:['Woodland camp','숲 모닥불'],puzzle1:['Hidden glade','숨겨진 공터'],puzzle2:['Mushroom clearing','버섯 공터']}},
- {name:'Crystal Caverns',ko:'수정 동굴',theme:'cavern',lock:'purple',tint:[1.65,.75,.32],music:'cavern',
+ {name:'Crystal Caverns',ko:'수정 동굴',theme:'cavern',lock:'purple',tint:[1.65,.75,.32],music:'cavern',removeRows:[6,10,12,14],
   rows:['...L.','...H.','...P.','.Gnn.','...n.','.nHnC','.n...','.nPn.','...n.','.Nnn.','.n...','.nnL.','...n.','.nnM.','.n...','.Ln..','..E..'],
   names:{entry:['Cavern mouth','동굴 입구'],gate:['Crystal seal chamber','수정 봉인 방'],mob1:['Lower cavern','아래 동굴'],mob2:['Deep cavern','깊은 동굴'],camp:['Crystal camp','수정 모닥불'],hazard1:['Upper chasm','위쪽 절벽'],hazard2:['Underground crossing','지하 건널목'],puzzle1:['Crystal shrine','수정 제단'],puzzle2:['Echo chamber','메아리 방']}},
  {name:'Dragon’s Mountain',ko:'드래곤의 산',theme:'mountain',lock:null,tint:null,music:'mountain',
@@ -20,7 +21,7 @@ const defs=[
   names:{entry:['Mountain foothills','산기슭'],camp:['Last campfire','마지막 모닥불'],gate:['Volcanic arena','화산 결전장']}}
 ];
 function makeFloor(def,i){
- const rooms=[],counts={n:0,L:0,H:0,P:0},idFor={E:'entry',G:'gate',D:'gate',M:'mob1',N:'mob2',K:'key',C:'camp'},objects={G:'exit',D:'dragon',M:'encounter',N:'encounter',K:'key',C:'campfire',L:'note',H:'risk',P:'puzzle'},labels={L:['Letter','편지'],H:['Hazard','위험 구역'],P:['Puzzle','퍼즐'],n:[['Castle passage','성 통로'],['Forest path','숲길'],['Cavern passage','동굴 통로'],['Mountain trail','산길']][i]};
+ let rooms=[];const counts={n:0,L:0,H:0,P:0},idFor={E:'entry',G:'gate',D:'gate',M:'mob1',N:'mob2',K:'key',C:'camp'},objects={G:'exit',D:'dragon',M:'encounter',N:'encounter',K:'key',C:'campfire',L:'note',H:'risk',P:'puzzle'},labels={L:['Letter','편지'],H:['Hazard','위험 구역'],P:['Puzzle','퍼즐'],n:[['Castle passage','성 통로'],['Forest path','숲길'],['Cavern passage','동굴 통로'],['Mountain trail','산길']][i]};
  for(let row=0;row<def.rows.length;row++)for(let col=0;col<5;col++){
   const symbol=def.rows[row][col];if(symbol==='.')continue;
   const seq=idFor[symbol]?0:++counts[symbol],id=idFor[symbol]||({L:'letter',H:'hazard',P:'puzzle',n:'path'})[symbol]+seq;
@@ -28,12 +29,26 @@ function makeFloor(def,i){
   const z=row-def.rows.length+1;
   rooms.push({id,x:col-2,z,name:label[0],ko:label[1],object:objects[symbol]||null,elevation:0});
  }
- const byId=Object.fromEntries(rooms.map(r=>[r.id,r])),edges=[];
+ const byId=Object.fromEntries(rooms.map(r=>[r.id,r]));let edges=[];
  for(const r of rooms)for(const [dx,dz] of [[1,0],[0,1]]){
   const q=rooms.find(a=>a.x===r.x+dx&&a.z===r.z+dz);if(!q)continue;
   const exit=r.id==='gate'||q.id==='gate';
   const pair=exit&&r.id==='gate'?[q.id,r.id]:[r.id,q.id];if(exit&&def.lock)pair.push(def.lock);edges.push(pair);
  }
+ // Contract only degree-two, object-free connector cells. Keeping the
+ // original adjacency list prevents unrelated branches from suddenly
+ // becoming connected when the grid is compressed. Retired IDs are also
+ // recognised when resuming a save created before the shorter routes.
+ const retired={};
+ for(const row of def.removeRows||[]){
+  const z=row-def.rows.length+1,r=rooms.find(q=>q.z===z);
+  if(!r||r.object||rooms.filter(q=>q.z===z).length!==1)throw Error('Only empty connector rows can be retired.');
+  const links=edges.filter(e=>e.includes(r.id));if(links.length!==2||links.some(e=>e[2]))throw Error('Connector must have two unlocked neighbours.');
+  const neighbours=links.map(e=>e[0]===r.id?e[1]:e[0]);retired[r.id]=neighbours;
+  edges=edges.filter(e=>!e.includes(r.id));edges.push(neighbours);delete byId[r.id];rooms=rooms.filter(q=>q!==r);
+ }
+ for(const r of rooms){const originalRow=r.z+def.rows.length-1;r.z+=(def.removeRows||[]).filter(row=>row>originalRow).length;}
+ for(const [a,b] of edges){const x=byId[a],y=byId[b];if(Math.abs(x.x-y.x)+Math.abs(x.z-y.z)!==1)throw Error('Shortened edge is not adjacent: '+a+' '+b);}
  const connection=(a,b)=>edges.find(e=>e[0]===a&&e[1]===b||e[0]===b&&e[1]===a);
  const direction=(a,b)=>directions.findIndex(([x,z])=>byId[b].x-byId[a].x===x&&byId[b].z-byId[a].z===z);
  const adjacent=(id,d)=>{const r=byId[id],v=directions[(d+4)%4];return r&&rooms.find(q=>q.x===r.x+v[0]&&q.z===r.z+v[1]&&connection(id,q.id))||null;};
@@ -41,7 +56,7 @@ function makeFloor(def,i){
  const approach=id=>parents[id]?(direction(id,parents[id])+2)%4:0;
  const gateEdge=edges.find(e=>e.includes('gate'));
  const spawns=i===3?[]:['mob1',i===2?'mob2':def.extra];
- return {...def,number:i+1,rooms,byId,edges,connection,adjacent,direction,approach,directions,spawns,gateRoom:'gate',doorRoom:gateEdge?.find(id=>id!=='gate'),completionRooms:rooms.filter(r=>r.id!=='gate'),bounds:{minX:Math.min(...rooms.map(r=>r.x)),maxX:Math.max(...rooms.map(r=>r.x)),minZ:Math.min(...rooms.map(r=>r.z)),maxZ:Math.max(...rooms.map(r=>r.z))}};
+ return {...def,number:i+1,rooms,byId,edges,retired,connection,adjacent,direction,approach,directions,spawns,gateRoom:'gate',doorRoom:gateEdge?.find(id=>id!=='gate'),completionRooms:rooms.filter(r=>r.id!=='gate'),bounds:{minX:Math.min(...rooms.map(r=>r.x)),maxX:Math.max(...rooms.map(r=>r.x)),minZ:Math.min(...rooms.map(r=>r.z)),maxZ:Math.max(...rooms.map(r=>r.z))}};
 }
 const FLOORS=defs.map(makeFloor);
 const floor=s=>FLOORS[(typeof s==='number'?s:s.floorNumber)-1];
@@ -73,7 +88,15 @@ function newState(config,heroes,rng=Math.random){
  const s={version:2,config:{...config},heroes,keys:[],notes:[],hp:100,used:[],navigator:1,navigatorHero:heroes.find(h=>h.owner===1).id,campaign:generateCampaign(rng)};
  enterFloor(s,1);return s;
 }
-function ensureLayout(s){return s;}
+function ensureLayout(s){
+ const f=floor(s);if(!f)return s;
+ if(f.retired[s.room]){
+  const candidates=f.retired[s.room].filter(id=>f.byId[id]);
+  s.room=candidates.find(id=>s.visited.includes(id))||candidates[0]||'entry';
+ }
+ s.visited=s.visited.filter(id=>f.byId[id]);if(!s.visited.includes(s.room))s.visited.push(s.room);
+ s.portal=canPortal(s);return s;
+}
 function encounterAt(s,id,includeCleared=false){
  const item=id==='gate'&&s.exitBoss?{room:'gate',monster:s.exitBoss,boss:true}:s.encounters.find(e=>e.room===id);
  return !item||!includeCleared&&s.encounterCleared.includes(id)?null:{...item,boss:!!item.boss};
@@ -134,6 +157,6 @@ function countFor(mode,players){return mode==='solo'?1:mode==='duo'?Math.min(2,p
 function canSelect(s,selected,owner,mode){if(selected.includes(owner)||selected.length>=countFor(mode,s.config.players))return false;if(['party','secret'].includes(mode))return true;const unselectedUnused=s.heroes.map(h=>h.owner).filter(o=>!selected.includes(o)&&!s.used.includes(o));return !s.used.includes(owner)||unselectedUnused.length===0;}
 function record(s,owners,mode){if(['party','secret'].includes(mode))return;for(const o of owners){if(s.used.length===s.config.players)s.used=[];if(!s.used.includes(o))s.used.push(o);}if(s.used.length===s.config.players)s.used=[];}
 function riskDamage(passed,total){return Math.max(0,Math.round(30*(1-passed/total)));}
-function valid(s){return !!(s?.version===2&&floor(s)?.byId[s.room]&&Array.isArray(s.heroes)&&s.heroes.length&&s.config&&Array.isArray(s.campaign)&&s.campaign.length===4&&s.visited.every(id=>floor(s).byId[id])&&s.facing>=0&&s.facing<4&&s.navigator>=1&&s.navigator<=s.config.players);}
+function valid(s){return !!(s?.version===2&&(floor(s)?.byId[s.room]||floor(s)?.retired[s.room])&&Array.isArray(s.heroes)&&s.heroes.length&&s.config&&Array.isArray(s.campaign)&&s.campaign.length===4&&Array.isArray(s.visited)&&s.visited.every(id=>floor(s).byId[id]||floor(s).retired[id])&&s.facing>=0&&s.facing<4&&s.navigator>=1&&s.navigator<=s.config.players);}
 return {FLOORS,floor,COLORS,MOB_IDS,directions,generateCampaign,applyLayout,replaceLayout,resolveTestBoss,ensureLayout,enterFloor,newState,encounterAt,clearEncounter,resetEncounter,portalRoom,walkingDistance,territoryFor,travel,moveInfo,unlock,explorationCount,canPortal,returnToDoor,canContinue,completeMap,complete,objectAt,visitObject,nextNavigator,countFor,canSelect,record,riskDamage,valid};
 });

@@ -32,9 +32,9 @@ function create(canvas,core,floorNumber=1){
   texture(groundMat,A+groundMat+'.webp',[100,95,80,255],true);
   if(cavern)texture('cavern-roof',A+'cavern-roof.webp',[61,53,86,255],true);
   texture(theme+'-sky',A+theme+'-sky.webp',[75,91,75,255]);
-  texture(theme+'-vista',A+theme+'-vista.webp',forest?[148,183,142,255]:cavern?[31,34,55,255]:[209,118,89,255]);
-  const themed=forest?['forest-tall-trees','forest-mushrooms','forest-log']:cavern?['cavern-stalactites','cavern-pillar','cavern-lake']:['mountain-volcano','mountain-basalt','mountain-smoke'];
-  for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava',...themed])if(!mats[n])texture(n,A+n+'.webp',[0,0,0,0]);
+  texture(theme+'-vista',A+theme+'-sky-hd.webp',forest?[148,183,142,255]:cavern?[31,34,55,255]:[209,118,89,255]);
+  const themed=forest?['forest-tall-trees','forest-mushrooms','forest-log','forest-arch','forest-dense-wall']:cavern?['cavern-stalactites','cavern-pillar','cavern-lake','cavern-arch','cavern-rock-wall']:['mountain-volcano-wall','mountain-basalt','mountain-smoke'];
+  for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava',...themed])if(!mats[n])texture(n,A+n+'.webp?v=20261230-6',[0,0,0,0]);
  }
  const groups={};let currentRoom='';function quad(group,a,b,c,d,tx=1,ty=1){const key=currentRoom+':'+group,v=groups[key]||(groups[key]=[]);for(const [q,s,t] of [[a,0,ty],[b,tx,ty],[c,tx,0],[a,0,ty],[c,tx,0],[d,0,0]])v.push(...q,s,t);}
  const props=[],doorProps=[],distant=[];
@@ -74,18 +74,22 @@ function create(canvas,core,floorNumber=1){
     else{rect('wall',-h,-OPEN/2,0,H,.014);rect('wall',OPEN/2,h,0,H,.014);rect('wall',-OPEN/2,OPEN/2,DH,H,.014);props.push({n:'arch',x:xx-dx*.04,z:zz-dz*.04,y:0,w:3.18,h:3.38,angle});}
     if(dir===0||dir===2||!to&&dir===1){const side=to?1.92:1.54;props.push({n:'torch',x:xx+ux*side-dx*.11,z:zz+uz*side-dz*.11,y:1.4,w:.46,h:1.16,angle,torch:true});}
    }else if(!mountain){
-    // Each blocked boundary is owned by exactly one walkable cell.
-    // Open boundaries have NO duplicated posts. Card widths stop short
-    // of the perpendicular boundaries, so the meeting corners cannot
-    // intersect or lie on top of neighbouring cards.
-    if(!to){
-     const p=rand(r.x,r.z,dir+1),bx=xx+dx*.12,bz=zz+dz*.12;
-     const n=forest?(p>.55?'forest-tall-trees':'trees'):obstacle;
-     props.push({kind:'boundary',room:r.id,dir,n,x:bx,z:bz,y:-.02,w:SIZE-.26,h:forest?4.0+p*1.05:(p<.65?1.25+p*.9:2.45+p*.65),angle});
-     if(cavern&&p>.68)props.push({n:'cavern-pillar',x:bx+dx*1.1+ux*1.0,z:bz+dz*1.1+uz*1.0,y:-.08,w:2.7,h:5.5+p*1.9,angle:angle+.12,tint:[.86,.90,1]});
+    // One physical frame per connected edge and one solid boundary
+    // per blocked edge. No opposing copies at the same depth.
+    const neighbour=world.rooms.find(q=>q.x===r.x+dx&&q.z===r.z+dz);
+    if(to){
+     if(edge[0]===r.id)props.push({kind:'archway',rooms:[r.id,to.id],room:r.id,dir,n:forest?'forest-arch':'cavern-arch',x:xx,z:zz,y:-.025,w:SIZE-.18,h:forest?4.32:4.35,angle});
+    }else if(!neighbour||r.id.localeCompare(neighbour.id)<0){
+     const p=rand(r.x,r.z,dir+1),bx=xx+dx*(neighbour?0:.10),bz=zz+dz*(neighbour?0:.10);
+     const owners=[{room:r.id,dir}];if(neighbour)owners.push({room:neighbour.id,dir:(dir+2)%4});
+     props.push({kind:'boundary',room:r.id,dir,owners,n:forest?'forest-dense-wall':'cavern-rock-wall',x:bx,z:bz,y:-.025,w:SIZE-.12,h:forest?4.5+p*.40:3.8+p*.42,angle});
+     // Second layer is beyond the walkable edge, not at the same depth.
+     if(forest&&!neighbour)props.push({kind:'backing',n:'forest-dense-wall',x:bx+dx*1.15+ux*(p-.5)*.5,z:bz+dz*1.15+uz*(p-.5)*.5,y:-.08,w:4.8,h:5.3+p*.45,angle:angle+.055,tint:[.87,.96,.86]});
+     if(cavern&&neighbour)props.push({kind:'backing',n:'cavern-pillar',x:bx+dx*.32,z:bz+dz*.32,y:-.03,w:2.65,h:4.55,angle});
+     if(cavern&&!neighbour&&p>.68)props.push({n:'cavern-pillar',x:bx+dx*1.1+ux*1.0,z:bz+dz*1.1+uz*1.0,y:-.08,w:2.7,h:5.5+p*1.9,angle:angle+.12,tint:[.86,.90,1]});
     }
    }
-   if(edge?.[2]&&edge[0]===r.id)doorProps.push({n:doorMaterial,x:xx,z:zz,y:elevation(zz),w:openAir?3.1:OPEN,h:openAir?3.3:DH,angle,lock:edge[2]});
+   if(edge?.[2]&&edge[0]===r.id)doorProps.push({n:doorMaterial,x:xx+(openAir?dx*.16:0),z:zz+(openAir?dz*.16:0),y:elevation(zz),w:openAir?2.92:OPEN,h:openAir?3.15:DH,angle,lock:edge[2]});
   }
   if(cavern){
    // Tactile paper-rock teeth in all directions, lit face by face.
@@ -165,9 +169,10 @@ function create(canvas,core,floorNumber=1){
  if(mountain){
   // A fixed landmark at the north end: it grows naturally as the party
   // approaches, rather than moving around with the camera.
-  const vz=b.minZ*SIZE-59;
-  distant.push({n:'mountain-volcano',x:1.3,z:vz,y:-.12,w:76,h:42,angle:0});
-  distant.push({n:'mountain-smoke',x:12.8,z:vz+.34,y:36.9,w:33,h:21,angle:0,smoke:true});
+  const vz=b.minZ*SIZE-6.0, vx=world.byId.gate.x*SIZE;
+  // The volcano IS the rear wall of the arena, directly behind the dragon.
+  distant.push({kind:'boss-wall',n:'mountain-volcano-wall',x:vx,z:vz,y:-.13,w:34,h:21.7,angle:0});
+  distant.push({n:'mountain-smoke',x:vx+3,z:vz+.44,y:19.3,w:14,h:9,angle:0,smoke:true});
   for(const side of [-1,1])for(let j=-11;j<=4;j++){
    const p=rand(side,j,50);
    props.push({n:p<.45?'mountain-basalt':'volcanic-rocks',x:side*(15+p*6.2),z:j*10.6-3,y:-.11,w:6.6+p*4,h:5.5+p*5,angle:side*p*.42,tint:[.84,.81,.89]});
@@ -230,7 +235,15 @@ function create(canvas,core,floorNumber=1){
     let y=n==='web'||n==='corner-web'?1.70:n==='wisps'?1.15:n==='blue-candles'?.02:n==='purple-candles'?.02:n==='portal-banner'?.92:n==='spellbooks'?.12:n==='armour'?.3:theme.wallY;
     if(['coffin','debris','bones','furniture','troll-signs','rubble','statue-fragment'].includes(n))y=.03;
     let w=door?(large?1.24:1.02):(large?1.8:level===2?1.42:1.03);
-    let h=w*PROP_RATIO[n];if(h>3.52-y){h=3.52-y;w=h/PROP_RATIO[n];}out.push({n,x:x+dx*2.57+ux*offset,z:z+dz*2.57+uz*offset,y,w,h,angle,float:n==='wisps',glow:n.includes('candles')||n==='wisps'?.6:0});
+    const mounted=['web','corner-web','portal-banner'].includes(n);
+    // Webs and banners attach to a post; candles, books, armour and
+    // other tangible props sit on the path. Only ghost wisps float.
+    let depth=2.57,place=offset;
+    if(openAir&&!mountain){
+     if(mounted){depth=2.49;place=side*(door?2.02:1.78);w=Math.min(w,1.08);y=n==='portal-banner'?.92:1.54;}
+     else if(n!=='wisps'){depth=2.10;place=side*1.85;y=.045;w=Math.min(w,1.22);}
+    }
+    let h=w*PROP_RATIO[n];if(h>3.52-y){h=3.52-y;w=h/PROP_RATIO[n];}out.push({n,x:x+dx*depth+ux*place,z:z+dz*depth+uz*place,y,w,h,angle,mounted,float:n==='wisps',glow:n.includes('candles')||n==='wisps'?.6:0});
    }
    // Floor objects are placed in corners, never in the travel path, and
    // never suspended in the existing bridge pit.
@@ -265,9 +278,9 @@ function create(canvas,core,floorNumber=1){
   return {left:left*100,top:top*100,width:(right-left)*100,height:(bottom-top)*100};
  }
  function render(cam,s,ms){
-  last=cam;const w=Math.max(1,Math.min(1800,Math.round(canvas.clientWidth*(devicePixelRatio||1)))),h=Math.max(1,Math.round(w*canvas.clientHeight/Math.max(1,canvas.clientWidth)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}aspect=w/h;
+  last=cam;const w=Math.max(1,Math.min(2304,Math.round(canvas.clientWidth*(devicePixelRatio||1)))),h=Math.max(1,Math.round(w*canvas.clientHeight/Math.max(1,canvas.clientWidth)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}aspect=w/h;
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniform3f(u.cam,cam.x,cam.y,cam.z);gl.uniform2f(u.rot,Math.sin(cam.yaw),Math.cos(cam.yaw));gl.uniform2f(u.scale,1.12/aspect,1.12);gl.uniform1i(u.tex,0);gl.uniform1f(u.pulse,.6+.4*Math.sin(ms/210));gl.uniform1f(u.zone,zone);gl.depthMask(true);
-  if(openAir){const dx=Math.sin(cam.yaw),dz=-Math.cos(cam.yaw),bw=Math.max(270*aspect,368),bh=bw/1.51;gl.depthMask(false);sprite({n:theme+'-vista',x:cam.x+dx*135,z:cam.z+dz*135,y:cam.y-bh*.49,w:bw,h:bh,angle:cam.yaw,backdrop:true,tint:cavern?[.65,.66,.84]:undefined},cam,ms/1000);gl.depthMask(true);}
+  if(openAir){const dx=Math.sin(cam.yaw),dz=-Math.cos(cam.yaw),ratio=forest?1.5:3,bw=Math.max(252*aspect,252*ratio),bh=bw/ratio;gl.depthMask(false);sprite({n:theme+'-vista',x:cam.x+dx*135,z:cam.z+dz*135,y:cam.y-bh*.5,w:bw,h:bh,angle:cam.yaw,backdrop:true,tint:cavern?[.65,.66,.84]:undefined},cam,ms/1000);gl.depthMask(true);}
   for(const o of distant)sprite(o,cam,ms/1000);
   const decoration=themesFor(s);for(const [key,v] of Object.entries(buffers)){const [id,name]=key.split(':');bind(v.b);material(name,name==='ceiling'?.8:1,0,id==='roof'?[.68,.71,.9]:id==='roof-dark'?[.45,.47,.72]:roomTint(territoryCache[id],name));gl.drawArrays(gl.TRIANGLES,0,v.count);}
   for(const o of doorProps){
@@ -281,7 +294,7 @@ function create(canvas,core,floorNumber=1){
   sceneProps.sort((a,b)=>((b.x-cam.x)**2+(b.z-cam.z)**2)-((a.x-cam.x)**2+(a.z-cam.z)**2));for(const o of sceneProps){if((o.x-cam.x)**2+(o.z-cam.z)**2<(mountain?6500:openAir?2900:380)){const dx=o.x-cam.x,dz=o.z-cam.z,dep=dx*Math.sin(cam.yaw)-dz*Math.cos(cam.yaw),side=dx*Math.cos(cam.yaw)+dz*Math.sin(cam.yaw),radius=Math.max(o.w,o.flat?o.h:0)*.65,tan=aspect/1.12;if(dep>-radius&&Math.abs(side)<=Math.max(0,dep)*tan+radius*(1+tan))sprite(o,cam,ms/1000);}}
  }
  function destroy(){destroyed=true;for(const t of Object.values(mats))gl.deleteTexture(t);for(const b of Object.values(buffers))gl.deleteBuffer(b.b);gl.deleteBuffer(dynamic);gl.deleteProgram(program);}
- return {render,position,project,objectFor,interactives,bounds,destroy,decorations:themesFor,scenery:()=>props.map(p=>({...p})),size:SIZE};
+ return {render,position,project,objectFor,interactives,bounds,destroy,decorations:themesFor,scenery:()=>props.concat(distant).map(p=>({...p})),size:SIZE};
 }
 root.ExploreRenderer={create,SIZE};
 })(globalThis);
