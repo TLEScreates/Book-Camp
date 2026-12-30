@@ -16,8 +16,8 @@ act('forward');t.frame(1200);assert.notEqual(t.s.room,'entry');
 for(let n=1;n<=4;n++){
  const f=E.floor(t.s);assert.equal(f.number,n);
  if(n<4){
-  t.jump('hazard1',0);assert.equal(t.activeModal,'challenge');assert(el('#modal').innerHTML.includes(D.get(t.s).name));const hp=t.s.hp;act('challenge-skip');act('new-navigator');act('ready');assert.equal(t.s.hp,hp);assert(t.s.completed.includes('hazard1'));
-  t.jump('puzzle1',0);assert.equal(t.activeModal,'challenge');assert(el('#modal').innerHTML.includes(D.get(t.s).name));act('challenge-skip');act('new-navigator');act('ready');
+  t.jump('hazard1',0);assert.equal(t.activeModal,'');t.frame(1250);assert.equal(t.activeModal,'challenge');assert(el('#modal').innerHTML.includes(D.get(t.s).name));const hp=t.s.hp;act('challenge-skip');act('new-navigator');act('ready');assert.equal(t.s.hp,hp);assert(t.s.completed.includes('hazard1'));
+  t.jump('puzzle1',0);assert.equal(t.activeModal,'');assert(el('#activity-intro').innerHTML.includes('question-puppet'));t.frame(1250);assert.equal(t.activeModal,'challenge');assert(el('#modal').innerHTML.includes(D.get(t.s).name));act('challenge-skip');act('new-navigator');act('ready');
   t.jump('mob1',0);assert(t.ambush);t.frame(2000);act('clear-encounter');act('ready');
   if(n===3){t.jump('mob2',0);assert(t.ambush);t.frame(2000);act('clear-encounter');act('ready');}
   if(n===1)t.jump('key',0);t.frame(2200);assert(el('#scene-targets').innerHTML.includes('data-type="key"'));act('object',{type:'key'});assert(t.s.keys.includes(f.lock));act('new-navigator');act('ready');

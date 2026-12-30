@@ -18,10 +18,16 @@ function create(trial,rng=Math.random){
   s.vines=pairs.map((v,i)=>({...v,id:i,cut:false}));s.order=shuffle(s.vines.map(v=>v.id),rng);s.total=s.order.length;s.duration=easy?60:Math.max(47,trial.duration||50);s.perfectTime=s.duration*.82;
  }else if(type==='library'){
   s.books=shuffle(libraryBooks.map(([name,art,clue],id)=>({name,art,clue,id,color:pick(Object.keys(colors),rng)})),rng);
-  s.requests=shuffle(s.books.map(b=>b.id),rng).slice(0,easy?3:4).map(id=>({id,seal:pick(seals,rng)}));s.total=s.requests.length;s.phase='page';s.selected=null;s.delivered=null;s.perfectTime=easy?100:85;
+  const levels=[
+   s.books.map(b=>[b.id,'Find the book about '+b.name.toLowerCase()+'.']),
+   [[0,'Find the animal that swims using fins.'],[1,'Find the animal that sings in the morning.'],[6,'Find something with many leaves.'],[9,'Find something that opens a door.'],[11,'Find a tool that hits a nail.']],
+   [[3,'Find a small animal with long ears.'],[5,'Find a green animal that jumps.'],[4,'Find an animal with antlers.'],[10,'Find something a king wears.'],[7,'Find the round object that shines in the night sky.']],
+   [[2,'Find a bird that flies at night, not in the day.'],[4,'Find a large woodland animal with four legs and antlers.'],[5,'Find an animal that jumps and lives near a pond.'],[10,'Find something made of gold that a king might wear.'],[8,'Find something bright that makes the day warm.']],
+   [[2,'I have wings and big eyes. I fly at night and sleep in the daytime. What am I?'],[3,'I have four legs and long ears. I cannot fly, but I can hop. What am I?'],[0,'I live in water. I have no legs, and I use fins to swim. What am I?'],[7,'I am in the sky at night. I am not a star, and my shape seems to change. What am I?'],[9,'I am small and often made of metal. You use me when a door is locked. What am I?']]
+  ];const used=new Set();s.requests=levels.slice().reverse().map(level=>{const a=pick(level.filter(x=>!used.has(x[0])),rng);used.add(a[0]);return{id:a[0],clue:a[1]};}).reverse();s.total=5;s.phase='page';s.selected=null;s.delivered=null;s.collected=[];s.perfectTime=easy?130:110;
  }else if(type==='ceiling'){
   s.roles=[heroes[0],heroes[1],heroes[2]||heroes[1]];s.latchAssist=heroes.length===2;s.total=easy?3:4;s.duration=easy?62:Math.max(48,trial.duration||50);s.perfectTime=s.duration*.86;s.rounds=Array.from({length:s.total},()=>({beam:pick(['left','right'],rng),dial:pick(['open','lift','lock'],rng),lever:pick(['red','blue','yellow'],rng)}));
-  s.holding=null;s.holdSince=0;s.latchUntil=0;s.dial=null;s.lever=null;s.justRaised=0;
+  s.holding=null;s.holdSince=0;s.latchUntil=0;s.dial=null;s.lever=null;s.justRaised=0;s.roundStart=0;
  }else{
   s.total=5;s.startRow=1;s.route=[];s.chosen=[];s.cells=[];s.walkIndex=-1;s.walkFrom=1;s.noise=0;s.stepAt=0;s.phase='plan';s.perfectTime=easy?115:95;
   let row=s.startRow;for(let col=0;col<s.total;col++){
@@ -53,12 +59,9 @@ function action(s,a){if(s.done)return false;
   if(a.type==='deliver'&&s.phase==='search'){
    if(!s.books.some(b=>b.id===a.id))return false;s.selected=null;
    if(a.id!==req.id)return mistake(s,'That book does not match the request.','단서와 다른 책이에요.');
-   s.delivered=a.id;s.phase='seal';notice(s,'Book found! Reader, choose the seal.','책을 찾았어요! 독자가 봉인을 선택해요.',true);return true;
+   s.collected.push(a.id);s.delivered=null;s.round++;completed(s,'Book delivered!','책을 전달했어요!');if(!s.done)s.phase='page';return true;
   }
-  if(a.type==='stamp'&&s.phase==='seal'){
-   if(a.id!==req.seal)return mistake(s,'Check the seal on the request.','요청서의 봉인을 확인해요.');
-   s.delivered=null;s.round++;completed(s,'Request complete!','요청 완료!');if(!s.done)s.phase='page';return true;
-  }
+
  }
  if(s.type==='ceiling'){
   const req=s.rounds[s.round];
@@ -77,7 +80,7 @@ function action(s,a){if(s.done)return false;
   if(a.type==='pull'){
    if(!supportReady(s)||s.dial!==req.dial){notice(s,'Hold the correct beam and set the wheel first.','기둥을 잡고 다이얼을 먼저 맞춰요.');return false;}
    if(a.id!==req.lever)return mistake(s,'Wrong lever! Read the colour.','레버가 달라요! 색을 읽어요.');
-   s.justRaised=s.elapsed;s.round++;s.holding=null;s.latchUntil=0;s.dial=null;completed(s,'The ceiling lifts!','천장이 올라가요!');return true;
+   s.justRaised=s.elapsed;s.roundStart=s.elapsed;s.round++;s.holding=null;s.latchUntil=0;s.dial=null;completed(s,'The ceiling lifts!','천장이 올라가요!');return true;
   }
  }
  if(s.type==='giant'){
@@ -112,7 +115,7 @@ function result(s,force=false){
 const A='../../../assets/dragon-dungeon/',stage=A+'explore/stage-games/',props=A+'explore/activities/';
 const metadata={
  vines:{en:'Swipe across a vine’s cutting knot.',ko:'단서에 맞는 덩굴의 매듭을 가로질러 밀어요.',mode:'Solo · 개인'},
- library:{en:'Reader: open a request and seal the book. Librarian: find and deliver it.',ko:'독자는 요청서를 읽고 봉인해요. 사서는 책을 찾아 전달해요.',mode:'Duo · 2인'},
+ library:{en:'Reader: open the request. Librarian: find and deliver the book.',ko:'독자는 요청서를 열고 사서는 책을 찾아 전달해요.',mode:'Duo · 2인'},
  ceiling:{en:'Hold the beam · Set the wheel · Pull the lever. Work together!',ko:'기둥 잡기 · 다이얼 맞추기 · 레버 당기기. 함께 협력해요!',mode:'Trio · 3인'},
  giant:{en:'Discuss the route. Tap connected stones, then tiptoe together.',ko:'함께 길을 정하고 이어진 발판을 눌러 조용히 지나가요.',mode:'Party · 전체'}
 };
@@ -123,19 +126,19 @@ function start(container,trial,onFinish){
  const s=create(trial),m=metadata[s.type],images={},pointers=new Map();let holdPointer=null,stopped=false,paused=false,raf=0,last=0,clockText='',progressText='',ready=false,finishAt=null,dirty=true,lastDraw=0,rect=null,hit=[],dragBook=null,cutTrail=null,ceilingPull=null;
  container.innerHTML='<div class="stage-game theme-'+s.type+'"><header class="sg-header"><div><span class="sg-format">'+m.mode+'</span><h2>'+esc(trial.def.name)+' <small>'+esc(trial.def.ko)+'</small></h2></div><div class="sg-status"><span data-sg-progress></span><span data-sg-clock></span></div></header><div class="sg-theatre"><canvas class="sg-canvas" tabindex="0" aria-label="'+esc(trial.def.name+' — '+m.en)+'"></canvas><div class="sg-loading"><span>Preparing the paper theatre…</span><small>종이 극장 준비 중…</small></div></div><footer class="sg-footer"><div>'+m.en+'<small>'+m.ko+'</small></div><button data-sg-teacher>Teacher <small>선생님</small></button><button data-sg-finish>Finish <small>종료</small></button></footer><div class="sg-pause" hidden><section><h2>Activity paused <small>활동 일시 정지</small></h2><button data-sg-resume>Resume <small>계속</small></button><button data-sg-skip>Skip — no HP lost <small>건너뛰기 · 피해 없음</small></button></section></div></div>';
  const el=container.querySelector('.sg-theatre'),canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),loading=container.querySelector('.sg-loading'),pause=container.querySelector('.sg-pause'),clock=container.querySelector('[data-sg-clock]'),progress=container.querySelector('[data-sg-progress]');
- const source={bg:stage+s.type+'-background.webp',book:stage+'book.webp',shelf:stage+'shelf.webp',openbook:stage+'openbook.webp',slab:stage+'slab.webp',brace:stage+'brace.webp',wheel:stage+'wheel.webp',lever:stage+'lever.webp',twigs:stage+'twigs.webp',giant:props+'forest-5.webp?v=20261230-9'};
+ const source={bg:stage+s.type+'-background.webp',book:stage+'book.webp',shelf:stage+'shelf.webp',openbook:stage+'openbook.webp',slab:stage+'slab.webp',brace:stage+'brace.webp',wheel:stage+'wheel.webp',lever:stage+'lever.webp',twigs:stage+'twigs.webp',sign:stage+'sign-'+(s.type==='library'||s.type==='ceiling'?'castle':'forest')+'.webp?v=20261230-10',giant:props+'forest-5.webp?v=20261230-10'};
  const tokens=['leaf','moon','sun','crown','rabbit','bird','deer','fish','frog','owl','tree','key','hammer','mushroom','stone','rose','fern','berry','wood'];
  for(const n of tokens)source[n]=props+'token-'+n+'.webp';
  for(const h of s.heroes)source['hero'+h.owner]=A+'paper/'+h.id+'.webp';
  // Only decode the art that this game actually draws.
- const needed={vines:['bg','leaf'],library:['bg','book','shelf','openbook',...libraryBooks.map(x=>x[1]),...seals],ceiling:['bg','slab','brace','wheel','lever'],giant:['bg','giant','twigs',...landmarks.map(x=>x[0])]}[s.type].concat(s.heroes.map(h=>'hero'+h.owner));
- const assets=[...new Set(needed)];Promise.all(assets.map(async k=>{images[k]=await load(source[k]);})).then(()=>{if(stopped)return;ready=true;loading.hidden=true;resize();last=performance.now();raf=requestAnimationFrame(frame);});
+ const needed={vines:['bg','leaf'],library:['bg','book','shelf','openbook',...libraryBooks.map(x=>x[1]),...seals],ceiling:['bg','slab','brace','wheel','lever'],giant:['bg','giant','twigs',...landmarks.map(x=>x[0])]}[s.type].concat(['sign'],s.heroes.map(h=>'hero'+h.owner));
+ const assets=[...new Set(needed)];Promise.all([...assets.map(async k=>{images[k]=await load(source[k]);}),...(typeof document!=='undefined'&&document.fonts?.load?[document.fonts.load('30px "Bree Serif"').catch(()=>{}),document.fonts.load('20px "Quest Korean"').catch(()=>{})]:[])]).then(()=>{if(stopped)return;ready=true;loading.hidden=true;resize();last=performance.now();raf=requestAnimationFrame(frame);});
  function resize(){if(stopped)return;const b=el.getBoundingClientRect();const scale=Math.min(b.width/W,b.height/H);rect={scale,x:(b.width-W*scale)/2,y:(b.height-H*scale)/2,w:W*scale,h:H*scale};canvas.style.width=rect.w+'px';canvas.style.height=rect.h+'px';const dpr=Math.min(1.25,root.devicePixelRatio||1),w=Math.max(1,Math.min(1800,Math.round(rect.w*dpr))),h=Math.max(1,Math.round(w*H/W));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}dirty=true;if(ready)draw();}
  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;observer?.observe(el);root.addEventListener('resize',resize);
  function point(e){const b=canvas.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height};}
  function target(p){return [...hit].reverse().find(h=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h);}
  function region(id,x,y,w,h,action){hit.push({id,x,y,w,h,action});}
- function text(t,x,y,size=30,color='#fff0ca',align='center',weight=800,max){ctx.font=weight+' '+size+'px system-ui, "Noto Sans KR", sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;if(max)ctx.fillText(t,x,y,max);else ctx.fillText(t,x,y);}
+ function text(t,x,y,size=30,color='#fff0ca',align='center',weight=800,max){ctx.font=size+'px "Bree Serif", "Quest Korean", sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;if(max)ctx.fillText(t,x,y,max);else ctx.fillText(t,x,y);}
  function paper(x,y,w,h,color='#e9d3a4',line='#644b38',r=8){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fillStyle=color;ctx.fill();if(line){ctx.strokeStyle=line;ctx.lineWidth=3;ctx.stroke();}}
  function polygon(pts,color,line){ctx.beginPath();for(let i=0;i<pts.length;i++){const [x,y]=pts[i];i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fillStyle=color;ctx.fill();if(line){ctx.strokeStyle=line;ctx.lineWidth=3;ctx.stroke();}}
  function line(pts,color,width=6){ctx.beginPath();for(let i=0;i<pts.length;i++){const [x,y]=pts[i];i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
@@ -143,8 +146,9 @@ function start(container,trial,onFinish){
  function img(k,x,y,w,h,angle=0,alpha=1){const a=images[k];if(!a)return false;const ratio=Math.min(w/a.width,h/a.height),dw=a.width*ratio,dh=a.height*ratio;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x+w/2,y+h/2);ctx.rotate(angle);ctx.drawImage(a,-dw/2,-dh/2,dw,dh);ctx.restore();return true;}
  function cover(k){const a=images[k];if(!a)return;const r=Math.max(W/a.width,H/a.height),dw=a.width*r,dh=a.height*r;ctx.drawImage(a,(W-dw)/2,(H-dh)/2,dw,dh);}
  function drop(fn,x=4,y=6){ctx.save();ctx.shadowColor='#120d0b99';ctx.shadowOffsetX=x;ctx.shadowOffsetY=y;ctx.shadowBlur=5;fn();ctx.restore();}
- function wrap(t,x,y,width,size=30,ink='#3c2a1c',lineH=size*1.24){const ws=t.split(' ');let row='',yy=y;ctx.font='800 '+size+'px system-ui';for(const word of ws){const tryRow=row?row+' '+word:word;if(ctx.measureText(tryRow).width>width&&row){text(row,x,yy,size,ink,'left');yy+=lineH;row=word;}else row=tryRow;}if(row)text(row,x,yy,size,ink,'left');return yy;}
- function ribbon(en,ko,x=230,y=16,w=980,h=82){drop(()=>polygon([[x+15,y],[x+w-14,y+3],[x+w,y+h-11],[x+w-15,y+h],[x+9,y+h-4],[x,y+10]],'#e6c995','#86613a'));text(en,x+w/2,y+28,32,'#3e2c20','center',900,w-35);text(ko,x+w/2,y+59,17,'#70533d','center',600,w-40);}
+ function wrap(t,x,y,width,size=30,ink='#3c2a1c',lineH=size*1.24){const ws=t.split(' ');let row='',yy=y;ctx.font=size+'px "Bree Serif", "Quest Korean", sans-serif';for(const word of ws){const tryRow=row?row+' '+word:word;if(ctx.measureText(tryRow).width>width&&row){text(row,x,yy,size,ink,'left');yy+=lineH;row=word;}else row=tryRow;}if(row)text(row,x,yy,size,ink,'left');return yy;}
+ function ribbon(en,ko,x=230,y=16,w=980,h=82){const art=images.sign,wood=s.type==='vines'||s.type==='giant',flash=s.type==='ceiling'&&s.elapsed-s.roundStart>=10;if(flash){ctx.save();ctx.shadowColor='#fae2a6';ctx.shadowBlur=7+9*(.5+.5*Math.sin(s.elapsed*3));}if(art){const e=Math.round(art.width*.2),dw=Math.min(115,art.width/art.height*h*.2);ctx.drawImage(art,0,0,e,art.height,x,y,dw,h);ctx.drawImage(art,e,0,art.width-2*e,art.height,x+dw,y,w-2*dw,h);ctx.drawImage(art,art.width-e,0,e,art.height,x+w-dw,y,dw,h);}else drop(()=>polygon([[x+15,y],[x+w-14,y+3],[x+w,y+h-11],[x+w-15,y+h],[x+9,y+h-4],[x,y+10]],'#e6c995','#86613a'));if(flash)ctx.restore();text(en,x+w/2,y+30,32,wood?'#fff5ce':'#3e2c20','center',900,w-35);text(flash?'↑ Read the clue! · 위 단서를 읽어요!':ko,x+w/2,y+60,18,wood?'#ffe3ae':'#70533d','center',600,w-40);}
+
  function role(hero,x,y,label,ko){if(hero){img('hero'+hero.owner,x,y-15,62,86);text('P'+hero.owner+' · '+label,x+72,y+7,25,'#fff1cf','left',850);text(ko,x+72,y+35,16,'#dfcaa6','left',650);}}
  function label(t,x,y,w=160){paper(x-w/2,y-21,w,42,'#292b24ef','#c7a879',5);text(t,x,y,23,'#fff1cc','center',850,w-12);}
  function feedback(){if(!s.feedback||s.feedback.until<s.elapsed)return;const f=s.feedback;const width=Math.min(s.type==='giant'?710:1150,Math.max(410,f.en.length*15)),y=s.type==='giant'?650:695;drop(()=>paper((W-width)/2,y,width,53,f.good?'#375a43f5':'#7e413af5',f.good?'#a8cb87':'#e3a68c',9));text(f.en,W/2,y+17,25,'#fff4d7','center',800,width-22);text(f.ko,W/2,y+40,15,'#fff1d8','center',600,width-22);}
@@ -173,7 +177,7 @@ function start(container,trial,onFinish){
   role(reader,22,24,'Reader','독자');role(finder,600,24,'Librarian','사서');
   // Real shelf and reading table, sharing one playfield.
   drop(()=>{paper(591,108,788,547,'#402b27','#aa7e4e',7);img('shelf',590,108,395,547);img('shelf',982,108,395,547);for(let i=0;i<3;i++){paper(613,292+i*155,744,13,'#805537','#bc9861',3);}});
-  for(let i=0;i<s.books.length;i++){const book=s.books[i],brect=bookRect(i);if(dragBook?.id===book.id||s.delivered===book.id)continue;bookArt(book,brect.x,brect.y,brect.w,brect.h);
+  for(let i=0;i<s.books.length;i++){const book=s.books[i],brect=bookRect(i);if(dragBook?.id===book.id||s.collected.includes(book.id))continue;bookArt(book,brect.x,brect.y,brect.w,brect.h);
    if(s.selected===book.id){ctx.strokeStyle='#ffe295';ctx.lineWidth=6;ctx.strokeRect(brect.x-4,brect.y-4,brect.w+8,brect.h+8);}
    if(s.phase==='search')region('book'+book.id,brect.x,brect.y,brect.w,brect.h,{type:'book',id:book.id});}
   polygon([[15,562],[510,562],[566,625],[0,625]],'#9a6c44','#503720');paper(18,625,528,64,'#5b3b2d','#c09767',4);
@@ -181,19 +185,17 @@ function start(container,trial,onFinish){
   // The clue lives on a real open book, not a full-screen worksheet.
   const clueX=80;
   if(s.phase==='page'){
-   text('Request '+(s.round+1)+' / '+s.total,290,187,35,'#583e2a');text('Turn the page',290,249,29,'#543e2b');text('책장을 넘겨요',290,283,20,'#795741');
-   paper(149,324,281,65,'#684b35','#c59955',8);text('Open request →',289,356,26);region('page',149,324,281,65,{type:'page'});
+   text('Request '+(s.round+1)+' / '+s.total,290,208,35,'#583e2a');
+   paper(149,324,281,65,'#684b35','#c59955',8);text('Open request →',289,345,25);text('요청 열기',289,373,17);region('page',149,324,281,65,{type:'page'});
   }else if(s.phase!=='finished'){
    text('Request '+(s.round+1),290,182,24,'#5b3e2b');
-   wrap(b.clue,clueX,229,420,30,'#432d21',38);
-   text('Use the '+req.seal+' seal.',290,363,26,'#674328','center',900,430);text('영어 단서를 읽고 책과 봉인을 찾아요.',290,402,17,'#78563c','center',700,435);
+   wrap(req.clue,clueX,226,420,29,'#432d21',34);
+   text('영어 단서를 읽고 책을 찾아요.',290,402,17,'#78563c','center',700,435);
   }else{text('Library complete!',290,280,39,'#4c5432');}
   const dock={x:131,y:455,w:318,h:124};
   if(s.phase==='search'){paper(dock.x,dock.y,dock.w,dock.h,'#5b442ec9','#dbbd79',8);text('Deliver book here',290,500,28);text('책을 여기 놓아요',290,538,18);region('dock',dock.x,dock.y,dock.w,dock.h,{type:'dock'});}
-  if(s.phase==='seal'){
-   const delivered=s.books.find(q=>q.id===s.delivered);bookArt(delivered,55,452,124,125);for(let i=0;i<seals.length;i++){const n=seals[i],x=215+i*108;circle(x,514,40,'#a4473a','#e0b77a');img(n,x-29,484,58,58);text(n,x,570,22);region('seal'+n,x-43,468,86,119,{type:'stamp',id:n});}
-  }
-  if(dragBook){const b=s.books.find(q=>q.id===dragBook.id);bookArt(b,dragBook.x-65,dragBook.y-57,130,114);}
+
+  for(let i=0;i<s.collected.length;i++){const b=s.books.find(q=>q.id===s.collected[i]);bookArt(b,35+i*98,613,90,68);}if(dragBook){const b=s.books.find(q=>q.id===dragBook.id);bookArt(b,dragBook.x-65,dragBook.y-57,130,114);}
  }
  const beamRegions=[{id:'left',x:65,y:385,w:190,h:205},{id:'right',x:268,y:385,w:190,h:205}];
  const wheelPoints=[{id:'open',x:720,y:292},{id:'lift',x:605,y:490},{id:'lock',x:835,y:490}];
@@ -204,8 +206,9 @@ function start(container,trial,onFinish){
   ribbon('Support '+q.beam.toUpperCase()+'  ·  Set '+q.dial.toUpperCase()+'  ·  Pull '+q.lever.toUpperCase(), '기둥 · 다이얼 · 레버의 영어 단서를 함께 읽어요.',180,9,1080,82);
   // Heavy paper slab and chain physically respond to the team's progress.
   line([[165,93],[165,slabY+55]],'#bda26b',10);line([[1260,93],[1260,slabY+55]],'#bda26b',10);
-  drop(()=>{polygon([[0,slabY],[W,slabY],[W,slabY+95],[1100,slabY+118],[810,slabY+108],[400,slabY+122],[0,slabY+105]],'#746d77','#342b38');for(let i=0;i<3;i++)img('slab',i*480-5,slabY-8,490,170);});
-  role(s.roles[0],32,300,'Brace keeper','기둥 담당');role(s.roles[1],518,300,'Gear keeper','다이얼 담당');role(s.roles[2],975,300,'Lever keeper','레버 담당');
+  drop(()=>{for(let i=0;i<4;i++)img('slab',i*370-56,slabY-8,450,172);});
+  img('hero'+s.roles[0].owner,180,282,116,104);img('hero'+s.roles[1].owner,665,270,110,112);img('hero'+s.roles[2].owner,1125,275,112,110);
+
   for(const br of beamRegions){const pressed=s.holding===br.id||s.latchAssist&&supported&&q.beam===br.id,dx=br.x,dy=br.y+(pressed?-18:0);
    if(pressed){line([[dx+95,dy+38],[dx+95,slabY+142]],'#d0b775',28);line([[dx+85,dy+38],[dx+85,slabY+142]],'#f0d99f',6);}
    if(!img('brace',dx,dy,br.w,150))paper(dx+38,dy,110,146,'#9c7144','#d2b58a');
@@ -223,9 +226,13 @@ function start(container,trial,onFinish){
  function drawGiant(){
   role(s.heroes[0],20,16,'Navigator','길 안내');
   // The whole route is visible at once, so classmates can plan before moving.
-  const bannerX=315,bannerY=9,bannerW=1088;drop(()=>paper(bannerX,bannerY,bannerW,140,'#dfc69b','#806542',7));
-  text('Plan the quiet route · 조용한 길을 계획해요',bannerX+20,bannerY+22,22,'#4a3626','left',900);
-  for(let i=0;i<s.route.length;i++){const x=bannerX+18+i*214;paper(x,bannerY+42,204,87,s.chosen.length>i?'#c1cb9d':'#eddbb6','#a1855b',4);text(String(i+1),x+15,bannerY+55,20,'#644b32','left');wrap(s.route[i].clue,x+13,bannerY+75,177,19,'#422e21',22);}
+  const bannerX=300,bannerY=12;line([[315,18],[1410,18]],'#b89660',5);
+  for(let i=0;i<s.route.length;i++){const x=bannerX+13+i*219,y=bannerY+15+(i%2)*5;
+   line([[x+35,18],[x+35,y+8],[x+176,y+8],[x+176,18]],'#cfb37c',3);
+   drop(()=>polygon([[x+5,y+8],[x+204,y+2],[x+207,y+112],[x+11,y+117],[x,y+13]],s.chosen.length>i?'#c1cb9d':'#e8d4a5','#ab8b63'),3,5);
+   text(String(i+1),x+19,y+22,22,'#62482d','left');wrap(s.route[i].clue,x+13,y+46,183,21,'#422e21',23);
+  }
+
   const giantX=1190,giantY=157;img('giant',giantX,giantY,245,245,Math.sin(s.elapsed*1.15)*.025,s.noise>=3?.92:1);text(s.noise>=3?'!':'Z z z',1315,170,36,s.noise>=3?'#ef8c6d':'#e5d7a1');
   // Thin paper paths connect neighbouring stepping pads; selected route is a
   // piece of golden string laid out by the party.

@@ -7,7 +7,7 @@ require('../exploration-renderer.js');
 const s=E.newState({players:4,party:4,campfires:'standard'},C.heroesFrom(['barbarian','rogue','knight','wizard'],4));
 for(const n of [1,2,3,4]){
  const f=E.floor(n);E.enterFloor(s,n,{regular:n===4?[]:n===3?['spider','ghost']:['spider'],boss:n===4?'dragon':null});
- global.ExploreActivities.ensure(s);const R=global.ExploreRenderer.create(canvas,E,n);for(const d of global.ExploreActivities.catalogue.filter(d=>d.floor===n))assert(loaded.some(url=>url.includes('/activities/'+d.art+'.webp')),'Missing texture registration: '+d.art);for(const room of f.rooms.filter(r=>['risk','puzzle'].includes(r.object))){const prop=R.objectFor(room,s);assert(prop?.n.startsWith('activity-'));assert(prop.w>0&&prop.h>0);E.complete(s,room.id);assert(R.objectFor(room,s)?.n===prop.n,'Room theme remains after task');s.completed=s.completed.filter(id=>id!==room.id);}
+ global.ExploreActivities.ensure(s);const R=global.ExploreRenderer.create(canvas,E,n);for(const d of global.ExploreActivities.catalogue.filter(d=>d.floor===n))assert(loaded.some(url=>url.includes('/activities/'+d.art+'.webp')),'Missing texture registration: '+d.art);for(const room of f.rooms.filter(r=>['risk','puzzle'].includes(r.object))){const prop=R.objectFor(room,s);assert(prop?.n.startsWith('activity-'));assert(prop.w>0&&prop.h>0);E.complete(s,room.id);assert.equal(R.objectFor(room,s),null,'Completed activity puppet must disappear');s.completed=s.completed.filter(id=>id!==room.id);}
  // Regression for the previous double-drawn room divisions. There must
  // be one silhouette on each closed boundary and none across open paths.
  if(n===2||n===3){

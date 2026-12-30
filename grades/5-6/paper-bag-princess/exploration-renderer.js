@@ -39,7 +39,7 @@ function create(canvas,core,floorNumber=1){
 
   if(mountain)texture('lair-dragon',paper+'enemy-dragon.webp',[0,0,0,0]);
  }
- if(typeof ExploreActivities!=='undefined')for(const d of ExploreActivities.catalogue.filter(d=>d.floor===floorNumber))if(!mats['activity-'+d.art])texture('activity-'+d.art,A+'activities/'+d.art+'.webp?v=20261230-9',[0,0,0,0]);
+ if(typeof ExploreActivities!=='undefined')for(const d of ExploreActivities.catalogue.filter(d=>d.floor===floorNumber))if(!mats['activity-'+d.art])texture('activity-'+d.art,A+'activities/'+d.art+'.webp?v=20261230-10',[0,0,0,0]);
  const groups={};let currentRoom='';function quad(group,a,b,c,d,tx=1,ty=1){const key=currentRoom+':'+group,v=groups[key]||(groups[key]=[]);for(const [q,s,t] of [[a,0,ty],[b,tx,ty],[c,tx,0],[a,0,ty],[c,tx,0],[d,0,0]])v.push(...q,s,t);}
  const props=[],doorProps=[],distant=[];
  const at=(x,z,y=0)=>[x,elevation(z)+y,z];
@@ -208,7 +208,7 @@ function create(canvas,core,floorNumber=1){
  function position(s){const r=world.byId[s.room];const yaw=s.facing*Math.PI/2;return{x:r.x*SIZE-Math.sin(yaw)*1.25,z:r.z*SIZE+Math.cos(yaw)*1.25,y:1.75+(r.elevation||0),yaw};}
  const activityRatios={"castle-5":0.98,"forest-0":0.862,"cavern-1":0.758,"hazards-0":0.781,"hazards-2":0.781,"cavern-2":0.845,"castle-0":0.888,"forest-2":0.821,"hazards-3":0.772,"cavern-4":0.834,"cavern-6":0.839,"forest-6":0.936,"forest-5":0.847,"forest-1":0.857,"hazards-5":0.756,"forest-3":0.767,"hazards-1":0.79,"cavern-5":0.793,"castle-7":0.882,"castle-2":0.974,"hazards-6":0.756,"forest-7":0.787,"castle-4":0.833,"forest-4":0.822,"hazards-7":0.749,"hazards-4":0.756,"cavern-3":0.85,"castle-3":1.031,"castle-6":0.831,"cavern-7":0.845,"castle-1":0.752,"cavern-0":0.807};
  function objectFor(r,s){
-  const n=core.objectAt(s,r.id)||(['risk','puzzle'].includes(r.object)?r.object:null);if(!n)return null;
+  const n=core.objectAt(s,r.id);if(!n)return null;
   // Place items in view of the normal approach, away from the puppet centre.
   // In the exit chamber approach from its connected room.
   const dir=world.approach(r.id),[dx,dz]=world.directions[dir],base=r.elevation||0;
@@ -310,7 +310,7 @@ function create(canvas,core,floorNumber=1){
    }else if(!initial&&previouslyLocked.has(o.lock)){if(!opening.has(o.lock))opening.set(o.lock,ms);const t=Math.min(1,(ms-opening.get(o.lock))/620),a=o.angle-t*Math.PI/2,hx=o.x-Math.cos(o.angle)*o.w/2,hz=o.z-Math.sin(o.angle)*o.w/2;if(t<1)sprite({...o,angle:a,x:hx+Math.cos(a)*o.w/2,z:hz+Math.sin(a)*o.w/2},cam,ms/1000);else previouslyLocked.delete(o.lock);}
   }initial=false;
   const dragonAlive=mountain&&core.encounterAt(s,'gate')?.monster==='dragon';
-  const sceneProps=props.concat(decoration).filter(o=>!o.dragonAlive||dragonAlive).map(o=>o.puppet?{...o,intro:presentation.dragonIntro||0,reduceMotion:!!presentation.reduceMotion}:o);for(const r of world.rooms){const o=objectFor(r,s);if(o)sceneProps.push(o);}
+  const sceneProps=props.concat(decoration).filter(o=>!o.dragonAlive||dragonAlive).map(o=>o.puppet?{...o,intro:presentation.dragonIntro||0,reduceMotion:!!presentation.reduceMotion}:o);for(const r of world.rooms){const o=objectFor(r,s);if(o){const intro=presentation.activityIntro;if(o.id==='activity'&&r.id===s.room&&intro?.risk){const t=Math.min(1,Math.max(0,intro.progress));o.y-=o.h*(1-t)**2;}sceneProps.push(o);}}
   const portal=returnPortal(s);if(portal)sceneProps.push(portal);
   sceneProps.sort((a,b)=>((b.x-cam.x)**2+(b.z-cam.z)**2)-((a.x-cam.x)**2+(a.z-cam.z)**2));for(const o of sceneProps){if((o.x-cam.x)**2+(o.z-cam.z)**2<(mountain?6500:openAir?2900:380)){const dx=o.x-cam.x,dz=o.z-cam.z,dep=dx*Math.sin(cam.yaw)-dz*Math.cos(cam.yaw),side=dx*Math.cos(cam.yaw)+dz*Math.sin(cam.yaw),radius=Math.max(o.w,o.flat?o.h:0)*.65,tan=aspect/1.12;if(dep>-radius&&Math.abs(side)<=Math.max(0,dep)*tan+radius*(1+tan))sprite(o,cam,ms/1000);}}
  }
