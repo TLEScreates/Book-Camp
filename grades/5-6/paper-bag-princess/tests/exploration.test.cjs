@@ -38,3 +38,16 @@ E.completeMap(state);assert(E.canPortal(state));assert(!state.visited.includes('
 const snapshot=JSON.parse(JSON.stringify(state));E.ensureLayout(snapshot);assert.deepEqual(snapshot.encounters,state.encounters);assert.deepEqual(snapshot.campaign,state.campaign);assert(E.canContinue(snapshot));
 const legacy={...state,encounter:'troll',completed:['watch']};delete legacy.encounters;delete legacy.exitBoss;delete legacy.encounterCleared;E.ensureLayout(legacy);assert.equal(legacy.encounters[0].monster,'troll');assert(!E.encounterAt(legacy,'watch'));assert(E.portalRoom(legacy));
 console.log('Random campaign allocations, fixed spawns, topology-based territories, separate envelope and mob completion, boss gate and old-save migration passed.');
+// Changing a testing layout must not reset the floor or previously collected items.
+const live=E.newState({players:4,party:4,campfires:'standard'},C.heroesFrom(['barbarian','rogue','knight','wizard'],4));
+E.applyLayout(live,['zombie','ghost'],'sorcerer');E.travel(live,'key',0);assert(E.visitObject(live,'key'));E.unlock(live,'blue');
+E.travel(live,'archive',3);E.clearEncounter(live,'archive');E.visitObject(live,'note');E.travel(live,'watch');E.clearEncounter(live,'watch');E.travel(live,'gate',1);E.clearEncounter(live,'gate');
+E.completeMap(live);live.hp=39;live.used=[1,3];E.nextNavigator(live);
+const stable=JSON.stringify(Object.fromEntries(Object.entries(live).filter(([k])=>!['encounters','exitBoss','encounterCleared'].includes(k))));
+E.replaceLayout(live,['spider','ghost'],'troll');
+assert.equal(E.territoryFor(live,'watch').monster,'spider');assert.equal(E.territoryFor(live,'hall').monster,'ghost');
+assert.equal(E.encounterAt(live,'watch').monster,'spider');assert.equal(E.encounterAt(live,'archive'),null);assert.equal(E.encounterAt(live,'gate').monster,'troll');assert(!E.canContinue(live));
+assert.equal(JSON.stringify(Object.fromEntries(Object.entries(live).filter(([k])=>!['encounters','exitBoss','encounterCleared'].includes(k)))),stable);
+E.replaceLayout(live,['spider'],null);assert(!E.encounterAt(live,'archive',true));assert(E.canContinue(live));assert(live.completed.includes('archive'));assert(E.canPortal(live));
+for(let i=0;i<100;i++){const b=E.resolveTestBoss(['spider','ghost'],'random');assert(E.MOB_IDS.includes(b));assert(!['spider','ghost'].includes(b));}assert.equal(E.resolveTestBoss(['spider'],'troll'),'troll');assert.equal(E.resolveTestBoss(['spider'],''),null);
+console.log('Live layout changes preserve fog, loot, HP, doors, navigator and unaffected encounters. Random boss never duplicates.');

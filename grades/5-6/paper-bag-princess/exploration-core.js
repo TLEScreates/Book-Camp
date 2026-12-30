@@ -45,6 +45,16 @@ function applyLayout(s,regular,boss=null){
  delete s.encounter;
  return s;
 }
+// Test-only caller can change a layout in place. Unchanged encounters retain
+// their cleared status; replaced encounters are live, independently of loot.
+function replaceLayout(s,regular,boss=null){
+ ensureLayout(s);
+ const previous=[...s.encounters,...(s.exitBoss?[{room:'gate',monster:s.exitBoss}]:[])],cleared=s.encounterCleared.slice();
+ applyLayout(s,regular,boss);
+ s.encounterCleared=cleared.filter(room=>{const old=previous.find(e=>e.room===room),next=encounterAt(s,room,true);return old&&next&&old.monster===next.monster;});
+ return s;
+}
+function resolveTestBoss(regular,boss,rng=Math.random){return boss==='random'?randomPick(MOB_IDS.filter(id=>!regular.includes(id)),rng):boss||null;}
 function ensureLayout(s){
  if(!Array.isArray(s.encounters)){
   const old=isMob(s.encounter)?s.encounter:'spider',oldCleared=s.completed.includes('watch');
@@ -95,5 +105,5 @@ function canSelect(s,selected,owner,mode){if(selected.includes(owner)||selected.
 function record(s,owners,mode){if(['party','secret'].includes(mode))return;for(const o of owners){if(s.used.length===s.config.players)s.used=[];if(!s.used.includes(o))s.used.push(o);}if(s.used.length===s.config.players)s.used=[];}
 function riskDamage(passed,total){return Math.max(0,Math.round(30*(1-passed/total)));}
 function valid(s){return !!(s?.version===1&&byId[s.room]&&Array.isArray(s.heroes)&&s.heroes.length&&s.config&&s.visited.every(id=>byId[id])&&s.facing>=0&&s.facing<4&&s.navigator>=1&&s.navigator<=s.config.players);}
-return {rooms,completionRooms,nextFloor,edges,byId,MOB_IDS,SPAWNS,generateCampaign,applyLayout,ensureLayout,encounterAt,clearEncounter,resetEncounter,portalRoom,walkingDistance,territoryFor,directions,adjacent,connection,direction,newState,travel,moveInfo,unlock,explorationCount,canPortal,returnToDoor,canContinue,completeMap,complete,visitObject,nextNavigator,countFor,canSelect,record,riskDamage,valid};
+return {rooms,completionRooms,nextFloor,edges,byId,MOB_IDS,SPAWNS,generateCampaign,applyLayout,replaceLayout,resolveTestBoss,ensureLayout,encounterAt,clearEncounter,resetEncounter,portalRoom,walkingDistance,territoryFor,directions,adjacent,connection,direction,newState,travel,moveInfo,unlock,explorationCount,canPortal,returnToDoor,canContinue,completeMap,complete,visitObject,nextNavigator,countFor,canSelect,record,riskDamage,valid};
 });
