@@ -109,3 +109,14 @@
 .theatre-preview-end{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:15;text-align:center;background:#f4dba9;color:#71422f;border:.25cqw solid #ad7740;box-shadow:0 .5cqw 0 #6c462b;padding:1.6cqw 3.4cqw;border-radius:1.2cqw;font:700 2.8cqw/1.1 Stage Baloo,sans-serif}
 .theatre-preview-end small{display:block;font:400 2cqw/1.2 Stage Jua,sans-serif}.theatre-preview-end[hidden]{display:none}
 @media (max-aspect-ratio:4/5){.theatre-controls button{font-size:10px;min-height:28px}.theatre-controls button small{font-size:9px}.theatre-bubble .bubble-en{font-size:2.7cqw}.theatre-bubble .bubble-ko{font-size:2.25cqw}}
+
+/* Act II: a second scenery card rolls down in front of the garden. */
+.theatre-forest-drop{position:absolute;inset:0;transform:translateY(-100%);will-change:transform;pointer-events:none}
+.theatre-forest-drop img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 75%;user-select:none}
+.theatre-forest-drop .drop-rope{position:absolute;bottom:98%;height:100%;width:.24cqw;background:repeating-linear-gradient(100deg,#e2c28d 0 3px,#8d7048 3px 5px);left:12%}
+.theatre-forest-drop .drop-rope:last-child{left:auto;right:12%}
+.theatre-eyes{width:8%;display:flex;gap:.8cqw;align-items:center;justify-content:center;filter:drop-shadow(1px 2px 1px #13261999)}
+.theatre-eyes span{position:relative;width:43%;height:70%;background:#fff2c7;border:.16cqw solid #90783e;border-radius:52% 49% 48% 51%;transform:scaleY(var(--blink,1)) rotate(-7deg);box-shadow:inset .14cqw .18cqw #dfd0a5}
+.theatre-eyes span:last-child{transform:scaleY(var(--blink,1)) rotate(6deg)}
+.theatre-eyes span::after{content:"";position:absolute;left:25%;top:19%;width:43%;height:67%;border-radius:50%;background:#2d2925;box-shadow:inset .12cqw .12cqh #49443d}
+.theatre-eyes::after{content:"";position:absolute;left:48%;top:80%;width:.55cqw;height:22cqh;background:linear-gradient(90deg,#b58d52,#ecd1a0 50%,#cfaa6d);border-radius:3px;z-index:-1}

@@ -91,37 +91,126 @@
      dusk:ease((t-19.2)/2.7)*(1-.66*ease((t-28.1)/4)),
      mark:MARKS.find(m=>t>=m.start&&t<m.end)||null};
  }
+
+ // Act II: the very same stage and audience, with a physically changed set.
+ const FOREST_DURATION=34;
+ const MOB_IDS=['zombie','skeleton','spider','troll','ghost','golem','sorcerer'];
+ const FOREST_CUES=[
+  cue(1.25,4.15,'Castle complete!','성 탐험 완료!',50,26,42,'string','','title'),
+  cue(4.4,8.25,'We did it! One dungeon down!','해냈어! 던전 하나를 끝냈어!',32,22.5,46,'string','bag'),
+  cue(9.65,12.95,"…Let's leave.","…여기서 나가자.",31,23,34,'string','bag'),
+  cue(16.5,19.35,'I’m still waiting!','나 아직 기다리고 있어!',33,23,37,'string','scared','shout'),
+  cue(20.05,23.35,'Hey! Come back!','이봐! 돌아와!',33,23,35,'string','bag','shout'),
+  cue(24.0,27.2,'What was that?','저게 뭐지?',33,23,34,'string','bag'),
+  cue(27.7,31.25,'You go first.','너희가 먼저 가.',57,35,32,'stick','bag')
+ ];
+ const FOREST_TRACKS={
+  castle:[[0,53,80,0,1],[9.5,53,80,0,1],[9.8,53,80,2,1],[10.25,52.7,80,-1,1],[12.9,53,80,0,1],[15.15,53,-43,-4,1],[34,53,-43,-4,1]],
+  rubble:[[0,53,80,0,1],[12.9,53,80,0,1],[15,53,-39,0,1],[34,53,-39,0,1]],
+  bag:[[0,26,125,-9,1],[3.15,26,80,6,1],[4,26,80,0,1],[6.0,26,77,-6,1],[6.4,26,80,0,1],[8.35,27,80,0,1],[9.0,25,80,-10,1],[9.55,24,80,-12,1],[10.4,26,80,3,1],[12.9,26,80,-4,1],[14.5,24,81,0,1],[16.15,25,80,-2,1],[18.9,27,80,6,1],[20.05,32,80,-5,1],[22.7,35,80,4,1],[23.75,37,80,-5,1],[25.5,40,80,9,1],[27.0,35,80,-6,1],[28.0,27,80,4,1],[31.6,27,80,-2,1],[33.6,27,124,-5,1]],
+  monster:[[0,76,124,0,1],[2.1,76,124,0,1],[3.55,76,80,-4,1],[4.55,76,79,5,1],[5.25,76,80,-10,1],[6.4,77,86,83,.95],[6.85,80,88,90,.95],[7.75,90,112,95,.92],[9,113,126,95,.92],[34,113,126,95,.92]],
+  stone:[[0,42,-28,-5,1],[8.4,42,-28,-5,1],[8.9,42,77,-16,1],[9.13,43,71,17,1],[9.52,44,80,-6,1],[12.9,44,80,-6,1],[15.0,44,-35,3,1],[34,44,-35,3,1]],
+  tree1:[[0,17,-42,0,1],[13.3,17,-42,0,1],[15.3,17,81,4,1],[15.8,16,79,-3,1],[16.4,16,80,0,1],[34,16,80,0,1]],
+  tree2:[[0,87,-45,0,1],[13.8,87,-45,0,1],[15.95,87,80,-4,1],[16.4,88,79,2,1],[34,88,80,0,1]],
+  mushroom1:[[0,47,-35,0,1],[14,47,-35,0,1],[15.9,47,80,-7,1],[16.35,47,80,4,1],[16.8,47,80,0,1],[34,47,80,0,1]],
+  mushroom2:[[0,57,-33,0,1],[14.4,57,-33,0,1],[16.1,57,80,6,1],[16.5,57,80,-4,1],[17,57,80,0,1],[34,57,80,0,1]],
+  bush:[[0,77,-44,0,1],[14.3,77,-44,0,1],[16.25,77,80,4,1],[16.8,77,80,-2,1],[23.5,77,80,0,1],[24.15,77,80,-4,1],[24.65,77,80,4,1],[25.1,77,80,0,1],[27.0,77,80,0,1],[27.3,77,79,-4,1],[27.6,77,80,0,1],[34,77,80,0,1]],
+  bird:[[0,46,-30,0,1],[14.7,46,-30,0,1],[16.0,46,52,-10,1],[17.0,49,49,8,1],[19.0,46,48,-8,1],[20.0,44,42,-13,1],[22.25,38,-28,-20,1],[34,38,-28,-20,1]],
+  dragon:[[0,126,19,10,.85],[15.8,126,19,10,.85],[17.0,71,68,-8,.88],[18.2,70,67,2,.88],[19.35,72,65,-4,.88],[20.8,84,45,9,.84],[22.75,126,15,19,.73],[34,126,15,19,.73]],
+  scared:[[0,126,28,15,.76],[15.8,126,28,15,.76],[17.0,76,77,10,.76],[18.2,75,76,-6,.76],[19.35,77,74,6,.76],[20.8,89,57,14,.71],[22.75,130,27,24,.62],[34,130,27,24,.62]],
+  eyes:[[0,77,128,0,1],[23.45,77,128,0,1],[23.9,77,77,0,1],[24.7,77,60,-4,1],[25.4,77,59,2,1],[26.45,77,60,0,1],[27.15,77,75,0,1],[34,77,75,0,1]]
+ };
+ const FOREST_MARKS=[
+  {start:6.0,end:7.45,x:76,y:43,txt:'!',kind:'shock'},
+  {start:8.85,end:9.7,x:42,y:47,txt:'BONK!',kind:'crash'},
+  {start:24.45,end:26.05,x:54,y:46,txt:'?',kind:'idea'}
+ ];
+ const FOREST_SFX=[{t:.35,k:'curtain'},{t:3.5,k:'pop'},{t:6.3,k:'thump'},{t:8.9,k:'thump'},{t:9.15,k:'tap'},{t:13.05,k:'rustle'},{t:15.25,k:'swoosh'},{t:16.25,k:'pop'},{t:17,k:'swoosh'},{t:20.25,k:'swoosh'},{t:24.12,k:'rustle'},{t:24.65,k:'pop'},{t:27.25,k:'rustle'},{t:31.65,k:'curtain'}];
+ const forestBg=G+'forest-clearing-background.webp';
+ const forestBaseActors=[
+  ['castle',G+'forest-castle.webp',45,1,true],
+  ['rubble',A+'explore/rubble.webp',11,2,true],
+  ['stone',G+'forest-rock.webp',10,4,true],
+  ['tree1',G+'forest-tree.webp',53,1,true],
+  ['tree2',G+'forest-tree.webp',49,1,true],
+  ['mushroom1',G+'forest-mushroom-red.webp',18,3,true],
+  ['mushroom2',G+'forest-mushroom-purple.webp',14,3,true],
+  ['eyes',null,6,5,false],
+  ['bush',T+'forest-bush.webp',23,6,true],
+  ['bird',G+'forest-bird.webp',17,3,true],
+  ['bag',T+'elizabeth-bag.webp',43,4,false],
+  ['dragon',A+'paper/enemy-dragon.webp',51,7,true],
+  ['scared',T+'ronald-scared.webp',36,8,true]
+ ];
+ // A castle doesn't necessarily contain a mini-boss in shorter campaigns.
+ // Use its actual defeated boss if present; otherwise the last won regular fight.
+ // Never depict a monster as defeated when Emma chose to skip every encounter.
+ function castleVictoryMonster(s){
+  const results=(s?.run?.results||[]).filter(r=>r.floor===1&&r.kind==='combat'&&r.status==='win'&&MOB_IDS.includes(r.id));
+  const boss=s?.exitBoss||s?.campaign?.[0]?.boss;
+  return results.find(r=>r.id===boss)?.id||results.at(-1)?.id||null;
+ }
+ function castleScene(monster){
+  const chosen=MOB_IDS.includes(monster)?monster:null;
+  const actors=[...forestBaseActors,...(chosen?[['monster',A+'paper/enemy-'+chosen+'.webp',39,5,false]]:[])];
+  return {type:'castle',duration:FOREST_DURATION,actors,score:T+'forest-score.mp3',background:forestBg,sfx:FOREST_SFX.filter(x=>chosen||x.t!==6.3),state:t=>castleStateAt(t,chosen)};
+ }
+ function castleStateAt(t,monster){
+  t=clamp(t,0,FOREST_DURATION);
+  const cue=FOREST_CUES.find(c=>t>=c.start&&t<c.end)||null,poses={};
+  for(const [id,track] of Object.entries(FOREST_TRACKS)){
+   if(id==='monster'&&!MOB_IDS.includes(monster))continue;
+   const p=sample(track,t);
+   if(cue?.speaker===id){p[2]+=Math.sin(t*12)*2.5;p[1]-=Math.abs(Math.sin(t*9))*.32;}
+   if((id.startsWith('tree')||id==='bird')&&p[1]>0)p[2]+=(id==='bird'?5:1.3)*Math.sin(t*(id==='bird'?4:1.8));
+   poses[id]=p;
+  }
+  return {t,cue,poses,curtain:t<3.25?ease((t-.15)/3.1):t>=31.6?1-ease((t-31.6)/2):1,
+   forest:ease((t-13.15)/2.65),dusk:.18*ease((t-13.9)/2.5),
+   blink:(t>25.6&&t<25.8)?0.14:1,
+   mark:FOREST_MARKS.find(m=>t>=m.start&&t<m.end&&(m.start!==6||MOB_IDS.includes(monster)))||null,
+   reacting:t>5.8&&t<10.4||t>16.5&&t<22.8||t>24&&t<27.7};
+ }
+
  const assets=[T+'stage-frame.webp',T+'curtain.webp',T+'garden-backdrop.webp',...ACTORS.map(x=>x[1]),
   G+'sign-castle.webp',G+'forest-tree.webp',G+'cavern-crystal-purple.webp',A+'explore/mountain-volcano.webp'];
- let warmPromise=null;
- function preload(){
+ const introScene={type:'intro',duration:DURATION,actors:ACTORS,score:T+'intro-score.mp3',sfx:SFX,state:stateAt};
+ const warmed=new Map();
+ function preload(scene=introScene){
    if(typeof Image==='undefined')return Promise.resolve();
-   if(!warmPromise)warmPromise=Promise.allSettled(assets.map(src=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src=src;if(i.complete)ok();})));
-   return warmPromise;
+   const key=scene.type+':'+(scene.actors.find(a=>a[0]==='monster')?.[1]||'');
+   if(!warmed.has(key)){
+    const sources=scene.type==='intro'?assets:[T+'stage-frame.webp',T+'curtain.webp',T+'garden-backdrop.webp',scene.background,...scene.actors.map(a=>a[1]).filter(Boolean)];
+    warmed.set(key,Promise.allSettled([...new Set(sources)].map(src=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src=src;if(i.complete)ok();}))));
+   }
+   return warmed.get(key);
  }
  function dom(tag,cl,parent){const n=document.createElement(tag);if(cl)n.className=cl;if(parent)parent.appendChild(n);return n}
  function img(parent,src,cl=''){const n=dom('img',cl,parent);n.src=src;n.alt='';n.draggable=false;return n}
  function label(el,en,ko){el.textContent=en;const sub=dom('small','',el);sub.lang='ko';sub.textContent=ko;return el;}
  function play(opts={}){
    if(typeof document==='undefined')throw Error('Theatre requires a browser.');
+   const scene=opts.act==='castle'?castleScene(opts.monster):introScene,duration=scene.duration;
    const party=(opts.heroes||[]).map(h=>typeof h==='string'?h:h.id).filter(h=>CLASSES.includes(h)).slice(0,10);
    if(!party.length)party.push('knight','barbarian','wizard','cleric');
    const settings=()=>opts.getAudio?.()||{on:false,music:35,effects:70};
    let destroyed=false,paused=false,loaded=false,elapsed=0,raf=0,last=0,completed=false,lastCue=null,lastMark=null,sfxIndex=0,ac=null,hiddenPaused=false,loadingTimeout=0;
    const roars=new Set();
-   const root=dom('section','',document.body);root.id='story-theatre';root.setAttribute('role','region');root.setAttribute('aria-label','Dragon’s Dungeon introduction · 드래곤의 던전 이야기');
+   const root=dom('section','',document.body);root.id='story-theatre';root.setAttribute('role','region');root.setAttribute('aria-label',scene.type==='castle'?'Castle to forest · 성에서 숲으로':'Dragon’s Dungeon introduction · 드래곤의 던전 이야기');
    const board=dom('div','theatre-board',root),set=dom('div','theatre-set',board);
    img(set,T+'garden-backdrop.webp','theatre-backdrop');
    // The backdrop fills the aperture; keep its proportions intact.
    const backdrop=set.querySelector('.theatre-backdrop');
    Object.assign(backdrop.style,{inset:'0',width:'100%',height:'100%',objectPosition:'center 72%'});
+   const forestDrop=scene.background?dom('div','theatre-forest-drop',set):null;
+   if(forestDrop){img(forestDrop,scene.background);dom('i','drop-rope',forestDrop);dom('i','drop-rope',forestDrop);}
    const dusk=dom('div','theatre-dusk',set);dom('div','theatre-floor-shadow',set);
    const actors={};
-   for(const [id,src,h,z,hanging] of ACTORS){const node=dom('div','theatre-puppet'+(hanging?' is-hanging':''),set);
-    node.dataset.actor=id;node.style.setProperty('--h',h+'%');node.style.setProperty('--z',String(z));img(node,src);actors[id]=node;}
-   const map=dom('div','theatre-map',set);
+   for(const [id,src,h,z,hanging] of scene.actors){const node=dom('div','theatre-puppet'+(hanging?' is-hanging':''),set);
+    node.dataset.actor=id;node.style.setProperty('--h',h+'%');node.style.setProperty('--z',String(z));if(src)img(node,src);else{node.className+=' theatre-eyes';dom('span','',node);dom('span','',node);}actors[id]=node;}
+   const map=scene.type==='intro'?dom('div','theatre-map',set):null;
    const route=[['Castle','성',G+'forest-castle.webp'],['Forest','숲',G+'forest-tree.webp'],['Caverns','동굴',G+'cavern-crystal-purple.webp'],['Volcano','화산',A+'explore/mountain-volcano.webp']];
-   route.forEach(([en,ko,src],i)=>{if(i){const arrow=dom('b','map-arrow',map);arrow.textContent='›';}
+   if(map)route.forEach(([en,ko,src],i)=>{if(i){const arrow=dom('b','map-arrow',map);arrow.textContent='›';}
     const stop=dom('div','map-stop',map);img(stop,src);const l=dom('b','',stop);l.textContent=en;const q=dom('span','',stop);q.lang='ko';q.textContent=ko;});
    const mark=dom('div','theatre-mark',set),markText=dom('b','',mark);
    const speech=dom('div','theatre-bubble',set);speech.setAttribute('role','status');speech.setAttribute('aria-live','polite');
@@ -131,15 +220,15 @@
    const audience=dom('div','theatre-audience',board);audience.style.setProperty('--count',String(party.length));audience.setAttribute('aria-hidden','true');
    const spectators=party.map(id=>{const c=dom('div','spectator',audience);img(c,A+'explore/back-'+id+'.webp');return c;});
    const loading=label(dom('div','theatre-loading',board),'Opening the theatre…','극장 준비 중…');
-   const previewEnd=label(dom('div','theatre-preview-end',board),'Intro complete','인트로 완료');previewEnd.hidden=true;
+   const previewEnd=label(dom('div','theatre-preview-end',board),scene.type==='castle'?'Act II complete':'Intro complete',scene.type==='castle'?'2막 완료':'인트로 완료');previewEnd.hidden=true;
    const controls=dom('nav','theatre-controls',board);controls.setAttribute('aria-label','Teacher controls · 선생님 설정');
    function button(en,ko,cls,fn){const n=label(dom('button',cls,controls),en,ko);n.type='button';n.addEventListener('click',fn);return n;}
    const pauseBtn=button('Pause','일시 정지','',()=>togglePause());
    const replayBtn=button('Replay','다시 보기','',()=>replay());
    const fullBtn=button('Full screen','전체 화면','',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
    const soundBtn=button('Sound off','소리 꺼짐','',()=>{opts.toggleSound?.();syncAudio(true)});
-   const skipBtn=button(opts.preview?'Back to DM':'Skip intro',opts.preview?'테스트 메뉴':'건너뛰기','skip',()=>finish(true));
-   const music=new Audio(T+'intro-score.mp3');music.preload='auto';music.loop=false;
+   const skipBtn=button(opts.preview?'Back to DM':scene.type==='castle'?'Skip scene':'Skip intro',opts.preview?'테스트 메뉴':'건너뛰기','skip',()=>finish(true));
+   const music=new Audio(scene.score);music.preload='auto';music.loop=false;
    function syncAudio(seek=false){
      let a=settings();music.volume=clamp((Number(a.music)||0)/100*.68);
      label(soundBtn,a.on?'Sound on':'Sound off',a.on?'소리 켜짐':'소리 꺼짐');
@@ -168,8 +257,10 @@
    function pose(node,p){const [x,y,deg,scale]=p;node.style.left=x+'%';node.style.top=y+'%';node.style.transform='translate(-50%,-100%) rotate('+deg+'deg) scale('+scale+')';
     node.hidden=y>117||y<-25||x>122||x<-22;}
    function render(t){
-     const st=stateAt(t);
-     for(const id of Object.keys(actors))pose(actors[id],st.poses[id]);pose(map,st.poses.map);
+     const st=scene.state(t);
+     for(const id of Object.keys(actors))pose(actors[id],st.poses[id]);if(map)pose(map,st.poses.map);
+     if(forestDrop)forestDrop.style.transform='translateY('+((st.forest-1)*100)+'%)';
+     if(actors.eyes)actors.eyes.style.setProperty('--blink',String(st.blink||1));
      dusk.style.opacity=String(st.dusk);
      const c=st.cue;
      if(c!==lastCue){lastCue=c;speech.hidden=!c;if(c){en.textContent=c.en;ko.textContent=c.ko;speech.dataset.rig=c.rig;speech.dataset.emote=c.emote;speech.style.left=c.x+'%';speech.style.top=c.y+'%';speech.style.width=c.width+'%';}}
@@ -182,7 +273,7 @@
      if(m){const p=Math.min(ease((t-m.start)/.25),ease((m.end-t)/.25));mark.style.transform='translate(-50%, '+((1-p)*70)+'%) rotate('+Math.sin(t*9)*7+'deg) scale('+p+')';}
      curtains[0].style.transform='translateX('+(-99.8*st.curtain)+'%)';
      curtains[1].style.transform='translateX('+(99.8*st.curtain)+'%)';
-     const reacting=(t>=16&&t<27)||(t>=47&&t<55)||(t>=75&&t<82);
+     const reacting=scene.type==='castle'?st.reacting:(t>=16&&t<27)||(t>=47&&t<55)||(t>=75&&t<82);
      spectators.forEach((p,i)=>{
        const bob=(reacting?1.6:.45)*Math.abs(Math.sin(t*(reacting?5:2)+i*.79)),angle=(reacting?4:1.5)*Math.sin(t*3.1+i*1.17);
        p.style.transform='translateY('+(-bob)+'cqh) rotate('+angle+'deg)';
@@ -192,10 +283,10 @@
    function tick(now){
      if(destroyed||paused||!loaded||completed){last=0;return;}
      const dt=last?Math.min(.25,Math.max(0,(now-last)/1000)):0;last=now;
-     elapsed=Math.min(DURATION,elapsed+dt);
-     while(sfxIndex<SFX.length&&SFX[sfxIndex].t<=elapsed){fx(SFX[sfxIndex++].k);}
+     elapsed=Math.min(duration,elapsed+dt);
+     while(sfxIndex<scene.sfx.length&&scene.sfx[sfxIndex].t<=elapsed){fx(scene.sfx[sfxIndex++].k);}
      render(elapsed);
-     if(elapsed>=DURATION){completed=true;music.pause();clearRoars();if(opts.preview){previewEnd.hidden=false;label(pauseBtn,'Replay','다시 보기');return;}finish(false);return;}
+     if(elapsed>=duration){completed=true;music.pause();clearRoars();if(opts.preview){previewEnd.hidden=false;label(pauseBtn,'Replay','다시 보기');return;}finish(false);return;}
      if(!music.paused&&Math.abs(music.currentTime-elapsed)>.65&&Number.isFinite(music.duration))try{music.currentTime=elapsed}catch{}
      raf=requestAnimationFrame(tick);
    }
@@ -219,7 +310,7 @@
    // Mark initial actors and speech state before painting. Show a loading card
    // on closed curtains, with skip available even on a slow/offline connection.
    speech.hidden=true;mark.hidden=true;render(0);syncAudio();
-   const waits=[preload(),...spectators.map(p=>{const i=p.firstChild;return i.decode?.().catch(()=>{})||Promise.resolve();})];
+   const waits=[preload(scene),...spectators.map(p=>{const i=p.firstChild;return i.decode?.().catch(()=>{})||Promise.resolve();})];
    if(document.fonts?.load)waits.push(document.fonts.load('700 30px "Stage Baloo"').catch(()=>{}),document.fonts.load('24px "Stage Jua"').catch(()=>{}));
    Promise.race([Promise.allSettled(waits),new Promise(ok=>{loadingTimeout=setTimeout(ok,4500)})]).then(()=>{
      clearTimeout(loadingTimeout);if(destroyed)return;loaded=true;loading.hidden=true;render(0);
@@ -229,5 +320,5 @@
    });
    return {destroy,replay,finish,render,get elapsed(){return elapsed},get paused(){return paused},get completed(){return completed}};
  }
- return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES};
+ return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES,castleScene,castleStateAt,castleVictoryMonster,FOREST_DURATION,FOREST_CUES,MOB_IDS};
 });
