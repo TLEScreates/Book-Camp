@@ -1,0 +1,233 @@
+/* Original animated cardboard puppet-theatre prologue.
+   A single deterministic timeline controls every actor, prop, speech bubble and cue.
+   Nothing in the performance modifies campaign stats or the selected characters. */
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.TheatreIntro=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ 'use strict';
+ const A='../../../assets/dragon-dungeon/',T=A+'theatre/',G=A+'explore/stage-games/';
+ const DURATION=86;
+ const CLASSES=['knight','barbarian','archer','wizard','rogue','cleric','paladin','druid','bard','alchemist'];
+ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+ const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+ const lerp=(a,b,v)=>a+(b-a)*v;
+ const cue=(start,end,en,ko,x=50,y=22.5,width=44,rig='string',speaker='',emote='normal')=>({start,end,en,ko,x,y,width,rig,speaker,emote});
+ // New dialogue, using accessible book vocabulary. Nothing is spoken over it.
+ const CUES=[
+  cue(.9,4.8,"Dragon's Dungeon","드래곤의 던전",50,28,43,'string','','title'),
+  cue(5.2,10.6,"My castle! My crown! What a lovely day!","내 성! 내 왕관! 정말 멋진 날이야!",31,22.5,46,'string','royal'),
+  cue(11.0,15.7,"And the best thing here is… ME!","그리고 여기서 가장 멋진 건… 바로 나야!",69,22.5,45,'string','proud'),
+  cue(16.9,21.0,"Nice castle. I'll take it!","멋진 성이네. 내가 가져갈게!",34,22.5,42,'string','dragon','shout'),
+  cue(22.5,27.6,"Help! Not my hair!","살려 줘! 내 머리만은 안 돼!",34,22.5,35,'string','scared','shout'),
+  cue(28.4,33.9,"My dress! My castle! Oh dear.","내 드레스! 내 성! 이런 세상에.",31,22.5,45,'string','royal'),
+  cue(35.4,41.2,"A paper bag? Well, it will do!","종이봉투? 뭐, 이거라도 입어야지!",66,35.5,40,'stick','bag'),
+  cue(41.8,47.4,"I need to save Ronald. But I need help.","로널드를 구해야 해. 하지만 도움이 필요해.",65,24,42,'string','bag'),
+  cue(48.2,54.9,"Wait! YOU look like adventurers!","잠깐! 너희는 모험가들 같아!",33,22.6,46,'string','bag'),
+  cue(55.4,61.1,"Will you help me rescue the prince?","나와 함께 왕자를 구해 줄래?",33,22.5,44,'string','bag'),
+  cue(61.5,66.9,"Your reward is… adventure!","너희의 보상은… 모험이야!",63,23,44,'string','bag'),
+  cue(67.5,74.2,"Castle, forest, caves, then the volcano.","성, 숲, 동굴, 그리고 화산!",50,22,53,'string','bag'),
+  cue(74.7,81.8,"Find the keys. Work together. Let's go!","열쇠를 찾고 함께 힘을 모아! 출발!",65,23,46,'string','bag','shout'),
+ ];
+ // Frame: [seconds, x%, bottom y%, rotation in degrees, scale].
+ // Each track is composed of hand-puppet poses rather than a walking cycle.
+ const TRACKS={
+  castle:[[0,50,78,0,1],[18.4,50,78,0,1],[19.2,49,78,-3,1],[19.55,51,78,5,1],[20,50,78,-8,1],[21.2,43,79,-19,1],[23.1,30,115,-63,.94],[86,30,115,-63,.94]],
+  rubble:[[0,48,120,0,1],[22.8,48,120,0,1],[24.0,48,78.7,0,1],[24.35,48,80,0,1],[80.8,48,80,0,1],[82.5,48,120,0,1]],
+  royal:[[0,27,126,-12,1],[3.5,27,126,-12,1],[4.6,26,79,4,1],[5.1,26,80,0,1],[10.4,26,79,-4,1],[11.1,27,80,2,1],[15.8,27,80,0,1],[17,21,80,-17,1],[18.5,20,79,5,1],[20.6,19,83,-22,1],[22.5,25,84,9,1],[27.8,28,79,-6,1],[29.1,25,80,4,1],[32.8,25,80,0,1],[34.4,25,124,-12,1],[86,25,124,-12,1]],
+  proud:[[0,74,128,12,1],[5.5,74,128,12,1],[6.6,73,80,-5,1],[10.3,72,80,5,1],[12.0,71,80,-10,1],[14.8,71,80,7,1],[16.3,73,80,0,1],[17.1,73,124,7,1],[86,73,124,7,1]],
+  scared:[[0,73,124,7,1],[16.4,73,124,7,1],[17.3,73,80,0,1],[19.5,76,80,-12,1],[21.5,75,69,17,1],[23.7,78,62,-17,.96],[25.3,84,48,18,.9],[27.4,106,25,30,.68],[28.1,121,8,30,.6],[86,121,8,30,.6]],
+  dragon:[[0,121,35,18,1],[15.3,121,35,18,1],[16.8,69,66,-8,1],[18.2,67,70,5,1],[19.6,65,67,-6,1],[21.6,67,66,4,1],[23.7,72,59,-5,1],[25.3,82,45,6,.93],[27.6,116,24,16,.8],[28.0,124,8,21,.72],[86,124,8,21,.72]],
+  fire1:[[0,38,-20,-10,1],[18.8,38,-20,-10,1],[20,38,76,-5,1],[21,37,72,8,1],[25.5,38,79,-8,1],[27.7,38,-20,5,1],[86,38,-20,5,1]],
+  fire2:[[0,54,-20,7,1],[19.3,54,-20,7,1],[20.6,54,76,9,1],[21.7,55,73,-9,1],[26.3,54,80,7,1],[28.3,54,-20,-5,1],[86,54,-20,-5,1]],
+  fire3:[[0,47,-20,7,1],[19.8,47,-20,7,1],[21,47,68,-4,1],[22.2,47,74,7,1],[26.4,47,75,-7,1],[28.3,47,-20,7,1],[86,47,-20,7,1]],
+  smoke:[[0,49,-32,-9,1],[20.7,49,-32,-9,1],[22.4,47,62,-12,1],[25.1,48,55,7,1],[28.5,49,-32,8,1],[86,49,-32,8,1]],
+  bagprop:[[0,51,-25,0,1],[30.9,51,-25,0,1],[32.25,51,66,-7,1],[33.1,50,65,7,1],[34.2,35,78,-15,.95],[35.2,35,121,7,.95],[86,35,121,7,.95]],
+  bag:[[0,27,126,-10,1],[34.4,27,126,-10,1],[35.3,28,81,7,1],[36.1,28,80,0,1],[40.5,28,80,-4,1],[41.9,31,80,3,1],[46.4,36,80,-6,1],[47.8,43,80,10,1],[48.7,60,80,-4,1],[53.9,61,80,4,1],[55.1,62,80,-8,1],[61,62,80,3,1],[61.6,40,80,-6,1],[66.3,39,80,0,1],[67.5,17,81,-5,.86],[74.1,17,81,6,.86],[75.0,38,80,-8,1],[80.8,40,80,9,1],[82.0,42,125,10,1],[86,42,125,10,1]],
+  map:[[0,56,-45,0,1],[66.6,56,-45,0,1],[68.1,56,79,-1,1],[69.1,56,78,1,1],[73.9,56,78,-1,1],[74.8,56,-45,2,1],[86,56,-45,2,1]],
+ };
+ const ACTORS=[
+  ['castle',G+'forest-castle.webp',46,1,false],['rubble',A+'explore/rubble.webp',16,1,false],
+  ['royal',T+'elizabeth-royal.webp',43,4,false],['proud',T+'ronald-proud.webp',42,4,false],
+  ['scared',T+'ronald-scared.webp',39,6,false],['dragon',A+'paper/enemy-dragon.webp',53,5,true],
+  ['fire1',G+'forest-fire.webp',31,3,true],['fire2',G+'forest-fire.webp',37,3,true],['fire3',G+'forest-fire.webp',25,3,true],
+  ['smoke',A+'explore/mountain-smoke.webp',24,3,true],
+  ['bagprop',G+'forest-bag.webp',19,5,true],['bag',T+'elizabeth-bag.webp',43,4,false],
+ ];
+ const SFX=[{t:.3,k:'curtain'},{t:4.5,k:'pop'},{t:6.6,k:'pop'},{t:11.2,k:'tap'},{t:15.9,k:'swoosh'},{t:16.65,k:'roar'},{t:17.25,k:'pop'},{t:19.2,k:'thump'},{t:20.1,k:'rustle'},{t:21.2,k:'thump'},{t:22.9,k:'crash'},{t:26.1,k:'swoosh'},{t:28.1,k:'tap'},{t:32.15,k:'rustle'},{t:34.1,k:'rustle'},{t:35.3,k:'pop'},{t:47.7,k:'swoosh'},{t:48.4,k:'pop'},{t:54.9,k:'tap'},{t:61.5,k:'tap'},{t:67.4,k:'rustle'},{t:74.25,k:'swoosh'},{t:82.0,k:'curtain'}];
+ const MARKS=[
+  {start:15.65,end:18.25,x:21,y:46,txt:'!',kind:'shock'},
+  {start:21.65,end:24.15,x:45,y:46,txt:'CRASH!',kind:'crash'},
+  {start:30.2,end:32.15,x:39,y:47,txt:'?',kind:'idea'},
+  {start:47.6,end:49.8,x:70,y:44,txt:'!',kind:'idea'}
+ ];
+ function sample(track,t) {
+   if(t<=track[0][0])return track[0].slice(1);
+   for(let i=1;i<track.length;i++){
+     const a=track[i-1],b=track[i];
+     if(t<=b[0]){
+       const u=ease((t-a[0])/(b[0]-a[0]));
+       return a.slice(1).map((v,j)=>lerp(v,b[j+1],u));
+     }
+   }
+   return track[track.length-1].slice(1);
+ }
+ function speechAt(t){return CUES.find(c=>t>=c.start&&t<c.end)||null;}
+ function stateAt(t) {
+   t=clamp(t,0,DURATION);
+   const cue=speechAt(t);
+   const poses={};
+   for(const [id,track] of Object.entries(TRACKS)){
+     const p=sample(track,t);
+     // A tiny wobble around the wooden peg sells the hand-operated effect.
+     const speaking=cue?.speaker===id;
+     if(speaking){p[2]+=Math.sin(t*12)*2.5;p[1]-=Math.abs(Math.sin(t*9))*.32;}
+     if(id.startsWith('fire')&&p[1]>0)p[2]+=Math.sin(t*4+Number(id.slice(-1)))*5;
+     if(id==='dragon'&&p[0]<110&&t<28)p[2]+=Math.sin(t*6)*2;
+     poses[id]=p;
+   }
+   return {t,cue,poses,curtain:t<3.4?ease((t-.15)/3.25):t>=81.9?1-ease((t-81.9)/3.55):1,
+     dusk:ease((t-19.2)/2.7)*(1-.66*ease((t-28.1)/4)),
+     mark:MARKS.find(m=>t>=m.start&&t<m.end)||null};
+ }
+ const assets=[T+'stage-frame.webp',T+'curtain.webp',T+'garden-backdrop.webp',...ACTORS.map(x=>x[1]),
+  G+'sign-castle.webp',G+'forest-tree.webp',G+'cavern-crystal-purple.webp',A+'explore/mountain-volcano.webp'];
+ let warmPromise=null;
+ function preload(){
+   if(typeof Image==='undefined')return Promise.resolve();
+   if(!warmPromise)warmPromise=Promise.allSettled(assets.map(src=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src=src;if(i.complete)ok();})));
+   return warmPromise;
+ }
+ function dom(tag,cl,parent){const n=document.createElement(tag);if(cl)n.className=cl;if(parent)parent.appendChild(n);return n}
+ function img(parent,src,cl=''){const n=dom('img',cl,parent);n.src=src;n.alt='';n.draggable=false;return n}
+ function label(el,en,ko){el.textContent=en;const sub=dom('small','',el);sub.lang='ko';sub.textContent=ko;return el;}
+ function play(opts={}){
+   if(typeof document==='undefined')throw Error('Theatre requires a browser.');
+   const party=(opts.heroes||[]).map(h=>typeof h==='string'?h:h.id).filter(h=>CLASSES.includes(h)).slice(0,10);
+   if(!party.length)party.push('knight','barbarian','wizard','cleric');
+   const settings=()=>opts.getAudio?.()||{on:false,music:35,effects:70};
+   let destroyed=false,paused=false,loaded=false,elapsed=0,raf=0,last=0,completed=false,lastCue=null,lastMark=null,sfxIndex=0,ac=null,hiddenPaused=false,loadingTimeout=0;
+   const roars=new Set();
+   const root=dom('section','',document.body);root.id='story-theatre';root.setAttribute('role','region');root.setAttribute('aria-label','Dragon’s Dungeon introduction · 드래곤의 던전 이야기');
+   const board=dom('div','theatre-board',root),set=dom('div','theatre-set',board);
+   img(set,T+'garden-backdrop.webp','theatre-backdrop');
+   // The backdrop fills the aperture; keep its proportions intact.
+   const backdrop=set.querySelector('.theatre-backdrop');
+   Object.assign(backdrop.style,{inset:'0',width:'100%',height:'100%',objectPosition:'center 72%'});
+   const dusk=dom('div','theatre-dusk',set);dom('div','theatre-floor-shadow',set);
+   const actors={};
+   for(const [id,src,h,z,hanging] of ACTORS){const node=dom('div','theatre-puppet'+(hanging?' is-hanging':''),set);
+    node.dataset.actor=id;node.style.setProperty('--h',h+'%');node.style.setProperty('--z',String(z));img(node,src);actors[id]=node;}
+   const map=dom('div','theatre-map',set);
+   const route=[['Castle','성',G+'forest-castle.webp'],['Forest','숲',G+'forest-tree.webp'],['Caverns','동굴',G+'cavern-crystal-purple.webp'],['Volcano','화산',A+'explore/mountain-volcano.webp']];
+   route.forEach(([en,ko,src],i)=>{if(i){const arrow=dom('b','map-arrow',map);arrow.textContent='›';}
+    const stop=dom('div','map-stop',map);img(stop,src);const l=dom('b','',stop);l.textContent=en;const q=dom('span','',stop);q.lang='ko';q.textContent=ko;});
+   const mark=dom('div','theatre-mark',set),markText=dom('b','',mark);
+   const speech=dom('div','theatre-bubble',set);speech.setAttribute('role','status');speech.setAttribute('aria-live','polite');
+   const paper=dom('div','bubble-paper',speech),en=dom('p','bubble-en',paper),ko=dom('p','bubble-ko',paper);ko.lang='ko';dom('i','tape',speech);dom('i','tape',speech);
+   const curtains=['left','right'].map(side=>{const c=dom('div','theatre-curtain '+side,board);img(c,T+'curtain.webp');img(c,T+'curtain.webp');return c;});
+   img(board,T+'stage-frame.webp','theatre-frame');
+   const audience=dom('div','theatre-audience',board);audience.style.setProperty('--count',String(party.length));audience.setAttribute('aria-hidden','true');
+   const spectators=party.map(id=>{const c=dom('div','spectator',audience);img(c,A+'explore/back-'+id+'.webp');return c;});
+   const loading=label(dom('div','theatre-loading',board),'Opening the theatre…','극장 준비 중…');
+   const previewEnd=label(dom('div','theatre-preview-end',board),'Intro complete','인트로 완료');previewEnd.hidden=true;
+   const controls=dom('nav','theatre-controls',board);controls.setAttribute('aria-label','Teacher controls · 선생님 설정');
+   function button(en,ko,cls,fn){const n=label(dom('button',cls,controls),en,ko);n.type='button';n.addEventListener('click',fn);return n;}
+   const pauseBtn=button('Pause','일시 정지','',()=>togglePause());
+   const replayBtn=button('Replay','다시 보기','',()=>replay());
+   const fullBtn=button('Full screen','전체 화면','',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
+   const soundBtn=button('Sound off','소리 꺼짐','',()=>{opts.toggleSound?.();syncAudio(true)});
+   const skipBtn=button(opts.preview?'Back to DM':'Skip intro',opts.preview?'테스트 메뉴':'건너뛰기','skip',()=>finish(true));
+   const music=new Audio(T+'intro-score.mp3');music.preload='auto';music.loop=false;
+   function syncAudio(seek=false){
+     let a=settings();music.volume=clamp((Number(a.music)||0)/100*.68);
+     label(soundBtn,a.on?'Sound on':'Sound off',a.on?'소리 켜짐':'소리 꺼짐');
+     soundBtn.setAttribute('aria-pressed',String(!!a.on));
+     if(!a.on||paused||!loaded||completed||destroyed||document.hidden){music.pause();return;}
+     if(seek&&Number.isFinite(music.duration))try{music.currentTime=clamp(elapsed,0,Math.max(0,music.duration-.05));}catch{}
+     if(music.paused)music.play().catch(()=>{});
+   }
+   function fx(kind){
+     const a=settings(),volume=clamp((Number(a.effects)||0)/100);
+     if(!a.on||!volume||paused||document.hidden)return;
+     if(kind==='roar'){try{const sound=new Audio(A+'audio/dragon-roar.mp3');sound.volume=volume*.19;roars.add(sound);sound.onended=()=>roars.delete(sound);sound.play().catch(()=>roars.delete(sound));}catch{}return;}
+     try{
+       ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+       const d=({curtain:.65,rustle:.45,swoosh:.34,pop:.17,crash:.47,thump:.22,tap:.09})[kind]||.16;
+       const rate=ac.sampleRate,b=ac.createBuffer(1,Math.floor(rate*d),rate),v=b.getChannelData(0);
+       let lp=0,phase=0;
+       for(let i=0;i<v.length;i++){const t=i/rate,k=t/d,n=Math.random()*2-1,env=Math.pow(1-k,kind==='curtain'?1.2:2);lp=.82*lp+.18*n;
+        const f=kind==='pop'?180+320*k:kind==='thump'||kind==='crash'?100*Math.exp(-t*8)+38:220;phase+=f*2*Math.PI/rate;
+        const sound=kind==='crash'?lp*1.7+Math.sin(phase)*.7:kind==='pop'?Math.sin(phase)*.45+lp*.7:kind==='thump'?Math.sin(phase)*.6+lp*.8:kind==='tap'?lp*1.1+Math.sin(phase)*.15:(n*.23+lp*.75)*Math.sin(Math.PI*k);
+        v[i]=sound*env*Math.min(1,t/.01);
+       }
+       const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;g.gain.value=volume*.23;src.connect(g);g.connect(ac.destination);src.start();
+     }catch{}
+   }
+   function pose(node,p){const [x,y,deg,scale]=p;node.style.left=x+'%';node.style.top=y+'%';node.style.transform='translate(-50%,-100%) rotate('+deg+'deg) scale('+scale+')';
+    node.hidden=y>117||y<-25||x>122||x<-22;}
+   function render(t){
+     const st=stateAt(t);
+     for(const id of Object.keys(actors))pose(actors[id],st.poses[id]);pose(map,st.poses.map);
+     dusk.style.opacity=String(st.dusk);
+     const c=st.cue;
+     if(c!==lastCue){lastCue=c;speech.hidden=!c;if(c){en.textContent=c.en;ko.textContent=c.ko;speech.dataset.rig=c.rig;speech.dataset.emote=c.emote;speech.style.left=c.x+'%';speech.style.top=c.y+'%';speech.style.width=c.width+'%';}}
+     if(c){const appear=ease((t-c.start)/.4),exit=ease((c.end-t)/.28),p=Math.min(appear,exit);
+      const lift=c.rig==='string'?-26:32;
+      speech.style.transform='translate(-50%, '+(lift*(1-p))+'%) rotate('+((1-p)*4*Math.sign(c.x-50))+'deg) scale('+(0.94+.06*p)+')';
+      speech.style.opacity=String(clamp(p*3.8));
+     }
+     const m=st.mark;if(m!==lastMark){lastMark=m;mark.hidden=!m;if(m){mark.dataset.kind=m.kind;markText.textContent=m.txt;mark.style.left=m.x+'%';mark.style.top=m.y+'%';}}
+     if(m){const p=Math.min(ease((t-m.start)/.25),ease((m.end-t)/.25));mark.style.transform='translate(-50%, '+((1-p)*70)+'%) rotate('+Math.sin(t*9)*7+'deg) scale('+p+')';}
+     curtains[0].style.transform='translateX('+(-99.8*st.curtain)+'%)';
+     curtains[1].style.transform='translateX('+(99.8*st.curtain)+'%)';
+     const reacting=(t>=16&&t<27)||(t>=47&&t<55)||(t>=75&&t<82);
+     spectators.forEach((p,i)=>{
+       const bob=(reacting?1.6:.45)*Math.abs(Math.sin(t*(reacting?5:2)+i*.79)),angle=(reacting?4:1.5)*Math.sin(t*3.1+i*1.17);
+       p.style.transform='translateY('+(-bob)+'cqh) rotate('+angle+'deg)';
+     });
+   }
+   function clearRoars(){for(const r of roars){r.pause();try{r.currentTime=0}catch{}}roars.clear();}
+   function tick(now){
+     if(destroyed||paused||!loaded||completed){last=0;return;}
+     const dt=last?Math.min(.25,Math.max(0,(now-last)/1000)):0;last=now;
+     elapsed=Math.min(DURATION,elapsed+dt);
+     while(sfxIndex<SFX.length&&SFX[sfxIndex].t<=elapsed){fx(SFX[sfxIndex++].k);}
+     render(elapsed);
+     if(elapsed>=DURATION){completed=true;music.pause();clearRoars();if(opts.preview){previewEnd.hidden=false;label(pauseBtn,'Replay','다시 보기');return;}finish(false);return;}
+     if(!music.paused&&Math.abs(music.currentTime-elapsed)>.65&&Number.isFinite(music.duration))try{music.currentTime=elapsed}catch{}
+     raf=requestAnimationFrame(tick);
+   }
+   function togglePause(){
+     if(destroyed||!loaded)return;
+     if(completed){replay();return;}
+     paused=!paused;label(pauseBtn,paused?'Resume':'Pause',paused?'계속':'일시 정지');
+     if(paused){cancelAnimationFrame(raf);last=0;music.pause();clearRoars();}
+     else{last=0;syncAudio(true);raf=requestAnimationFrame(tick);}
+   }
+   function replay(){if(destroyed)return;cancelAnimationFrame(raf);clearRoars();music.pause();try{music.currentTime=0}catch{}
+    elapsed=0;sfxIndex=0;last=0;lastCue=null;lastMark=null;speech.hidden=true;mark.hidden=true;paused=false;completed=false;previewEnd.hidden=true;label(pauseBtn,'Pause','일시 정지');render(0);
+    if(loaded){syncAudio(true);raf=requestAnimationFrame(tick);}
+   }
+   function visibility(){if(destroyed||completed)return;if(document.hidden){hiddenPaused=!paused;if(!paused)togglePause();}else if(hiddenPaused){hiddenPaused=false;if(paused)togglePause();}}
+   function audioReady(){if(!paused&&!completed&&!destroyed)syncAudio(false);}
+   music.addEventListener('canplay',audioReady);
+   document.addEventListener('visibilitychange',visibility);
+   function destroy(){if(destroyed)return;destroyed=true;clearTimeout(loadingTimeout);cancelAnimationFrame(raf);clearRoars();music.pause();music.removeEventListener('canplay',audioReady);document.removeEventListener('visibilitychange',visibility);try{ac?.close()}catch{}root.remove();}
+   function finish(skipped){if(destroyed)return;destroy();opts.onFinish?.({skipped:!!skipped});}
+   // Mark initial actors and speech state before painting. Show a loading card
+   // on closed curtains, with skip available even on a slow/offline connection.
+   speech.hidden=true;mark.hidden=true;render(0);syncAudio();
+   const waits=[preload(),...spectators.map(p=>{const i=p.firstChild;return i.decode?.().catch(()=>{})||Promise.resolve();})];
+   if(document.fonts?.load)waits.push(document.fonts.load('700 30px "Stage Baloo"').catch(()=>{}),document.fonts.load('24px "Stage Jua"').catch(()=>{}));
+   Promise.race([Promise.allSettled(waits),new Promise(ok=>{loadingTimeout=setTimeout(ok,4500)})]).then(()=>{
+     clearTimeout(loadingTimeout);if(destroyed)return;loaded=true;loading.hidden=true;render(0);
+     // Browser audio may be disabled; visual playback is always independent.
+     if(document.hidden){paused=true;hiddenPaused=true;label(pauseBtn,'Resume','계속');return;}
+     syncAudio(true);raf=requestAnimationFrame(tick);
+   });
+   return {destroy,replay,finish,render,get elapsed(){return elapsed},get paused(){return paused},get completed(){return completed}};
+ }
+ return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES};
+});
