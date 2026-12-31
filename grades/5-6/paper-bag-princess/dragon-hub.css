@@ -38,6 +38,7 @@ html[data-hub-theme=dark] .dragon-book-hub,html[data-hub-theme=dark] .dragon-gui
 @media(max-width:800px) and (orientation:portrait){.dragon-book-hub .hub,.guide-hub{height:auto;min-height:100dvh}.dragon-book-hub .game-card,.guide-slide{grid-template-columns:1fr}.dragon-book-hub .illustration,.guide-visual{height:35vh}.guide-tabs button{font-size:12px;padding:6px 2px}.guide-copy{padding:18px}.guide-tabs small{font-size:10px}.guide-controls button,.guide-controls .play{min-width:0}}
 
 /* Keep quick test links readable without horizontal scrolling. */
-.dm-foot.theatre-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px}.dm-foot.theatre-links .how{width:100%;min-width:0;justify-content:center;text-align:center}.dm-foot.theatre-links p{grid-column:1/-1;text-align:center;font-size:.7em}
+.dm-foot.theatre-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 12px}.dm-foot.theatre-links .how{width:100%;min-width:0;justify-content:center;text-align:center}.dm-foot.theatre-links p{grid-column:1/-1;text-align:center;font-size:.7em}
 
+@media(max-width:1200px){.dm-foot.theatre-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.dm-foot.theatre-links{grid-template-columns:repeat(2,minmax(0,1fr))}}

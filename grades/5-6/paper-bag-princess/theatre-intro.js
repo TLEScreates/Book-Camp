@@ -264,6 +264,95 @@
    reacting:t>4.5&&t<7.4||t>11.8&&t<14.1||t>20&&t<25||t>32.8&&t<35.2};
  }
 
+
+ // Act IV: the mountain reveal and the four final trials, before the dragon fight.
+ const VOLCANO_DURATION=48;
+ const VOLCANO_TRIALS=[
+  ['Windy Bridge','바람 부는 다리',G+'finale-bridge.webp'],
+  ['Burning Gate','불타는 문',G+'finale-gate.webp'],
+  ['Lava Stones','용암 디딤돌',G+'finale-stone.webp'],
+  ['Trial of Memories','기억의 시험',G+'finale-dream.webp']
+ ];
+ const VOLCANO_CUES=[
+  cue(1.2,4.0,'Caverns complete!','동굴 탐험 완료!',50,26,44,'string','','title'),
+  cue(4.25,8.25,'We made it! One more to go!','해냈어! 이제 하나만 남았어!',31,22,45,'string','bag'),
+  cue(13.0,16.75,"The dragon’s mountain!",'드래곤의 산이야!',34,22,44,'string','bag'),
+  cue(17.65,21.0,'Ronald: What took you so long?!','로널드: 왜 이렇게 늦었어?!',31,21.5,46,'string','scared','shout'),
+  cue(21.5,25.25,'You think you can defeat ME?','너희가 나를 이길 수 있다고?',31,21.5,46,'string','dragon','shout'),
+  cue(26.05,29.45,'Oh… that was mine.','어… 내 것이었는데.',33,22,39,'string','dragon'),
+  cue(30.3,34.05,"We can’t give up now!",'이제 포기할 수 없어!',58,25,46,'string','bag'),
+  cue(34.35,38.0,'Together, we can do this!','함께라면 할 수 있어!',58,25,48,'string','bag'),
+  cue(38.55,44.55,'Four final trials. Then we face the dragon!','마지막 네 가지 시험! 그리고 드래곤과 맞서자!',50,21,58,'string','bag','shout')
+ ];
+ const VOLCANO_TRACKS={
+  stalactites:[[0,50,36,0,1],[8.45,50,36,0,1],[11.0,50,-46,2,1]],
+  crystalL:[[0,13,80,0,1],[8.3,13,80,0,1],[11.8,13,-40,-5,1]],
+  crystalBig:[[0,84,80,0,1],[8.7,84,80,0,1],[11.9,84,-42,5,1]],
+  crystalSmall:[[0,66,80,0,1],[8.4,66,80,0,1],[11.7,66,-40,2,1]],
+  bag:[[0,26,125,-9,1],[2.75,26,125,-9,1],[3.85,26,80,5,1],[4.3,26,80,0,1],[5.65,26,77,-3,1],[6.2,26,80,4,1],[6.65,22,81,-16,1],[7.3,24,80,5,1],[8.4,27,80,0,1],[12.85,24,80,0,1],[16.55,22,80,-6,1],[17.6,17,80,-8,.94],[21.3,17,80,2,.94],[23.8,16,80,-10,.94],[25.4,15,80,-15,.94],[26.1,18,80,1,.94],[29.5,20,80,-2,.94],[30.3,35,80,5,1],[34.0,35,80,-3,1],[35.8,33,80,4,1],[37.4,14,80,-4,.78],[38.55,14,80,3,.78],[44.7,14,80,-2,.78],[46.8,14,124,-10,.78]],
+  monster:[[0,55,126,0,1],[2.65,55,126,0,1],[3.8,55,80,-6,1],[4.7,54,80,6,1],[5.7,53,80,-8,1],[6.35,51,82,-76,.96],[6.8,47,91,-89,.95],[7.75,40,126,-95,.95]],
+  cloudL:[[0,22,-28,0,1],[11.5,22,-28,0,1],[14.0,22,33,-4,1],[45,22,33,-4,1]],
+  cloudR:[[0,84,-27,0,1],[12.05,84,-27,0,1],[14.45,84,35,4,1],[45.5,84,35,4,1]],
+  lightning:[[0,65,-45,0,1],[14.65,65,-45,-4,1],[15.25,65,54,4,1],[15.9,65,52,-3,1],[16.5,65,-45,5,1],[43.9,83,-45,5,1],[44.65,83,55,-5,1],[45.35,83,52,5,1],[46.0,83,-45,-2,1]],
+  dragon:[[0,73,-40,8,1],[15.65,73,-40,8,1],[17.25,73,80,-4,1],[18.0,73,79,2,1],[21.5,73,80,-3,1],[23.55,72,80,-8,1],[24.5,73,80,-4,1],[25.4,73,79,6,1],[26.3,73,80,-3,1],[28.95,73,80,3,1],[30.1,73,-47,7,1],[48,73,-47,7,1]],
+  scared:[[0,42,-37,0,1],[15.95,42,-37,0,1],[17.45,42,74,-5,1],[18.15,41,75,5,1],[20.9,42,74,-4,1],[21.5,42,74,0,1],[24.0,41,74,4,1],[25.0,41,74,-4,1],[28.95,42,74,4,1],[30.2,42,-37,-5,1]],
+  rock:[[0,49,126,0,1],[11.4,49,126,0,1],[13.3,51,81,1,1],[24.45,51,81,1,1],[25.1,51,81,-8,1],[25.8,51,81,2,1],[29.65,51,81,2,1],[30.7,51,125,-2,1]],
+  fire1:[[0,56,-38,0,1],[24.0,56,-38,0,1],[24.7,53,78,-17,1],[25.0,51,80,4,1],[26.4,51,81,-4,1],[28.8,51,81,2,1],[29.95,51,-38,4,1]],
+  smoke:[[0,52,-35,0,1],[25.0,52,-35,0,1],[26.1,52,65,0,1],[29.15,54,55,12,1],[30.4,54,-35,12,1]]
+ };
+ for(let i=0;i<4;i++){
+  const x=32+i*17,start=37.65+i*.26;
+  VOLCANO_TRACKS['trial'+i]=[[0,x,-32,0,1],[start,x,-32,-5,1],[start+1.3,x,76,3,1],[start+1.8,x,75,-2,1],[start+2.3,x,75,0,1],[48,x,75,0,1]];
+ }
+ const VOLCANO_MARKS=[
+  {start:6.05,end:7.45,x:48,y:42,txt:'!',kind:'shock'},
+  {start:24.7,end:25.8,x:53,y:44,txt:'WHOOSH!',kind:'crash'}
+ ];
+ const VOLCANO_SFX=[{t:.35,k:'curtain'},{t:3.8,k:'pop'},{t:6.55,k:'thump'},{t:8.8,k:'rustle'},{t:12.4,k:'swoosh'},{t:15.25,k:'crash'},{t:17.15,k:'roar'},{t:17.45,k:'pop'},{t:24.7,k:'swoosh'},{t:25.05,k:'thump'},{t:29.8,k:'rustle'},{t:38.95,k:'pop'},{t:39.21,k:'pop'},{t:39.47,k:'pop'},{t:39.73,k:'pop'},{t:44.65,k:'crash'},{t:45.0,k:'roar'},{t:45.6,k:'curtain'}];
+ function volcanoVictoryMonster(s){return floorVictoryMonster(s,3)}
+ function volcanoScene(monster){
+  const chosen=MOB_IDS.includes(monster)?monster:null;
+  const actors=[
+   ['stalactites',A+'explore/cavern-stalactites.webp',28,2,true],
+   ['crystalL',G+'cavern-crystal-blue.webp',29,3,true],
+   ['crystalBig',G+'cavern-crystal-purple.webp',34,3,true],
+   ['crystalSmall',G+'cavern-crystal-green.webp',17,3,true],
+   ['cloudL',A+'explore/storm-cloud.webp',14,2,true],
+   ['cloudR',A+'explore/storm-cloud.webp',17,2,true],
+   ['lightning',A+'explore/storm-lightning.webp',29,3,true],
+   ['rock',A+'explore/volcanic-rocks.webp',19,3,false],
+   ['bag',T+'elizabeth-bag.webp',43,5,false],
+   ['dragon',A+'paper/enemy-dragon.webp',61,6,true],
+   ['scared',T+'volcano-ronald-cage.webp',34,7,true],
+   ['fire1',G+'finale-red-fire.webp',26,8,true],
+   ['smoke',A+'explore/mountain-smoke.webp',18,8,true],
+   ...VOLCANO_TRIALS.map((a,i)=>['trial'+i,a[2],25,8,true]),
+   ...(chosen?[['monster',A+'paper/enemy-'+chosen+'.webp',39,6,false]]:[])
+  ];
+  return {type:'volcano',duration:VOLCANO_DURATION,actors,score:T+'volcano-score.mp3',startBackground:cavernBg,background:T+'volcano-backdrop.webp',trials:VOLCANO_TRIALS,
+   sfx:VOLCANO_SFX.filter(x=>chosen||x.t!==6.55),state:t=>volcanoStateAt(t,chosen)};
+ }
+ function volcanoStateAt(t,monster){
+  t=clamp(t,0,VOLCANO_DURATION);
+  const cue=VOLCANO_CUES.find(c=>t>=c.start&&t<c.end)||null,poses={};
+  for(const [id,track] of Object.entries(VOLCANO_TRACKS)){
+   if(id==='monster'&&!MOB_IDS.includes(monster))continue;
+   const p=sample(track,t);
+   if(cue?.speaker===id){p[2]+=Math.sin(t*10)*1.9;p[1]-=Math.abs(Math.sin(t*8))*.23;}
+   if(id==='dragon'&&t>17.25&&t<29.2)p[2]+=Math.sin(t*4)*1.6;
+   if(id==='scared')p[2]+=Math.sin(t*2.8)*2;
+   if(id.startsWith('cloud'))p[2]+=Math.sin(t*1.8+(id==='cloudL'?0:2))*1.8;
+   if(id==='fire1'&&p[1]>30)p[2]+=4*Math.sin(t*8);
+   if(id.startsWith('trial')&&t>39.9)p[2]+=.8*Math.sin(t*2+Number(id.slice(-1)));
+   poses[id]=p;
+  }
+  const shake=[15.25,17.15,44.65].reduce((a,start)=>{const dt=t-start;return a+(dt>=0&&dt<.65?Math.sin(dt*36)*(1-dt/.65)*.34:0)},0);
+  return {t,cue,poses,curtain:t<3.25?ease((t-.15)/3.1):t>=45.55?1-ease((t-45.55)/2.2):1,
+   forest:ease((t-9.1)/3.65),dusk:.12*ease((t-10)/2.7),shake,
+   mark:VOLCANO_MARKS.find(m=>t>=m.start&&t<m.end&&(m.start!==6.05||MOB_IDS.includes(monster)))||null,
+   reacting:t>5.7&&t<7.75||t>14.8&&t<18.2||t>24.5&&t<26||t>34.3&&t<38||t>44.5&&t<46};
+ }
+
  const assets=[T+'stage-frame.webp',T+'curtain.webp',T+'garden-backdrop.webp',...ACTORS.map(x=>x[1]),
   G+'sign-castle.webp',G+'forest-tree.webp',G+'cavern-crystal-purple.webp',A+'explore/mountain-volcano.webp'];
  const introScene={type:'intro',duration:DURATION,actors:ACTORS,score:T+'intro-score.mp3',sfx:SFX,state:stateAt};
@@ -282,24 +371,24 @@
  function label(el,en,ko){el.textContent=en;const sub=dom('small','',el);sub.lang='ko';sub.textContent=ko;return el;}
  function play(opts={}){
    if(typeof document==='undefined')throw Error('Theatre requires a browser.');
-   const scene=opts.act==='castle'?castleScene(opts.monster):opts.act==='cavern'?cavernScene(opts.monster):introScene,duration=scene.duration;
+   const scene=opts.act==='castle'?castleScene(opts.monster):opts.act==='cavern'?cavernScene(opts.monster):opts.act==='volcano'?volcanoScene(opts.monster):introScene,duration=scene.duration;
    const party=(opts.heroes||[]).map(h=>typeof h==='string'?h:h.id).filter(h=>CLASSES.includes(h)).slice(0,10);
    if(!party.length)party.push('knight','barbarian','wizard','cleric');
    const settings=()=>opts.getAudio?.()||{on:false,music:35,effects:70};
    let destroyed=false,paused=false,loaded=false,elapsed=0,raf=0,last=0,completed=false,lastCue=null,lastMark=null,sfxIndex=0,ac=null,hiddenPaused=false,loadingTimeout=0;
    const roars=new Set();
-   const root=dom('section','',document.body);root.id='story-theatre';root.setAttribute('role','region');root.setAttribute('aria-label',scene.type==='castle'?'Castle to forest · 성에서 숲으로':scene.type==='cavern'?'Forest to caverns · 숲에서 동굴로':'Dragon’s Dungeon introduction · 드래곤의 던전 이야기');
+   const root=dom('section','',document.body);root.id='story-theatre';root.setAttribute('role','region');root.setAttribute('aria-label',scene.type==='castle'?'Castle to forest · 성에서 숲으로':scene.type==='cavern'?'Forest to caverns · 숲에서 동굴로':scene.type==='volcano'?'Caverns to volcano · 동굴에서 화산으로':'Dragon’s Dungeon introduction · 드래곤의 던전 이야기');
    const board=dom('div','theatre-board',root),set=dom('div','theatre-set',board);
    img(set,scene.startBackground||T+'garden-backdrop.webp','theatre-backdrop');
    // The backdrop fills the aperture; keep its proportions intact.
    const backdrop=set.querySelector('.theatre-backdrop');
    Object.assign(backdrop.style,{inset:'0',width:'100%',height:'100%',objectPosition:'center 72%'});
-   const forestDrop=scene.background?dom('div','theatre-forest-drop',set):null;
+   const forestDrop=scene.background?dom('div','theatre-forest-drop'+(scene.type==='volcano'?' theatre-volcano-drop':''),set):null;
    if(forestDrop){img(forestDrop,scene.background);dom('i','drop-rope',forestDrop);dom('i','drop-rope',forestDrop);}
    const dusk=dom('div','theatre-dusk',set);dom('div','theatre-floor-shadow',set);
    const actors={};
    for(const [id,src,h,z,hanging] of scene.actors){const node=dom('div','theatre-puppet'+(hanging?' is-hanging':''),set);
-    node.dataset.actor=id;node.style.setProperty('--h',h+'%');node.style.setProperty('--z',String(z));if(src)img(node,src);else{node.className+=' theatre-eyes';dom('span','',node);dom('span','',node);}actors[id]=node;}
+    node.dataset.actor=id;node.style.setProperty('--h',h+'%');node.style.setProperty('--z',String(z));if(src){img(node,src);if(scene.trials&&id.startsWith('trial')){node.className+=' theatre-trial';const a=scene.trials[Number(id.slice(5))];label(dom('div','trial-label',node),a[0],a[1]);}}else{node.className+=' theatre-eyes';dom('span','',node);dom('span','',node);}actors[id]=node;}
    const map=scene.type==='intro'?dom('div','theatre-map',set):null;
    const route=[['Castle','성',G+'forest-castle.webp'],['Forest','숲',G+'forest-tree.webp'],['Caverns','동굴',G+'cavern-crystal-purple.webp'],['Volcano','화산',A+'explore/mountain-volcano.webp']];
    if(map)route.forEach(([en,ko,src],i)=>{if(i){const arrow=dom('b','map-arrow',map);arrow.textContent='›';}
@@ -316,7 +405,7 @@
    const audience=dom('div','theatre-audience',board);audience.style.setProperty('--count',String(party.length));audience.setAttribute('aria-hidden','true');
    const spectators=party.map(id=>{const c=dom('div','spectator',audience);img(c,A+'explore/back-'+id+'.webp');return c;});
    const loading=label(dom('div','theatre-loading',board),'Opening the theatre…','극장 준비 중…');
-   const previewEnd=label(dom('div','theatre-preview-end',board),scene.type==='castle'?'Act II complete':scene.type==='cavern'?'Act III complete':'Intro complete',scene.type==='castle'?'2막 완료':scene.type==='cavern'?'3막 완료':'인트로 완료');previewEnd.hidden=true;
+   const previewEnd=label(dom('div','theatre-preview-end',board),scene.type==='castle'?'Act II complete':scene.type==='cavern'?'Act III complete':scene.type==='volcano'?'Act IV complete':'Intro complete',scene.type==='castle'?'2막 완료':scene.type==='cavern'?'3막 완료':scene.type==='volcano'?'4막 완료':'인트로 완료');previewEnd.hidden=true;
    const controls=dom('nav','theatre-controls',board);controls.setAttribute('aria-label','Teacher controls · 선생님 설정');
    function button(en,ko,cls,fn){const n=label(dom('button',cls,controls),en,ko);n.type='button';n.addEventListener('click',fn);return n;}
    const pauseBtn=button('Pause','일시 정지','',()=>togglePause());
@@ -361,6 +450,7 @@
       echoes.forEach((node,i)=>{const e=st.echoes[i];node.hidden=!e;if(e){node.style.left=e.x+'%';node.style.top=e.y+'%';node.style.opacity=String(e.alpha);node.style.transform='translateX(-50%) rotate('+e.rot+'deg) scale('+e.scale+')';}});
       for(const id of ['crystalL','crystalSmall','crystalRight','crystalBig'])actors[id].style.setProperty('--shine',String(st.shimmer||0));
      }
+     if(scene.type==='volcano')set.style.transform='translateX('+st.shake+'cqw)';
      dusk.style.opacity=String(st.dusk);
      const c=st.cue;
      if(c!==lastCue){lastCue=c;speech.hidden=!c;if(c){en.textContent=c.en;ko.textContent=c.ko;speech.dataset.rig=c.rig;speech.dataset.emote=c.emote;speech.style.left=c.x+'%';speech.style.top=c.y+'%';speech.style.width=c.width+'%';}}
@@ -420,5 +510,5 @@
    });
    return {destroy,replay,finish,render,get elapsed(){return elapsed},get paused(){return paused},get completed(){return completed}};
  }
- return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES,castleScene,castleStateAt,castleVictoryMonster,FOREST_DURATION,FOREST_CUES,MOB_IDS,cavernScene,cavernStateAt,forestVictoryMonster,CAVERN_DURATION,CAVERN_CUES};
+ return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES,castleScene,castleStateAt,castleVictoryMonster,FOREST_DURATION,FOREST_CUES,MOB_IDS,cavernScene,cavernStateAt,forestVictoryMonster,CAVERN_DURATION,CAVERN_CUES,volcanoScene,volcanoStateAt,volcanoVictoryMonster,VOLCANO_DURATION,VOLCANO_CUES,VOLCANO_TRIALS};
 });

@@ -134,3 +134,16 @@
 .echo-paper small{font:400 1.95cqw/1.1 Stage Jua,sans-serif;color:#654c7d;display:block;margin-top:.4cqh}
 .theatre-puppet[data-actor="branchL"]{transform-origin:0 100%}
 .theatre-puppet[data-actor="branchR"]{transform-origin:100% 100%}
+
+/* Act IV: small hanging illustrated cards, rather than another menu. */
+.theatre-trial{width:15.2%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45cqh;padding:.8cqh .53cqw;background:#eac79b;border:.2cqw solid #97623c;border-radius:.85cqw .61cqw .9cqw .62cqw;box-shadow:inset 0 0 0 .24cqw #f8e2ba}
+.theatre-trial img{width:100%;height:63%;object-fit:contain;min-height:0;flex:1}
+.theatre-trial .trial-label{width:100%;color:#57342c;text-align:center;font:700 1.43cqw/1.02 Stage Baloo,sans-serif;flex:none}
+.theatre-trial .trial-label small{display:block;font:400 1.13cqw/1.12 Stage Jua,sans-serif;color:#75503b;margin-top:.5cqh}
+.theatre-trial[data-actor="trial0"]{background:#d7d9b5;border-color:#778b62}
+.theatre-trial[data-actor="trial1"]{background:#f0c398;border-color:#b86243}
+.theatre-trial[data-actor="trial2"]{background:#f0d59b;border-color:#98623f}
+.theatre-trial[data-actor="trial3"]{background:#dfc9e9;border-color:#8b70a1}
+
+.theatre-volcano-drop{inset:17% 5.8% 19.2%}
+.theatre-volcano-drop img{object-position:center 32%}

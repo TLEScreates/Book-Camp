@@ -47,6 +47,13 @@ test('actual theatre controller: chosen puppets, pause, replay, skip, automatic 
  advance(63);assert(cavernSet.children.filter(n=>n.className==='theatre-echo'&&!n.hidden).length>0);
  controls[0].events.click();const echoTime=game.elapsed;advance(20);assert.equal(game.elapsed,echoTime);controls[0].events.click();advance(75);assert(game.completed);assert.equal(endings.length,0);controls[1].events.click();assert.equal(game.elapsed,0);controls[4].events.click();assert.deepEqual(endings,[{skipped:true}]);
  ({game,endings,controls}=await launch(10,false,'cavern',null));advance(156);assert.deepEqual(endings,[{skipped:false}]);
+ ({game,endings,controls}=await launch(10,true,'volcano','golem'));advance(20);
+ const volcanoSet=find(document.body.children[0],'theatre-set');
+ assert(volcanoSet.children.find(n=>n.dataset.actor==='monster').firstChild.src.endsWith('enemy-golem.webp'));
+ advance(145);assert.equal(volcanoSet.children.filter(n=>n.dataset.actor?.startsWith('trial')&&!n.hidden).length,4);
+ controls[0].events.click();const volcanoTime=game.elapsed;advance(20);assert.equal(game.elapsed,volcanoTime);controls[0].events.click();
+ advance(38);assert(game.completed);assert.equal(endings.length,0);controls[1].events.click();assert.equal(game.elapsed,0);controls[4].events.click();assert.deepEqual(endings,[{skipped:true}]);
+ ({game,endings,controls}=await launch(4,false,'volcano',null));assert(!find(document.body.children[0],'theatre-set').children.some(n=>n.dataset.actor==='monster'));advance(196);assert.deepEqual(endings,[{skipped:false}]);
 
 });
 
@@ -102,7 +109,7 @@ test('cavern act: actual forest victory, bilingual echoes, applause, bats, falli
  const app=fs.readFileSync(path.join(__dirname,'../exploration.js'),'utf8');
  assert.match(app,/n===2\?'castle':n===3\?'cavern'/);
  assert.match(app,/forestVictoryMonster\(s\)/);
- assert.match(app,/\{castle:2,cavern:3\}/);
+ assert.match(app,/\{castle:2,cavern:3,volcano:4\}/);
  assert.match(app,/lab=cavern-theatre/);
 });
 
@@ -120,5 +127,33 @@ test('live floor handover code stores the destination and actual monster before 
  ctx.nextFloor();assert.equal(s.floorNumber,2);assert.equal(s.hp,71);assert.deepEqual(shows[0],[false,'castle','ghost']);assert.equal(saves[0].run.floorTheatre.status,'pending');assert.equal(saves[0].floorNumber,2);
  r.results.push({kind:'combat',id:'spider',floor:2,status:'win'});s.exitBoss='spider';
  ctx.nextFloor();assert.equal(s.floorNumber,3);assert.equal(s.hp,71);assert.deepEqual(shows[1],[false,'cavern','spider']);assert.equal(saves[1].run.floorTheatre.act,'cavern');assert.equal(saves[1].floorNumber,3);
- ctx.nextFloor();assert.equal(s.floorNumber,4);assert.equal(shows.length,2);assert.equal(mounts,1);
+ r.results.push({kind:'combat',id:'golem',floor:3,status:'win'});s.exitBoss='golem';
+ ctx.nextFloor();assert.equal(s.floorNumber,4);assert.equal(s.hp,71);assert.deepEqual(shows[2],[false,'volcano','golem']);assert.equal(saves[2].run.floorTheatre.act,'volcano');assert.equal(saves[2].run.floorTheatre.status,'pending');assert.equal(saves[2].floorNumber,4);assert.equal(mounts,0);
+});
+
+test('volcano act: 48-second bilingual entrance, actual cavern victory, cage, lightning, four trials in order',()=>{
+ const result=(id,floor,status='win')=>({kind:'combat',floor,id,status});
+ const s={floorNumber:3,exitBoss:'sorcerer',run:{results:[result('ghost',2),result('golem',3),result('sorcerer',3)]}};
+ assert.equal(T.volcanoVictoryMonster(s),'sorcerer');
+ s.run.results[2].status='skipped';assert.equal(T.volcanoVictoryMonster(s),'golem');
+ s.run.results[1].status='skipped';assert.equal(T.volcanoVictoryMonster(s),null);
+ assert.equal(T.VOLCANO_DURATION,48);
+ assert.deepEqual(T.VOLCANO_TRIALS.map(a=>a[0]),['Windy Bridge','Burning Gate','Lava Stones','Trial of Memories']);
+ assert(T.VOLCANO_CUES.every((c,i)=>c.en.length&&/[가-힣]/.test(c.ko)&&c.start<c.end&&(!i||c.start>=T.VOLCANO_CUES[i-1].end)&&c.end<=48));
+ for(const monster of [...T.MOB_IDS,null]){
+  const scene=T.volcanoScene(monster);assert.equal(scene.actors.some(a=>a[0]==='monster'),!!monster);
+  for(const [id,src] of scene.actors)assert(fs.existsSync(path.join(__dirname,'..',src)),id);
+  for(const src of [scene.score,scene.startBackground,scene.background])assert(fs.existsSync(path.join(__dirname,'..',src)),src);
+  for(let t=0;t<=48;t+=.1){const st=scene.state(t);assert(st.curtain>=0&&st.curtain<=1);assert(st.forest>=0&&st.forest<=1);assert(Object.values(st.poses).every(p=>p.length===4&&p.every(Number.isFinite)));assert(Number.isFinite(st.shake));}
+  assert.equal(scene.state(0).curtain,0);assert.equal(scene.state(48).curtain,0);
+  assert.equal(scene.state(8).forest,0);assert.equal(scene.state(14).forest,1);
+  assert(scene.state(15.5).poses.lightning[1]>0);assert(scene.state(20).poses.lightning[1]<-25);
+  assert(scene.state(20).poses.scared[1]>50&&scene.state(20).poses.dragon[1]>50);
+  assert(scene.state(27).poses.fire1[1]>0);assert(scene.state(33).poses.dragon[1]<-25);
+  for(let i=0;i<4;i++){assert(scene.state(35).poses['trial'+i][1]<-25);assert.equal(scene.state(42).poses['trial'+i][1],75)}
+ }
+ const app=fs.readFileSync(path.join(__dirname,'../exploration.js'),'utf8');
+ assert.match(app,/n===4\?'volcano'/);assert.match(app,/volcanoVictoryMonster\(s\)/);assert.match(app,/lab=volcano-theatre/);
+ assert.match(app,/\{castle:2,cavern:3,volcano:4\}/);
+ assert.match(fs.readFileSync(path.join(__dirname,'../dm-hub.html'),'utf8'),/lab=volcano-theatre/);
 });
