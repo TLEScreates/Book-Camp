@@ -153,7 +153,7 @@ function visitObject(s,type){
  if(objectAt(s,s.room)!==type)return false;
  if(type==='key'){s.keys.push(floor(s).lock);return true;}
  if(type==='note')s.notes.push({floor:s.floorNumber,room:s.room});
- else if(type==='campfire')s.hp=Math.min(100,s.hp+(s.config.campfires==='generous'?50:30));
+ else if(type==='campfire')s.hp=Math.min(100,s.hp+({generous:100,standard:50,limited:25,none:0}[s.config.campfires]??50));
  else return false;
  complete(s,s.room);return true;
 }

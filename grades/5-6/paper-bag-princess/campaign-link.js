@@ -1,0 +1,63 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CampaignLink=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const KEY='bookcamp-exploration-campaign-2-save',VERSION='20261231-15',levels=['easy','medium','hard'];
+const token=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const hp=n=>Number(n)>0?Math.max(1,Math.min(100,Math.round(Number(n)))):0;
+function ensure(s){
+ s.run??={id:token(),status:s.finished?'ended':'active',difficulty:s.config.difficulty||'medium',streak:0,strong:0,pending:null,handover:false,results:[],skips:0};
+ for(let p=1;p<=s.config.players;p++){s.activityStats??={};const v=s.activityStats[p]??={stars:0,done:0,best:null,walk:0};for(const k of ['combatStars','activityStars','damage','prevented','healed','combatMoves','activities'])v[k]??=0;}
+ return s.run;
+}
+function load(storage){try{return JSON.parse(storage.getItem(KEY));}catch{return null;}}
+function store(storage,s){try{storage.setItem(KEY,JSON.stringify(s));return true;}catch{return false;}}
+function adapt(s,stars,defeat=false){const r=ensure(s);if(s.config.adaptive===false)return;
+ r.streak=defeat?2:stars<=2?r.streak+1:0;r.strong=stars>=4&&!defeat?r.strong+1:0;
+ if(r.streak>=2){r.difficulty=levels[Math.max(0,levels.indexOf(r.difficulty)-1)];r.streak=0;r.strong=0;}
+}
+function newFloor(s){const r=ensure(s);if(r.strong>=3&&s.config.adaptive!==false)r.difficulty=levels[Math.min(levels.indexOf(s.config.difficulty),levels.indexOf(r.difficulty)+1)];r.strong=0;r.streak=0;}
+function difficulty(s,v){if(!levels.includes(v))return;const r=ensure(s);s.config.difficulty=v;r.difficulty=v;r.streak=0;r.strong=0;}
+function pending(s,kind,more={}){const r=ensure(s);return r.pending??(r.pending={kind,token:token(),floor:s.floorNumber,room:s.room,startHP:s.hp,...more,result:null});}
+function match(s,C,rng=Math.random){const r=ensure(s),p=r.pending;if(!p||p.kind!=='combat'||p.result||r.status!=='active')throw Error('No active encounter');
+ const config={...s.config,difficulty:r.difficulty,encounter:p.monster};const m=C.start(config,s.heroes.map(h=>h.id),p.monster,rng);
+ m.heroes=s.heroes.map(h=>({...h}));m.partyHP=hp(p.startHP);
+ const scale=(p.boss&&p.monster!=='dragon'?1.2:1)*({short:.9,normal:1,long:1.15}[s.config.length]||1);
+ m.enemyMax=Math.max(24,Math.ceil(m.enemyMax*scale),Math.ceil(C.damageBudget(C.byMonster[p.monster],m.heroes)*1.04));if(p.weakness)m.enemyMax=Math.max(1,Math.ceil(m.enemyMax*.8));m.enemyHP=m.enemyMax;m.campaign=true;if(r.miniDecks)m.miniDecks=JSON.parse(JSON.stringify(r.miniDecks));return m;
+}
+function battleResult(m,C,status){return {status,hp:hp(m.partyHP),stars:status==='win'?C.summary(m).stars:0,ratings:m.ratings||[],contributions:m.contributions||{},miniDecks:m.miniDecks||{},turns:m.totalTurns};}
+function submit(storage,id,t,result){const s=load(storage),r=s?.run;if(!r||r.id!==id||r.pending?.token!==t||r.pending.result||r.status!=='active')return false;r.pending.result=result;return store(storage,s);}
+function combatStats(s,res){for(const row of res.ratings||[]){if(!row.attempted&&!row.executed&&!row.failed)continue;const v=s.activityStats[row.owner];if(!v)continue;v.combatStars+=row.stars||0;v.stars+=row.stars||0;v.combatMoves++;const t=row.trial;if(t?.complete)v.done++;if(row.stars===5&&Number.isFinite(t?.elapsed))v.best=Math.min(v.best??Infinity,t.elapsed/1000);}
+ for(const [p,c] of Object.entries(res.contributions||{})){const v=s.activityStats[p];if(v)for(const k of ['damage','prevented','healed'])v[k]+=Math.round((c[k]||0)*10)/10;}}
+function settle(s,E,D,choice='accept'){
+ const r=ensure(s),p=r.pending,res=p?.result;if(!p||!res||p.floor!==s.floorNumber||p.room!==s.room)return false;
+ const failed=res.status==='loss';if(failed&&choice==='accept')return false;
+ if(choice==='retry'){s.hp=p.startHP;p.token=token();p.result=null;p.adjusted=false;return true;}
+ const skip=choice==='continue'||res.status==='skip',end=choice==='end';
+ s.hp=end?hp(res.hp):choice==='continue'||res.status==='skip'&&hp(res.hp)===0?50:hp(res.hp);
+ if(p.kind==='combat'){
+  combatStats(s,res);if(res.miniDecks)r.miniDecks=res.miniDecks;
+  if(!end){E.clearEncounter(s,p.room);if(res.status==='win'&&p.monster!=='dragon')s.hp=hp(s.hp+(p.boss?15:5)+(res.stars===5?5:0));}
+ }else {
+  if(!end)E.complete(s,p.room);
+  if(res.activity&&!res.skip){E.record(s,p.owners||[],p.mode);D.recordResult(s,D.byId[p.id],res.activity,false);}else D.recordResult(s,D.byId[p.id],null,true);
+ }
+ if(!failed&&!skip)adapt(s,res.stars);
+ r.results.push({kind:p.kind,id:p.monster||p.id,floor:p.floor,stars:res.stars||0,status:end?'ended':skip?'skipped':res.status});
+ if(skip)r.skips++;
+ r.pending=null;
+ if(end||p.monster==='dragon'){r.status=end||skip?'ended':'complete';s.finished=true;r.handover=false;}else r.handover=true;
+ return true;
+}
+function loss(s){const p=ensure(s).pending;if(p?.result?.status==='loss'&&!p.adjusted){adapt(s,0,true);p.adjusted=true;}}
+function rotate(s,E){const r=ensure(s);if(r.handover){r.handover=false;const h=s.heroes.find(h=>h.id===r.nextLeader);r.nextLeader=null;if(h){s.navigator=h.owner;s.navigatorHero=h.id;return s.heroes.filter(x=>x.owner===h.owner);}return E.nextNavigator(s);}return s.heroes.filter(h=>h.owner===s.navigator);}
+const clues={
+ zombie:['It walks slowly. It has green skin.','천천히 걸어요. 피부가 초록색이에요.'],
+ skeleton:['It has bones but no skin.','뼈가 있지만 피부가 없어요.'],
+ spider:['It has eight legs and makes webs.','다리가 여덟 개이고 거미줄을 만들어요.'],
+ troll:['It is very big and carries a club.','몸집이 크고 몽둥이를 들고 있어요.'],
+ ghost:['It can float and pass through walls.','공중에 떠서 벽을 통과해요.'],
+ golem:['Its body is made of stone.','몸이 돌로 되어 있어요.'],
+ sorcerer:['It uses dark magic.','어둠의 마법을 써요.']
+};
+function clue(s){return clues[s.exitBoss]||['The gate hides a portal to the next world.','문 뒤에 다음 세계로 가는 포털이 있어요.'];}
+return {KEY,VERSION,ensure,load,store,adapt,newFloor,difficulty,pending,match,battleResult,submit,settle,loss,rotate,clue,hp};
+});

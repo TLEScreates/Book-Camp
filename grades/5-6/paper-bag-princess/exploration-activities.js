@@ -81,7 +81,7 @@ function start(container,trial,onFinish){
  }
  function destroy(){ended=true;cancelAnimationFrame(raf);for(const x of drag.values())x.ghost?.remove();drag.clear();container.removeEventListener('pointerdown',down);container.removeEventListener('pointermove',move);container.removeEventListener('pointerup',up);container.removeEventListener('pointercancel',cancel);container.removeEventListener('click',click);try{root.speechSynthesis?.cancel()}catch{};}
  function finish(finished,skip=false){if(ended)return;const r=D.result(trial,states.map(l=>({owner:l.hero.owner,correct:l.correct,total:l.total,miss:l.miss,elapsed:l.elapsed||elapsed})),elapsed,finished);destroy();onFinish(r,skip);}
- renderAll();raf=requestAnimationFrame(tick);return {destroy,teacher,finish};
+ renderAll();raf=requestAnimationFrame(tick);return {destroy,teacher,finish,timed:!!trial.duration,extend(seconds){if(trial.duration)trial.duration+=seconds;}};
 }
 root.PaperActivity={start,picture};
 })(globalThis);

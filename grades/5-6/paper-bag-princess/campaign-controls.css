@@ -1,0 +1,55 @@
+/* Classroom controls. Keep the existing papercraft artwork and game geometry. */
+button,a.action-link,.tool,.home-link {touch-action:manipulation}
+button:focus-visible,a:focus-visible {outline:3px solid #f6cc67;outline-offset:2px}
+.toolbar button,.toolbar a,.modal-buttons button,.modal-actions button,.sg-footer button,.activity-footer button {min-height:44px}
+.campaign-combat {position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10000;background:#241e25;display:block}
+.sg-footer,.activity-footer {justify-content:flex-start!important}
+.sg-footer button,.activity-footer button,[data-act="challenge-skip"] {order:-2}
+.sg-footer>div,.activity-footer>div {flex:1;order:1}
+.sg-pause,.activity-pause {justify-content:flex-start!important;align-items:center!important;padding:clamp(12px,3vw,48px)!important}
+.sg-pause section,.activity-pause>div {max-height:92%;overflow:auto}
+.campaign-activity-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.campaign-activity-tools button {min-height:44px}
+#modal:has(.teacher-options) {justify-content:flex-start;align-items:center;padding-left:clamp(12px,2vw,36px)}
+#modal:has(.teacher-options) .modal-card {width:min(860px,94vw);max-height:95dvh;overflow:auto}
+#modal:has([data-act="recover-retry"]) {justify-content:flex-start;padding-left:2vw}
+#modal:has([data-act="recover-retry"]) .modal-card {max-width:680px}
+.modal:has([data-action="campaign-hp"]) {justify-content:flex-start;align-items:center;padding-left:2vw}
+.modal:has([data-action="campaign-hp"]) .dialog {width:min(760px,94vw);max-height:95dvh;overflow:auto}
+.leader-options {display:flex;flex-wrap:wrap;gap:5px}
+.leader-options button {flex:0 1 auto;min-width:64px;min-height:64px;font-size:14px;padding:5px}
+.leader-options button img {width:39px;height:47px;object-fit:contain;display:block;margin:auto;pointer-events:none}
+.teacher-options p {margin:8px 0!important}
+.teacher-options .row {justify-content:flex-start;gap:6px}
+.campaign-stats {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.campaign-stats>div {padding:8px;border:1px solid #987c53;border-radius:8px;background:#f6e5c6;text-align:center;color:#302218}
+.campaign-stats img {height:62px;width:42px;object-fit:contain;vertical-align:middle}
+.campaign-stats small {display:block;font-size:clamp(10px,1vw,14px)}
+.clue-sheet {padding:16px;background:#f8e8bf;color:#302316;border:2px solid #c39559;border-radius:9px;font-size:clamp(18px,2vw,28px);text-align:center}
+.clue-sheet small {display:block;font-size:.75em}
+.boss-choices {grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-block:12px}
+.boss-choices button {min-height:120px;background:#f5e5c4;color:#352518;border:2px solid #b49969;border-radius:6px;padding:8px}
+.boss-choices img {display:block;width:100%;height:clamp(90px,20vh,190px);object-fit:contain}
+.game[data-campaign][data-floor="2"] {--room:url('../../../assets/dragon-dungeon/explore/stage-games/forest-clearing-background.webp')}
+.game[data-campaign][data-floor="3"] {--room:url('../../../assets/dragon-dungeon/paper/cavern.webp?v=2')}
+.game[data-campaign][data-floor="4"] {--room:url('../../../assets/dragon-dungeon/paper/dragon.webp?v=2')}
+.game[data-campaign][data-floor="1"] {--room:url('../../../assets/dragon-dungeon/paper/crypt.webp?v=2')}
+@media(max-height:800px){.toolbar button,.toolbar a,.sg-footer button,.activity-footer button{min-height:40px}.teacher-options p{font-size:14px}.leader-options button img{height:34px}}
+/* Explicit alignment for grid-based overlays. */
+#modal[data-kind="teacher"],#modal[data-kind="defeat"],#modal[data-kind="dm"],.modal:has([data-action="campaign-hp"]),.sg-pause,.activity-pause {justify-items:start!important}
+#modal[data-kind="teacher"] .modal-card {width:min(860px,94vw)}
+#modal[data-kind="dm"] .modal-card {width:min(800px,94vw)}
+#modal[data-kind="teacher"] .modal-buttons,#modal[data-kind="defeat"] .modal-buttons {justify-content:flex-start}
+.modal-actions {justify-content:flex-start!important}
+#modal:has(.activity-select) .modal-buttons {justify-content:flex-start}
+#modal:has(.activity-select) [data-act="challenge-start"] {margin-left:auto}
+.setup-form {gap:clamp(4px,.7vh,10px);padding:clamp(9px,1.5vh,20px) clamp(14px,2vw,30px)}
+.setup-form .options button {min-height:43px;padding-block:4px}
+.setup-form .setting label {font-size:clamp(14px,1.2vw,21px)}
+/* Reserve the full screen for the child rather than relying on overflow behaviour. */
+#app:has(.campaign-combat)>.toolbar {display:none}
+#app:has(.campaign-combat) #screen {overflow:visible}
+.next-leader-label {display:block;margin-top:12px;color:#f6e5c6}
+.next-leader-label select {display:block;width:100%;min-height:44px;margin-top:4px;font-size:16px;padding:5px}
+.toolbar button,.toolbar a,.sg-footer button,.activity-footer button{min-height:44px}
+.setup>.setup-form {order:-1}

@@ -32,7 +32,7 @@ for(let n=1;n<=3;n++){
  if(s.exitBoss){assert(!E.canContinue(s));assert(E.encounterAt(s,'gate').boss);assert(E.clearEncounter(s,'gate'));}assert(E.canContinue(s));assert(E.enterFloor(s,n+1));
 }
 assert.equal(s.floorNumber,4);assert.deepEqual(s.keys,['blue','green','purple']);assert.equal(s.hp,64);assert.equal(s.notes.length,3);assert.equal(s.exitBoss,'dragon');assert(!E.canPortal(s));
-E.travel(s,'camp');assert(E.visitObject(s,'campfire'));assert.equal(s.hp,94);assert(!E.visitObject(s,'campfire'));E.travel(s,'gate');assert.equal(E.encounterAt(s,'gate').monster,'dragon');E.clearEncounter(s,'gate');assert(!E.canContinue(s));
+E.travel(s,'camp');assert(E.visitObject(s,'campfire'));assert.equal(s.hp,100);assert(!E.visitObject(s,'campfire'));E.travel(s,'gate');assert.equal(E.encounterAt(s,'gate').monster,'dragon');E.clearEncounter(s,'gate');assert(!E.canContinue(s));
 const live=E.newState(config,heroes);E.enterFloor(live,3,{regular:['zombie','ghost'],boss:'sorcerer'});E.travel(live,'mob1');E.clearEncounter(live,'mob1');E.travel(live,'mob2');E.clearEncounter(live,'mob2');E.visitObject(live,'key');E.travel(live,'letter1');E.visitObject(live,'note');live.hp=31;E.completeMap(live);
 const old=JSON.stringify({room:live.room,visited:live.visited,keys:live.keys,notes:live.notes,hp:live.hp,used:live.used});
 E.replaceLayout(live,['spider','ghost'],'troll');assert.equal(E.encounterAt(live,'mob1').monster,'spider');assert(!E.encounterAt(live,'mob2'));assert.equal(E.territoryFor(live,'mob1').monster,'spider');assert.equal(E.territoryFor(live,'mob2').monster,'ghost');assert.equal(E.territoryFor(live,'gate').monster,'troll');

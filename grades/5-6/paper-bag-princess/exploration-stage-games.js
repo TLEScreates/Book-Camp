@@ -332,7 +332,7 @@ function start(container,trial,onFinish,playEffect=()=>{}){
  }
  function destroy(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);observer?.disconnect();root.removeEventListener('resize',resize);clearPointers();canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',release);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('lostpointercapture',cancel);container.removeEventListener('click',click);}
  canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('lostpointercapture',cancel);container.addEventListener('click',click);
- resize();return {destroy,teacher,finish};
+ resize();return {destroy,teacher,finish,timed:!!s.duration,extend(seconds){if(s.duration)s.duration+=seconds;}};
 }
 return {has,create,action,tick,result,supportReady,start,TYPES};
 });

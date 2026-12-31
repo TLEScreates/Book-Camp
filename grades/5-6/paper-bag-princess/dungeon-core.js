@@ -194,15 +194,17 @@ function resolve(m,scores={}){
  if(m.phase!=='ready')return null;
  const slots=current(m),fits=Object.fromEntries(current(m).filter(s=>s.hero).map(s=>[s.hero.id,roleFit(m,s.hero,s)])),events=[],before={party:m.partyHP,enemy:m.enemyHP,shield:m.shield};
  const boss=m.enemyId==='dragon',previousStage=stage(m);
+ const credit=(owner,key,value)=>{if(!owner||value<=0)return;const v=(m.contributions??={})[owner]??=((m.contributions)[owner]={damage:0,prevented:0,healed:0});v[key]=round(v[key]+value);};
+ const shieldSources=m.shieldSources??=[];
  const add=(kind,amount,hero,slot,extra={})=>events.push({kind,amount:round(amount||0),hero:hero?.id||null,owner:hero?.owner||null,slot:slot?.id||null,...extra,party:m.partyHP,enemy:m.enemyHP,shield:m.shield});
  const hitEnemy=(n,h,s,kind='damage')=>{
   if(m.mortal)return 0;
   const old=m.enemyHP;m.enemyHP=clamp(round(m.enemyHP-n),0,m.enemyMax);
   if(boss&&(m.roundActed||[]).length<m.heroes.length&&m.enemyHP<=0){m.enemyHP=1;m.mortal=true;}
-  add(kind,old-m.enemyHP,h,s);return old-m.enemyHP;
+  add(kind,old-m.enemyHP,h,s);credit(h?.owner||(kind==='poison-tick'?m.poisonOwner:null),'damage',old-m.enemyHP);return old-m.enemyHP;
  };
  const hurtParty=(n,s,block=0,h=null,kind='enemy-hit')=>{
-  n=Math.max(0,round(n-block));const absorbed=Math.min(n,m.shield);m.shield=round(m.shield-absorbed);if(absorbed)add('shield-hit',absorbed,h,s);
+  n=Math.max(0,round(n-block));const absorbed=Math.min(n,m.shield);m.shield=round(m.shield-absorbed);if(absorbed){add('shield-hit',absorbed,h,s);let left=absorbed;while(left>0&&shieldSources.length){const src=shieldSources[0],n=Math.min(src.amount,left);credit(src.owner,'prevented',n);src.amount=round(src.amount-n);left=round(left-n);if(src.amount<=0)shieldSources.shift();}}
   const old=m.partyHP;m.partyHP=clamp(round(m.partyHP-(n-absorbed)),0,100);add(kind,old-m.partyHP,h,s,{action:s?.type||'poison'});return old-m.partyHP;
  };
  let boost=1;
@@ -213,17 +215,17 @@ function resolve(m,scores={}){
    const h=s.hero,c=h?byClass[h.id]:null,score=h?trialScore(scores[h.id]):0,quality=h?performance(scores[h.id]):null,f=quality?.factor||0;
    if(h){if(!m.acted.includes(h.id))m.acted.push(h.id);if(!m.roundActed)m.roundActed=[];if(!m.roundActed.includes(h.id))m.roundActed.push(h.id);m.allActed=m.acted.length===m.heroes.length;updateAdaptive(m,h,score);add('hero',0,h,s,{quality:quality.name,score,ability:c.ability,failed:quality.stars===0});}
    // Successful defensive abilities are resolved before that enemy action.
-   if(f>0&&c?.role==='shield'){const old=m.shield;m.shield=clamp(round(m.shield+18*f),0,35);add('shield',m.shield-old,h,s);}
-   if(f>0&&c?.role==='weaken'){m.weaken={factor:.45*f,left:3};add('weaken',Math.round(45*f),h,s);}
+   if(f>0&&c?.role==='shield'){const old=m.shield;m.shield=clamp(round(m.shield+18*f),0,35);add('shield',m.shield-old,h,s);if(m.shield>old)shieldSources.push({owner:h.owner,amount:m.shield-old});}
+   if(f>0&&c?.role==='weaken'){m.weaken={factor:.45*f,left:3,owner:h.owner};add('weaken',Math.round(45*f),h,s);}
    let cancel=c?.role==='interrupt'&&!['weak','rest','armour','dodge'].includes(s.type)?f:0;
    if(cancel)add('interrupt',Math.round(cancel*100),h,s);
    if(isAttack(s.type)){
      let power=s.power;
      if(m.charge){power*=1+m.charge;m.charge=0;}
      if(m.enrage.left){power*=1+m.enrage.factor;if(!--m.enrage.left)m.enrage.factor=0;}
-     if(m.weaken.left){power*=1-m.weaken.factor;if(!--m.weaken.left)m.weaken.factor=0;}
-     power=round(power*(1-cancel));const block=c?.role==='defend'?power*f:0;
-     if(block)add('block',block,h,s);
+     if(m.weaken.left){credit(m.weaken.owner,'prevented',power*m.weaken.factor);power*=1-m.weaken.factor;if(!--m.weaken.left)m.weaken.factor=0;}
+     credit(h?.owner,'prevented',power*cancel);power=round(power*(1-cancel));const block=c?.role==='defend'?power*f:0;
+     if(block){add('block',block,h,s);credit(h?.owner,'prevented',block);}
      // Rogue's cancellation or Knight's full block prevents poison; shield absorbs damage but not poison.
      if(!m.mortal&&m.partyHP>0){const damage=hurtParty(power,s,block,h);
       if(s.type==='poison'&&power-block>.5&&cancel<1){m.partyPoison={amount:Math.max(1,round(3*(1-cancel))),left:2};add('poisoned',m.partyPoison.amount,h,s);}
@@ -234,13 +236,13 @@ function resolve(m,scores={}){
    else if(!isAttack(s.type)){add('window',0,h,s,{action:s.type});}
    // Offensive and restorative effects happen after the action in their slot.
    if(f>0&&c?.role==='heal'){
-    const old=m.partyHP;m.partyHP=clamp(round(m.partyHP+18*f),0,100);add('heal',m.partyHP-old,h,s);
+    const old=m.partyHP;m.partyHP=clamp(round(m.partyHP+18*f),0,100);add('heal',m.partyHP-old,h,s);credit(h.owner,'healed',m.partyHP-old);
     if(m.partyPoison.left){if(f>=.75)m.partyPoison={amount:0,left:0};else m.partyPoison.left=Math.max(0,m.partyPoison.left-1);add('cure',0,h,s);}
    }
    if(f>0&&c?.role==='damage'&&!m.mortal){
     const multiplier=s.type==='weak'?1.35:s.type==='armour'&&h.id!=='wizard'?.48:s.type==='dodge'&&!['wizard','archer','alchemist'].includes(h.id)?.40:1;
     const amount=c.power*f*multiplier*boost*(boss?1+(m.bardBoost||0):1);if(boss)m.bardBoost=0;
-    if(h.id==='alchemist'){const tick=round(amount/3);m.enemyPoison={amount:round(m.enemyPoison.amount+tick),left:Math.max(m.enemyPoison.left,3)};add('enemy-poison',tick,h,s);}
+    if(h.id==='alchemist'){const tick=round(amount/3);m.poisonOwner=h.owner;m.enemyPoison={amount:round(m.enemyPoison.amount+tick),left:Math.max(m.enemyPoison.left,3)};add('enemy-poison',tick,h,s);}
     else hitEnemy(amount,h,s,h.id==='wizard'?'magic':h.id==='archer'?'arrow':'damage');
    }
    // An otherwise lethal enemy action is allowed to be rescued by a Cleric in that slot.
@@ -259,7 +261,7 @@ function resolve(m,scores={}){
  for(const s of slots.filter(x=>x.hero)){
   const h=s.hero,score=trialScore(scores[h.id]),q=performance(scores[h.id]),attempted=events.some(e=>e.kind==='hero'&&e.hero===h.id),failed=attempted&&q.stars===0,executed=attempted&&!failed;
   const fit=fits[h.id];
-  (m.ratings||(m.ratings=[])).push({round:m.round,turn:m.turn,hero:h.id,owner:h.owner,score,stars:q.stars,trial:typeof scores[h.id]==='object'?{...scores[h.id]}:null,fit,value:q.stars===0?0:.7*score+.2*fit+.1*(q.stars/5),executed,failed,outcomes:events.filter(e=>e.hero===h.id&&!['hero','window','enemy-hit','shield-hit','enemy-heal','charge','enrage','poisoned'].includes(e.kind)).map(e=>({kind:e.kind,amount:e.amount}))});
+  (m.ratings||(m.ratings=[])).push({round:m.round,turn:m.turn,hero:h.id,owner:h.owner,score,stars:q.stars,trial:typeof scores[h.id]==='object'?{...scores[h.id]}:null,fit,attempted,value:!attempted||q.stars===0?0:.7*score+.2*fit+.1*(q.stars/5),executed,failed,outcomes:events.filter(e=>e.hero===h.id&&!['hero','window','enemy-hit','shield-hit','enemy-heal','charge','enrage','poisoned'].includes(e.kind)).map(e=>({kind:e.kind,amount:e.amount}))});
  }
  if(boss&&stage(m)>previousStage&&m.enemyHP>0)add('phase',stage(m)+1,null,null);
  m.phase='result';m.last={events,before,final,turn:m.turn,round:m.round};
@@ -296,7 +298,7 @@ const REWARDS={
 };
 function rewardFor(id){const [name,ko,icon,desc,descKo]=REWARDS[id];return {id,name,ko,icon,desc,descKo};}
 function summary(m){
- const a=m.ratings||[],players=Array.from({length:m.config.players},(_,i)=>{const rows=a.filter(x=>x.owner===i+1);return {owner:i+1,count:rows.length,score:rows.length?sum(rows.map(r=>r.value))/rows.length:0,stars:rows.length?sum(rows.map(r=>r.stars))/rows.length:0,heroes:m.heroes.filter(h=>h.owner===i+1).map(h=>h.id)};});
+ const a=(m.ratings||[]).filter(x=>x.attempted!==false),players=Array.from({length:m.config.players},(_,i)=>{const rows=a.filter(x=>x.owner===i+1);return {owner:i+1,count:rows.length,score:rows.length?sum(rows.map(r=>r.value))/rows.length:0,stars:rows.length?sum(rows.map(r=>r.stars))/rows.length:0,heroes:m.heroes.filter(h=>h.owner===i+1).map(h=>h.id)};});
  const played=players.filter(p=>p.count),mean=played.length?sum(played.map(p=>p.score))/played.length:0,best=Math.max(0,...played.map(p=>p.score));
  const fastRounds=m.fastRounds||fastRoundLimit(byMonster[m.enemyId],m.config.difficulty),fast=m.fastTurns||m.slots.length*fastRounds;const rating=m.phase!=='win'?0:m.partyHP===100&&m.round<=fastRounds?5:m.partyHP>=80&&m.round<=fastRounds+1?4:m.partyHP>=60&&m.round<=fastRounds+2?3:m.partyHP>=30&&m.round<=fastRounds+3?2:1;
  return {players,mean,stars:rating,fastTurns:fast,fastRounds,mvp:played.filter(p=>p.score>0&&best-p.score<.015).map(p=>p.owner)};
