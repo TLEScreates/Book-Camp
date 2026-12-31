@@ -1,0 +1,46 @@
+/* Classroom screens: no page scrolling, no native touch callout.
+   Keep pointer and keyboard interaction working, including drag and multitouch. */
+html,body {
+  height:100%;
+  min-height:0 !important;
+  max-height:100%;
+  overflow:hidden !important;
+  overscroll-behavior:none;
+  -webkit-touch-callout:none;
+}
+*,*::before,*::after {
+  scrollbar-width:none !important;
+  -webkit-touch-callout:none;
+}
+*::-webkit-scrollbar { display:none !important; width:0; height:0; }
+/* The fitter applies zoom only when a panel actually needs more space.
+   Compensated dimensions keep its outside footprint and touch targets aligned. */
+[data-classroom-fit] {
+  box-sizing:border-box !important;
+  zoom:var(--classroom-fit-zoom) !important;
+  width:var(--classroom-fit-width) !important;
+  height:var(--classroom-fit-height) !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:none !important;
+  max-height:none !important;
+  flex-shrink:0 !important;
+}
+html body [data-classroom-fit][data-classroom-fit="complete"] { overflow:hidden !important; }
+/* Leave a small-space fallback for extreme browser zoom and old engines,
+   rather than rendering inaccessible buttons. No scrollbar track is shown. */
+[data-classroom-fit="fallback"] { overflow:auto !important; }
+@media (orientation:landscape) and (max-height:800px) {
+  .camp-grade-hub .site-shell { padding-bottom:clamp(45px,7vh,65px); }
+  .camp-grade-hub .story-art { height:clamp(85px,25vh,250px); }
+}
+
+/* Snowball Fight: keep the teacher's question control on the left. */
+.snow-round-line:has(#snow-footer [data-act="question"]) #snow-footer {
+  order:-1;
+  margin-left:0;
+  margin-right:auto;
+  justify-content:flex-start;
+  text-align:left;
+}
+.snow-round-line:has(#snow-footer [data-act="question"]) .snow-footer-actions { order:-1; }

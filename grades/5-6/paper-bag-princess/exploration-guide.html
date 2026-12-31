@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en" data-book-hub="dragon"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to play | Dragon’s Dungeon</title><script src="../../../hub-theme.js?v=20261227-1"></script><link rel="stylesheet" href="dragon-hub.css?v=20261231-16"></head>
+<html lang="en" data-book-hub="dragon"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to play | Dragon’s Dungeon</title><script src="../../../hub-theme.js?v=20261227-1"></script><link rel="stylesheet" href="dragon-hub.css?v=20261231-16"><link rel="stylesheet" href="../../../classroom-kiosk.css?v=20261231-17">
+<script src="../../../classroom-kiosk.js?v=20261231-17" defer></script>
+</head>
 <body class="dragon-guide-body"><main class="hub guide-hub">
 <header><button data-fullscreen class="hub-fullscreen">Full screen · 전체 화면</button><a class="brand" href="index.html">Dragon’s Dungeon · 드래곤의 던전</a><nav><a href="index.html">Book hub · 책 메뉴</a></nav></header>
 <nav class="guide-tabs" aria-label="Tutorial steps"><button data-step="0">How to play<small>게임 방법</small></button><button data-step="1">Movement<small>이동</small></button><button data-step="2">Hazards<small>위험</small></button><button data-step="3">Puzzles<small>퍼즐</small></button><button data-step="4">Combat<small>전투</small></button></nav>
@@ -34,3 +36,4 @@
 <button class="theme-toggle" data-hub-theme-toggle type="button">Dark mode</button><script src="../../../site.js"></script><script>
 (()=>{const slides=[...document.querySelectorAll('.guide-slide')],tabs=[...document.querySelectorAll('[data-step]')],prev=document.querySelector('#guide-prev'),next=document.querySelector('#guide-next'),play=document.querySelector('#guide-play');let step=Math.min(4,Math.max(0,(Number(new URLSearchParams(location.search).get('step'))||1)-1));function show(n){step=Math.max(0,Math.min(4,n));slides.forEach((el,i)=>el.hidden=i!==step);tabs.forEach((b,i)=>b.setAttribute('aria-current',i===step?'step':'false'));prev.disabled=step===0;next.hidden=step===4;play.hidden=step!==4;document.querySelector('#guide-progress').textContent=(step+1)+' / 5';}tabs.forEach(b=>b.addEventListener('click',()=>show(+b.dataset.step)));prev.addEventListener('click',()=>show(step-1));next.addEventListener('click',()=>show(step+1));show(step);})();
 </script></body></html>
+
