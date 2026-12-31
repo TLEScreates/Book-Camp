@@ -70,10 +70,10 @@ function select(){if(!test&&typeof TheatreIntro!=='undefined')TheatreIntro.prelo
 function firstRoomHandover(){mount();showModal(bi(F().name,F().ko),'<div class="handover">'+pic(s.navigatorHero)+'<p>'+bi('Player 1 — lead the party. Explore every room before the sealed chamber to unlock the return portal.','1번 학생, 파티를 이끌어요. 봉인된 방 전까지 탐험하면 귀환 포털이 열려요.')+'</p></div>',btn('Ready →','준비 완료','ready','primary'),'handover');}
 function storyIntro(preview=false,act='intro',monster=null){
  const after=()=>{introSession=null;const app=$('#app');if(app)app.inert=false;
-  if(preview){location.href='dm-hub.html?v=20261231-19';return;}
+  if(preview){location.href='dm-hub.html?v=20261231-20';return;}
   const r=L.ensure(s);
-  if(act==='castle'){
-   r.floorTheatre={act:'castle',monster,status:'done'};save();mount();
+  if(act!=='intro'){
+   r.floorTheatre={act,monster,status:'done'};save();mount();
    toast('Floor '+s.floorNumber+' — '+F().name+' / '+F().ko);return;
   }
   L.ensure(s).storyIntro='done';save();firstRoomHandover();};
@@ -132,14 +132,14 @@ function move(action){if(view!=='explore'||actionBusy())return;const turn=action
 function door(){if(actionBusy())return;const m=E.moveInfo(s);if(m.type!=='locked')return;if(!m.canOpen){toast('Find the '+keyInfo().name.toLowerCase()+' key first. / '+keyInfo().ko+' 열쇠를 먼저 찾아요.');return;}if(E.unlock(s,m.lock)){transitioning=true;effect('door');updateHUD();save();toast('Door unlocked! / 문이 열렸어요!');setTimeout(()=>{transitioning=false;updateHUD();},650);}}
 function nextFloor(){
  if(s.floorNumber>=4){if(test)finish();else endAdventure();return;}
- const n=s.floorNumber+1,castleAct=!test&&n===2&&typeof TheatreIntro!=='undefined';
- const monster=castleAct?TheatreIntro.castleVictoryMonster(s):null;
+ const n=s.floorNumber+1,act=!test&&typeof TheatreIntro!=='undefined'?(n===2?'castle':n===3?'cavern':null):null;
+ const monster=act==='castle'?TheatreIntro.castleVictoryMonster(s):act==='cavern'?TheatreIntro.forestVictoryMonster(s):null;
  if(!test){L.newFloor(s);L.ensure(s).pending=null;}
  E.enterFloor(s,n,test&&testLayouts[n]?testLayouts[n]:s.campaign[n-1]);mapRevealed=false;layoutDraft=null;
- if(castleAct){
-  L.ensure(s).floorTheatre={act:'castle',monster,status:'pending'};
-  // Store the already-entered forest, so refreshing cannot enter/award it twice.
-  save();storyIntro(false,'castle',monster);return;
+ if(act){
+  L.ensure(s).floorTheatre={act,monster,status:'pending'};
+  // Store the already-entered next floor. Reloading cannot award or enter it twice.
+  save();storyIntro(false,act,monster);return;
  }
  mount();toast('Floor '+s.floorNumber+' — '+F().name+' / '+F().ko);
 }
@@ -211,7 +211,7 @@ function launchLab(id){
  if(!test||!D.byId[id])return;const d=D.byId[id],preferred=[...d.best,...C.CLASSES.map(h=>h.id)].filter((v,i,a)=>a.indexOf(v)===i);
  const party=labPlayers<=3?Math.min(6,labPlayers*2):labPlayers;cfg={...cfg,players:labPlayers,party,difficulty:labDifficulty};s=E.newState(cfg,C.heroesFrom(preferred.slice(0,party),labPlayers));E.enterFloor(s,d.floor);D.ensure(s);D.demo(s);s.activityPlan[d.floor+':'+d.room]=d.id;mount();jump(d.room,faceInto(d.room),false);beginActivity(d,true);
 }
-function dmHub(){if(activitySession){activitySession.teacher();return;}showModal(bi('DM Hub','던전 테스트'),'<p>'+bi('Testing opens separately. Your exploration stays paused.','테스트는 별도 창에서 열려요. 현재 탐험은 일시 정지돼요.')+'</p><div class="dm-grid"><a target="_blank" rel="noopener" href="combat.html?practice=1&from=dm">'+bi('Combat testing','전투 테스트')+'</a><a target="_blank" rel="noopener" href="combat.html?practice=1&lab=monsters&from=dm">'+bi('Monster information','몬스터 정보')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-19&amp;test=1">'+bi('Exploration testing','탐험 테스트')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-19&amp;test=1&lab=puzzles">'+bi('Puzzle testing','퍼즐 테스트')+'</a><a target="_blank" rel="noopener" href="combat.html?practice=1&lab=minis&from=dm">'+bi('Combat mini-games','전투 미니 게임')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-19&amp;test=1&amp;lab=intro">'+bi('Intro theatre','인트로 극장')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-19&amp;test=1&amp;lab=castle-theatre">'+bi('Castle → Forest','성 → 숲')+'</a>'+(s&&view==='explore'?btn('Campaign controls','캠페인 설정','teacher'):'')+'</div>',btn('Resume','계속','close','primary'),'dm');}
+function dmHub(){if(activitySession){activitySession.teacher();return;}showModal(bi('DM Hub','던전 테스트'),'<p>'+bi('Testing opens separately. Your exploration stays paused.','테스트는 별도 창에서 열려요. 현재 탐험은 일시 정지돼요.')+'</p><div class="dm-grid"><a target="_blank" rel="noopener" href="combat.html?practice=1&from=dm">'+bi('Combat testing','전투 테스트')+'</a><a target="_blank" rel="noopener" href="combat.html?practice=1&lab=monsters&from=dm">'+bi('Monster information','몬스터 정보')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-20&amp;test=1">'+bi('Exploration testing','탐험 테스트')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-20&amp;test=1&lab=puzzles">'+bi('Puzzle testing','퍼즐 테스트')+'</a><a target="_blank" rel="noopener" href="combat.html?practice=1&lab=minis&from=dm">'+bi('Combat mini-games','전투 미니 게임')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-20&amp;test=1&amp;lab=intro">'+bi('Intro theatre','인트로 극장')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-20&amp;test=1&amp;lab=castle-theatre">'+bi('Castle → Forest','성 → 숲')+'</a><a target="_blank" rel="noopener" href="exploration.html?v=20261231-20&amp;test=1&amp;lab=cavern-theatre">'+bi('Forest → Caverns','숲 → 동굴')+'</a>'+(s&&view==='explore'?btn('Campaign controls','캠페인 설정','teacher'):'')+'</div>',btn('Resume','계속','close','primary'),'dm');}
 let teacherBack=null;function teacher(){if(activeModal!=='teacher')teacherBack=activeModal?{kind:activeModal,html:modal.innerHTML}:null;if(activitySession){activitySession.teacher();return;}if(view!=='explore'){dmHub();return;}showModal(bi('Teacher controls','선생님 설정'),'<p>'+bi('The game is paused.','게임이 일시 정지되었어요.')+'</p><div class="dm-grid">'+btn('Skip current activity','현재 활동 건너뛰기','skip-current')+btn('Restore party HP','파티 체력 회복','heal-party')+btn('Grant floor key','현재 층 열쇠 지급','grant-key')+btn('Reset participation','참여 순서 초기화','reset-rotation')+btn('Retry room activity','방 활동 다시 시도','retry-room')+btn('Skip to next floor','다음 층으로 건너뛰기','teacher-next')+btn('Save and exit','저장 후 종료','save-exit')+btn('DM Hub','테스트 메뉴','dm')+(!test?btn('End adventure','모험 종료','end-adventure'):'')+'</div>'+(!test?'<div class="teacher-options"><p>'+bi('Difficulty · '+L.ensure(s).difficulty,'난이도')+'</p><div class="row">'+['easy','medium','hard'].map(v=>btn(v,({easy:'쉬움',medium:'보통',hard:'어려움'})[v],'teacher-difficulty',s.run.difficulty===v?'primary':'secondary','data-value="'+v+'"')).join('')+'</div><p>'+bi('Change leader','리더 변경')+'</p><div class="row leader-options">'+s.heroes.map(h=>btn(pic(h.id)+'P'+h.owner,C.byClass[h.id].ko,'teacher-leader',h.id===s.navigatorHero?'primary':'secondary','data-id="'+h.id+'"')).join('')+'</div></div>':'')+'<p>'+bi('Party HP: '+s.hp+' · Set HP:','파티 체력 설정:')+' <input type="range" id="teacher-hp" min="1" max="100" value="'+s.hp+'" style="accent-color:#88482f;width:40%"></p>',btn('Resume','계속','teacher-resume','primary'),'teacher');}
 // Campaign handover: the parent keeps its fullscreen session while combat uses its own page.
 function prepareBattle(entry){
@@ -235,7 +235,7 @@ function resumeCampaign(){
  s=old;s.config.planSeconds=0;cfg={...old.config};
  for(const n of s.notes||[])if(!n.clues){const layout=s.campaign[n.floor-1],f=E.floor({floorNumber:n.floor,routeLength:s.routeLength});if(layout&&f)n.clues=L.noteClues({...s,floorNumber:n.floor,exitBoss:layout.boss,encounters:layout.regular.map((monster,i)=>({monster,room:f.spawns[i]}))},E,n.room);}
  const r=L.ensure(s),p=r.pending;if(r.storyIntro==='pending'&&r.status==='active'&&!s.finished&&!p&&s.floorNumber===1){storyIntro();return;}
- if(r.floorTheatre?.act==='castle'&&r.floorTheatre.status==='pending'&&r.status==='active'&&!s.finished&&!p&&s.floorNumber===2){storyIntro(false,'castle',r.floorTheatre.monster);return;}mount();
+ if(r.floorTheatre?.status==='pending'&&r.status==='active'&&!s.finished&&!p&&({castle:2,cavern:3})[r.floorTheatre.act]===s.floorNumber){storyIntro(false,r.floorTheatre.act,r.floorTheatre.monster);return;}mount();
  if(s.finished||r.status!=='active'){showCampaignEnd();return;}
  if(p?.result){receiveResult();return;}
  if(p?.kind==='combat'){prepareBattle({monster:p.monster,boss:p.boss});return;}
@@ -375,5 +375,5 @@ function frame(ms){requestAnimationFrame(frame);if(view!=='explore'||!s)return;i
  renderTargets();
 
 }
-if(test){document.querySelector('.toolbar a').href='dm-hub.html';document.querySelector('.toolbar a').innerHTML=bi('‹ DM Hub','테스트 메뉴');if(['intro','castle-theatre'].includes(params.get('lab'))&&typeof TheatreIntro!=='undefined'){cfg.players=7;cfg.party=7;s=E.newState(cfg,C.heroesFrom(['barbarian','rogue','knight','wizard','cleric','archer','druid'],7));const castle=params.get('lab')==='castle-theatre';const requested=params.get('monster');storyIntro(true,castle?'castle':'intro',castle?(requested==='none'?null:TheatreIntro.MOB_IDS.includes(requested)?requested:'skeleton'):null);}else{cfg.players=4;cfg.party=4;s=E.newState(cfg,C.heroesFrom(['barbarian','rogue','knight','wizard'],4));mount();if(params.get('lab')==='puzzles')puzzleLab();}}else if(params.get('resume')==='1')resumeCampaign();else setup();requestAnimationFrame(frame);
+if(test){document.querySelector('.toolbar a').href='dm-hub.html';document.querySelector('.toolbar a').innerHTML=bi('‹ DM Hub','테스트 메뉴');if(['intro','castle-theatre','cavern-theatre'].includes(params.get('lab'))&&typeof TheatreIntro!=='undefined'){cfg.players=7;cfg.party=7;s=E.newState(cfg,C.heroesFrom(['barbarian','rogue','knight','wizard','cleric','archer','druid'],7));const lab=params.get('lab'),act=lab==='castle-theatre'?'castle':lab==='cavern-theatre'?'cavern':'intro';const requested=params.get('monster');storyIntro(true,act,act==='intro'||requested==='none'?null:TheatreIntro.MOB_IDS.includes(requested)?requested:act==='cavern'?'spider':'skeleton');}else{cfg.players=4;cfg.party=4;s=E.newState(cfg,C.heroesFrom(['barbarian','rogue','knight','wizard'],4));mount();if(params.get('lab')==='puzzles')puzzleLab();}}else if(params.get('resume')==='1')resumeCampaign();else setup();requestAnimationFrame(frame);
 })();

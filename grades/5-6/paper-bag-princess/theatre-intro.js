@@ -145,11 +145,13 @@
  // A castle doesn't necessarily contain a mini-boss in shorter campaigns.
  // Use its actual defeated boss if present; otherwise the last won regular fight.
  // Never depict a monster as defeated when Emma chose to skip every encounter.
- function castleVictoryMonster(s){
-  const results=(s?.run?.results||[]).filter(r=>r.floor===1&&r.kind==='combat'&&r.status==='win'&&MOB_IDS.includes(r.id));
-  const boss=s?.exitBoss||s?.campaign?.[0]?.boss;
+ function floorVictoryMonster(s,floor){
+  const results=(s?.run?.results||[]).filter(r=>r.floor===floor&&r.kind==='combat'&&r.status==='win'&&MOB_IDS.includes(r.id));
+  const boss=(s?.floorNumber==null||s.floorNumber===floor?s?.exitBoss:null)||s?.campaign?.[floor-1]?.boss;
   return results.find(r=>r.id===boss)?.id||results.at(-1)?.id||null;
  }
+ function castleVictoryMonster(s){return floorVictoryMonster(s,1)}
+ function forestVictoryMonster(s){return floorVictoryMonster(s,2)}
  function castleScene(monster){
   const chosen=MOB_IDS.includes(monster)?monster:null;
   const actors=[...forestBaseActors,...(chosen?[['monster',A+'paper/enemy-'+chosen+'.webp',39,5,false]]:[])];
@@ -172,6 +174,96 @@
    reacting:t>5.8&&t<10.4||t>16.5&&t<22.8||t>24&&t<27.7};
  }
 
+
+ // Act III: a woodland ovation, a swarm of bats and a ridiculously chatty echo.
+ const CAVERN_DURATION=38;
+ const CAVERN_CUES=[
+  cue(1.2,4.15,'Forest complete!','숲 탐험 완료!',50,26,42,'string','','title'),
+  cue(4.4,8.15,'We made it through the forest!','숲을 무사히 지나왔어!',32,22.5,47,'string','bag'),
+  cue(8.75,12.05,"That doesn't look scary at all…",'전혀 무서워 보이지 않는데…',31,22.5,47,'string','bag'),
+  cue(17.95,20.05,'Hello?','안녕?',31,23,29,'string','bag'),
+  cue(25.25,28.8,'Ronald: Is anyone coming?','로널드: 아무도 안 와?',64,22.5,44,'string','','shout'),
+  cue(29.2,33.1,'Try not to break anything.','아무것도 부수지 않도록 조심해.',32,23,44,'string','bag'),
+  cue(34.0,35.65,'Oops.','이런.',55,35,26,'stick','bag')
+ ];
+ const CAVERN_TRACKS={
+  tree:[[0,78,80,0,1],[4.15,78,80,0,1],[5,78,79,-2,1],[5.6,78,80,2,1],[6.4,78,79,-2,1],[7.5,78,80,0,1],[13.4,78,80,0,1],[15.75,78,-44,3,1],[38,78,-44,3,1]],
+  branchL:[[0,69,69,-52,.01],[3.8,69,69,-52,.01],[4.7,69,69,-42,1],[5.15,69,69,8,1],[5.65,69,69,-42,1],[6.12,69,69,8,1],[6.62,69,69,-42,1],[7.08,69,69,8,1],[7.65,69,69,-42,1],[13.4,69,69,-42,1],[15.75,69,-55,-38,1],[38,69,-55,-38,1]],
+  branchR:[[0,87,69,52,.01],[3.8,87,69,52,.01],[4.7,87,69,42,1],[5.15,87,69,-8,1],[5.65,87,69,42,1],[6.12,87,69,-8,1],[6.62,87,69,42,1],[7.08,87,69,-8,1],[7.65,87,69,42,1],[13.4,87,69,42,1],[15.75,87,-55,38,1],[38,87,-55,38,1]],
+  bush1:[[0,12,80,0,.78],[13.2,12,80,0,.78],[15.45,12,-45,3,.78],[38,12,-45,3,.78]],
+  mushroom:[[0,86,80,0,1],[13.45,86,80,0,1],[16.0,86,-36,5,1],[38,86,-36,5,1]],
+  monster:[[0,53,128,9,1],[2.0,53,128,9,1],[3.65,53,80,-5,1],[4.85,53,80,5,1],[5.7,53,80,-9,1],[6.45,56,87,82,.95],[6.95,58,89,93,.95],[8.0,61,126,94,.90],[38,61,126,94,.90]],
+  cave:[[0,54,126,0,1],[7.3,54,126,0,1],[8.65,56,80,3,1],[9.15,56,80,0,1],[13.55,56,80,0,1],[16.3,56,-41,-3,1],[38,56,-41,-3,1]],
+  bag:[[0,26,126,-8,1],[2.7,26,126,-8,1],[3.8,26,80,4,1],[4.3,26,80,0,1],[6.0,27,78,-4,1],[7.0,27,80,3,1],[8.3,31,80,6,1],[10.6,33,80,-1,1],[11.85,33,80,5,1],[12.3,29,82,-17,1],[12.65,26,80,-9,1],[13.5,27,80,2,1],[16.8,27,80,0,1],[18.0,28,80,6,1],[20.1,28,80,-3,1],[21.6,29,80,5,1],[22.7,29,80,-5,1],[24.2,28,80,0,1],[25.25,31,80,8,1],[27.0,31,80,-6,1],[28.7,28,80,2,1],[29.2,28,80,-4,1],[31.7,28,80,5,1],[33.2,27,80,-8,1],[33.65,25,82,-15,1],[34.2,27,80,0,1],[35.65,27,80,-4,1],[37.7,27,124,-8,1]],
+  bat1:[[0,56,70,0,0],[11.65,56,70,0,0],[11.9,56,63,-7,.65],[12.3,46,49,-18,.82],[12.95,29,30,-7,1],[13.65,-18,8,-16,1],[38,-18,8,-16,1]],
+  bat2:[[0,56,70,0,0],[11.95,56,70,0,0],[12.18,56,64,4,.55],[12.6,64,49,13,.72],[13.15,81,33,6,.92],[14.1,125,9,19,1],[38,125,9,19,1]],
+  bat3:[[0,56,70,0,0],[12.2,56,70,0,0],[12.45,56,64,0,.48],[12.85,54,47,-7,.62],[13.4,58,26,10,.8],[14.05,62,-27,4,.85],[38,62,-27,4,.85]],
+  stalactites:[[0,50,-42,0,1],[14.15,50,-42,0,1],[16.6,50,38,-1,1],[17.1,50,38,0,1],[38,50,38,0,1]],
+  crystalL:[[0,12,126,0,1],[14.9,12,126,0,1],[16.6,12,80,-4,1],[17.14,12,80,0,1],[38,12,80,0,1]],
+  crystalSmall:[[0,53,126,0,1],[15.15,53,126,0,1],[17.0,53,80,4,1],[17.45,53,80,0,1],[38,53,80,0,1]],
+  crystalRight:[[0,90,126,0,1],[15.3,90,126,0,1],[17.4,90,80,3,1],[17.7,90,80,0,1],[38,90,80,0,1]],
+  crystalBig:[[0,76,126,0,1],[14.6,76,126,0,1],[17.0,76,80,-4,1],[17.5,76,80,0,1],[29.15,76,80,0,1],[32.8,76,80,0,1],[33.13,77,81,12,1],[33.75,70.5,74,85,1],[34.05,70.5,74,90,1],[38,70.5,74,90,1]]
+ };
+ const CAVERN_MARKS=[
+  {start:5.75,end:7.3,x:52,y:43,txt:'!',kind:'shock'},
+  {start:12.05,end:13.65,x:23,y:43,txt:'!',kind:'shock'},
+  {start:28.8,end:29.65,x:40,y:45,txt:'?',kind:'idea'},
+  {start:33.55,end:34.45,x:72,y:43,txt:'CLUNK!',kind:'crash'}
+ ];
+ const CAVERN_SFX=[{t:.35,k:'curtain'},{t:3.65,k:'pop'},{t:5.15,k:'tap'},{t:6.12,k:'tap'},{t:6.5,k:'thump'},{t:7.08,k:'tap'},{t:8.55,k:'pop'},{t:11.95,k:'swoosh'},{t:12.3,k:'swoosh'},{t:12.65,k:'swoosh'},{t:13.8,k:'rustle'},{t:15.4,k:'swoosh'},{t:16.6,k:'pop'},{t:17.3,k:'pop'},{t:20.1,k:'echo'},{t:21.3,k:'echo'},{t:22.5,k:'echo'},{t:25.25,k:'pop'},{t:29.4,k:'rustle'},{t:31.4,k:'rustle'},{t:33.7,k:'crash'},{t:35.8,k:'curtain'}];
+ const cavernBg=G+'cavern-chamber-background.webp';
+ const cavernBaseActors=[
+  ['tree',G+'forest-tree.webp',48,2,true],
+  ['branchL',T+'forest-clap-branch.webp',9,5,false],
+  ['branchR',T+'forest-clap-branch.webp',9,5,false],
+  ['bush1',T+'forest-bush.webp',14,2,true],
+  ['mushroom',G+'forest-mushroom-purple.webp',15,3,true],
+  ['cave',G+'cave.webp',45,2,true],
+  ['bag',T+'elizabeth-bag.webp',43,4,false],
+  ['bat1',T+'cavern-bat.webp',15,7,true],
+  ['bat2',T+'cavern-bat.webp',13,7,true],
+  ['bat3',T+'cavern-bat.webp',12,7,true],
+  ['stalactites',A+'explore/cavern-stalactites.webp',28,2,true],
+  ['crystalL',G+'cavern-crystal-blue.webp',29,3,false],
+  ['crystalSmall',G+'cavern-crystal-green.webp',15,3,false],
+  ['crystalRight',G+'cavern-crystal-blue.webp',22,3,false],
+  ['crystalBig',G+'cavern-crystal-purple.webp',36,5,false]
+ ];
+ function cavernScene(monster){
+  const chosen=MOB_IDS.includes(monster)?monster:null;
+  const actors=[...cavernBaseActors,...(chosen?[['monster',A+'paper/enemy-'+chosen+'.webp',39,5,false]]:[])];
+  return {type:'cavern',duration:CAVERN_DURATION,actors,score:T+'cavern-score.mp3',startBackground:forestBg,background:cavernBg,echo:true,
+   sfx:CAVERN_SFX.filter(x=>chosen||x.t!==6.5),state:t=>cavernStateAt(t,chosen)};
+ }
+ const ECHO_CARDS=[
+  {start:20.15,end:22.7,x0:30,x1:43,y:27,scale:1},
+  {start:21.30,end:24.0,x0:56,x1:66,y:42,scale:.82},
+  {start:22.5,end:25.0,x0:76,x1:85,y:28,scale:.64}
+ ];
+ function cavernStateAt(t,monster){
+  t=clamp(t,0,CAVERN_DURATION);
+  const cue=CAVERN_CUES.find(c=>t>=c.start&&t<c.end)||null,poses={};
+  for(const [id,track] of Object.entries(CAVERN_TRACKS)){
+   if(id==='monster'&&!MOB_IDS.includes(monster))continue;
+   const p=sample(track,t);
+   if(cue?.speaker===id){p[2]+=Math.sin(t*12)*2.5;p[1]-=Math.abs(Math.sin(t*9))*.32;}
+   if(id.startsWith('bat')&&p[1]>0&&p[1]<95){p[2]+=Math.sin(t*18+Number(id.slice(-1)))*9;p[1]+=Math.sin(t*15+Number(id.slice(-1)))*1.15;}
+   if(id==='tree'&&t>4.5&&t<7.6)p[2]+=Math.sin(t*12)*1.8;
+   if(id==='crystalBig'&&t>29.15&&t<33.06){let intensity=ease((t-29.15)/3.9);p[2]+=Math.sin(t*20)*(2+intensity*7);p[0]+=Math.sin(t*22)*(.2+intensity*.8);}
+   poses[id]=p;
+  }
+  const echoes=ECHO_CARDS.map(c=>{
+   if(t<c.start||t>=c.end)return null;
+   const u=(t-c.start)/(c.end-c.start),a=ease((t-c.start)/.23),b=ease((c.end-t)/.38);
+   return {x:lerp(c.x0,c.x1,ease(u)),y:c.y-7*(1-a)-5*(1-b),scale:c.scale*(.85+.15*a),rot:Math.sin(u*Math.PI*2)*9,alpha:Math.min(a,b)};
+  });
+  return {t,cue,poses,echoes,curtain:t<3.25?ease((t-.15)/3.1):t>=35.75?1-ease((t-35.75)/2):1,
+   forest:ease((t-13.9)/3.2),dusk:.08*ease((t-14.5)/2.3),
+   shimmer:t>=17.0&&t<33.4?(.5+.5*Math.sin(t*2.8)):0,
+   mark:CAVERN_MARKS.find(m=>t>=m.start&&t<m.end&&(m.start!==5.75||MOB_IDS.includes(monster)))||null,
+   reacting:t>4.5&&t<7.4||t>11.8&&t<14.1||t>20&&t<25||t>32.8&&t<35.2};
+ }
+
  const assets=[T+'stage-frame.webp',T+'curtain.webp',T+'garden-backdrop.webp',...ACTORS.map(x=>x[1]),
   G+'sign-castle.webp',G+'forest-tree.webp',G+'cavern-crystal-purple.webp',A+'explore/mountain-volcano.webp'];
  const introScene={type:'intro',duration:DURATION,actors:ACTORS,score:T+'intro-score.mp3',sfx:SFX,state:stateAt};
@@ -180,7 +272,7 @@
    if(typeof Image==='undefined')return Promise.resolve();
    const key=scene.type+':'+(scene.actors.find(a=>a[0]==='monster')?.[1]||'');
    if(!warmed.has(key)){
-    const sources=scene.type==='intro'?assets:[T+'stage-frame.webp',T+'curtain.webp',T+'garden-backdrop.webp',scene.background,...scene.actors.map(a=>a[1]).filter(Boolean)];
+    const sources=scene.type==='intro'?assets:[T+'stage-frame.webp',T+'curtain.webp',scene.startBackground||T+'garden-backdrop.webp',scene.background,...scene.actors.map(a=>a[1]).filter(Boolean)];
     warmed.set(key,Promise.allSettled([...new Set(sources)].map(src=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src=src;if(i.complete)ok();}))));
    }
    return warmed.get(key);
@@ -190,15 +282,15 @@
  function label(el,en,ko){el.textContent=en;const sub=dom('small','',el);sub.lang='ko';sub.textContent=ko;return el;}
  function play(opts={}){
    if(typeof document==='undefined')throw Error('Theatre requires a browser.');
-   const scene=opts.act==='castle'?castleScene(opts.monster):introScene,duration=scene.duration;
+   const scene=opts.act==='castle'?castleScene(opts.monster):opts.act==='cavern'?cavernScene(opts.monster):introScene,duration=scene.duration;
    const party=(opts.heroes||[]).map(h=>typeof h==='string'?h:h.id).filter(h=>CLASSES.includes(h)).slice(0,10);
    if(!party.length)party.push('knight','barbarian','wizard','cleric');
    const settings=()=>opts.getAudio?.()||{on:false,music:35,effects:70};
    let destroyed=false,paused=false,loaded=false,elapsed=0,raf=0,last=0,completed=false,lastCue=null,lastMark=null,sfxIndex=0,ac=null,hiddenPaused=false,loadingTimeout=0;
    const roars=new Set();
-   const root=dom('section','',document.body);root.id='story-theatre';root.setAttribute('role','region');root.setAttribute('aria-label',scene.type==='castle'?'Castle to forest · 성에서 숲으로':'Dragon’s Dungeon introduction · 드래곤의 던전 이야기');
+   const root=dom('section','',document.body);root.id='story-theatre';root.setAttribute('role','region');root.setAttribute('aria-label',scene.type==='castle'?'Castle to forest · 성에서 숲으로':scene.type==='cavern'?'Forest to caverns · 숲에서 동굴로':'Dragon’s Dungeon introduction · 드래곤의 던전 이야기');
    const board=dom('div','theatre-board',root),set=dom('div','theatre-set',board);
-   img(set,T+'garden-backdrop.webp','theatre-backdrop');
+   img(set,scene.startBackground||T+'garden-backdrop.webp','theatre-backdrop');
    // The backdrop fills the aperture; keep its proportions intact.
    const backdrop=set.querySelector('.theatre-backdrop');
    Object.assign(backdrop.style,{inset:'0',width:'100%',height:'100%',objectPosition:'center 72%'});
@@ -215,19 +307,23 @@
    const mark=dom('div','theatre-mark',set),markText=dom('b','',mark);
    const speech=dom('div','theatre-bubble',set);speech.setAttribute('role','status');speech.setAttribute('aria-live','polite');
    const paper=dom('div','bubble-paper',speech),en=dom('p','bubble-en',paper),ko=dom('p','bubble-ko',paper);ko.lang='ko';dom('i','tape',speech);dom('i','tape',speech);
+   const echoes=scene.echo?Array.from({length:3},()=>{
+    const bubble=dom('div','theatre-echo',set),paper=dom('div','echo-paper',bubble);
+    label(paper,'Hello!','안녕!');bubble.hidden=true;return bubble;
+   }):[];
    const curtains=['left','right'].map(side=>{const c=dom('div','theatre-curtain '+side,board);img(c,T+'curtain.webp');img(c,T+'curtain.webp');return c;});
    img(board,T+'stage-frame.webp','theatre-frame');
    const audience=dom('div','theatre-audience',board);audience.style.setProperty('--count',String(party.length));audience.setAttribute('aria-hidden','true');
    const spectators=party.map(id=>{const c=dom('div','spectator',audience);img(c,A+'explore/back-'+id+'.webp');return c;});
    const loading=label(dom('div','theatre-loading',board),'Opening the theatre…','극장 준비 중…');
-   const previewEnd=label(dom('div','theatre-preview-end',board),scene.type==='castle'?'Act II complete':'Intro complete',scene.type==='castle'?'2막 완료':'인트로 완료');previewEnd.hidden=true;
+   const previewEnd=label(dom('div','theatre-preview-end',board),scene.type==='castle'?'Act II complete':scene.type==='cavern'?'Act III complete':'Intro complete',scene.type==='castle'?'2막 완료':scene.type==='cavern'?'3막 완료':'인트로 완료');previewEnd.hidden=true;
    const controls=dom('nav','theatre-controls',board);controls.setAttribute('aria-label','Teacher controls · 선생님 설정');
    function button(en,ko,cls,fn){const n=label(dom('button',cls,controls),en,ko);n.type='button';n.addEventListener('click',fn);return n;}
    const pauseBtn=button('Pause','일시 정지','',()=>togglePause());
    const replayBtn=button('Replay','다시 보기','',()=>replay());
    const fullBtn=button('Full screen','전체 화면','',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
    const soundBtn=button('Sound off','소리 꺼짐','',()=>{opts.toggleSound?.();syncAudio(true)});
-   const skipBtn=button(opts.preview?'Back to DM':scene.type==='castle'?'Skip scene':'Skip intro',opts.preview?'테스트 메뉴':'건너뛰기','skip',()=>finish(true));
+   const skipBtn=button(opts.preview?'Back to DM':scene.type!=='intro'?'Skip scene':'Skip intro',opts.preview?'테스트 메뉴':'건너뛰기','skip',()=>finish(true));
    const music=new Audio(scene.score);music.preload='auto';music.loop=false;
    function syncAudio(seek=false){
      let a=settings();music.volume=clamp((Number(a.music)||0)/100*.68);
@@ -243,24 +339,28 @@
      if(kind==='roar'){try{const sound=new Audio(A+'audio/dragon-roar.mp3');sound.volume=volume*.19;roars.add(sound);sound.onended=()=>roars.delete(sound);sound.play().catch(()=>roars.delete(sound));}catch{}return;}
      try{
        ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
-       const d=({curtain:.65,rustle:.45,swoosh:.34,pop:.17,crash:.47,thump:.22,tap:.09})[kind]||.16;
+       const d=({curtain:.65,rustle:.45,swoosh:.34,pop:.17,crash:.47,thump:.22,tap:.09,echo:.24})[kind]||.16;
        const rate=ac.sampleRate,b=ac.createBuffer(1,Math.floor(rate*d),rate),v=b.getChannelData(0);
        let lp=0,phase=0;
        for(let i=0;i<v.length;i++){const t=i/rate,k=t/d,n=Math.random()*2-1,env=Math.pow(1-k,kind==='curtain'?1.2:2);lp=.82*lp+.18*n;
-        const f=kind==='pop'?180+320*k:kind==='thump'||kind==='crash'?100*Math.exp(-t*8)+38:220;phase+=f*2*Math.PI/rate;
-        const sound=kind==='crash'?lp*1.7+Math.sin(phase)*.7:kind==='pop'?Math.sin(phase)*.45+lp*.7:kind==='thump'?Math.sin(phase)*.6+lp*.8:kind==='tap'?lp*1.1+Math.sin(phase)*.15:(n*.23+lp*.75)*Math.sin(Math.PI*k);
+        const f=kind==='echo'?620-110*k:kind==='pop'?180+320*k:kind==='thump'||kind==='crash'?100*Math.exp(-t*8)+38:220;phase+=f*2*Math.PI/rate;
+        const sound=kind==='echo'?(Math.sin(phase)*.28+Math.sin(phase*2)*.09)*.7:kind==='crash'?lp*1.7+Math.sin(phase)*.7:kind==='pop'?Math.sin(phase)*.45+lp*.7:kind==='thump'?Math.sin(phase)*.6+lp*.8:kind==='tap'?lp*1.1+Math.sin(phase)*.15:(n*.23+lp*.75)*Math.sin(Math.PI*k);
         v[i]=sound*env*Math.min(1,t/.01);
        }
        const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;g.gain.value=volume*.23;src.connect(g);g.connect(ac.destination);src.start();
      }catch{}
    }
-   function pose(node,p){const [x,y,deg,scale]=p;node.style.left=x+'%';node.style.top=y+'%';node.style.transform='translate(-50%,-100%) rotate('+deg+'deg) scale('+scale+')';
-    node.hidden=y>117||y<-25||x>122||x<-22;}
+   function pose(node,p){const [x,y,deg,scale]=p;node.style.left=x+'%';node.style.top=y+'%';const tx=node.dataset.actor==='branchL'?'0%':node.dataset.actor==='branchR'?'-100%':'-50%';node.style.transform='translate('+tx+',-100%) rotate('+deg+'deg) scale('+scale+')';
+    node.hidden=y>117||y<-25||x>122||x<-22||scale<.02;}
    function render(t){
      const st=scene.state(t);
      for(const id of Object.keys(actors))pose(actors[id],st.poses[id]);if(map)pose(map,st.poses.map);
      if(forestDrop)forestDrop.style.transform='translateY('+((st.forest-1)*100)+'%)';
      if(actors.eyes)actors.eyes.style.setProperty('--blink',String(st.blink||1));
+     if(scene.type==='cavern'){
+      echoes.forEach((node,i)=>{const e=st.echoes[i];node.hidden=!e;if(e){node.style.left=e.x+'%';node.style.top=e.y+'%';node.style.opacity=String(e.alpha);node.style.transform='translateX(-50%) rotate('+e.rot+'deg) scale('+e.scale+')';}});
+      for(const id of ['crystalL','crystalSmall','crystalRight','crystalBig'])actors[id].style.setProperty('--shine',String(st.shimmer||0));
+     }
      dusk.style.opacity=String(st.dusk);
      const c=st.cue;
      if(c!==lastCue){lastCue=c;speech.hidden=!c;if(c){en.textContent=c.en;ko.textContent=c.ko;speech.dataset.rig=c.rig;speech.dataset.emote=c.emote;speech.style.left=c.x+'%';speech.style.top=c.y+'%';speech.style.width=c.width+'%';}}
@@ -273,7 +373,7 @@
      if(m){const p=Math.min(ease((t-m.start)/.25),ease((m.end-t)/.25));mark.style.transform='translate(-50%, '+((1-p)*70)+'%) rotate('+Math.sin(t*9)*7+'deg) scale('+p+')';}
      curtains[0].style.transform='translateX('+(-99.8*st.curtain)+'%)';
      curtains[1].style.transform='translateX('+(99.8*st.curtain)+'%)';
-     const reacting=scene.type==='castle'?st.reacting:(t>=16&&t<27)||(t>=47&&t<55)||(t>=75&&t<82);
+     const reacting=scene.type!=='intro'?st.reacting:(t>=16&&t<27)||(t>=47&&t<55)||(t>=75&&t<82);
      spectators.forEach((p,i)=>{
        const bob=(reacting?1.6:.45)*Math.abs(Math.sin(t*(reacting?5:2)+i*.79)),angle=(reacting?4:1.5)*Math.sin(t*3.1+i*1.17);
        p.style.transform='translateY('+(-bob)+'cqh) rotate('+angle+'deg)';
@@ -320,5 +420,5 @@
    });
    return {destroy,replay,finish,render,get elapsed(){return elapsed},get paused(){return paused},get completed(){return completed}};
  }
- return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES,castleScene,castleStateAt,castleVictoryMonster,FOREST_DURATION,FOREST_CUES,MOB_IDS};
+ return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES,castleScene,castleStateAt,castleVictoryMonster,FOREST_DURATION,FOREST_CUES,MOB_IDS,cavernScene,cavernStateAt,forestVictoryMonster,CAVERN_DURATION,CAVERN_CUES};
 });

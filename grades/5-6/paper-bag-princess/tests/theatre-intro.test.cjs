@@ -42,6 +42,12 @@ test('actual theatre controller: chosen puppets, pause, replay, skip, automatic 
  ({game,endings,controls}=await launch(7,true,'castle','golem'));advance(28);const chosen=find(document.body.children[0],'theatre-set').children.find(n=>n.dataset.actor==='monster');assert(chosen.firstChild.src.endsWith('enemy-golem.webp'));assert(!chosen.hidden);
  advance(115);assert(game.completed);assert.equal(endings.length,0);controls[1].events.click();assert.equal(game.elapsed,0);controls[4].events.click();assert.deepEqual(endings,[{skipped:true}]);
  ({game,endings,controls}=await launch(10,false,'castle',null));assert(!find(document.body.children[0],'theatre-set').children.some(n=>n.dataset.actor==='monster'));advance(140);assert.deepEqual(endings,[{skipped:false}]);
+ ({game,endings,controls}=await launch(7,true,'cavern','spider'));advance(26);
+ const cavernSet=find(document.body.children[0],'theatre-set');assert(cavernSet.children.find(n=>n.dataset.actor==='monster').firstChild.src.endsWith('enemy-spider.webp'));
+ advance(63);assert(cavernSet.children.filter(n=>n.className==='theatre-echo'&&!n.hidden).length>0);
+ controls[0].events.click();const echoTime=game.elapsed;advance(20);assert.equal(game.elapsed,echoTime);controls[0].events.click();advance(75);assert(game.completed);assert.equal(endings.length,0);controls[1].events.click();assert.equal(game.elapsed,0);controls[4].events.click();assert.deepEqual(endings,[{skipped:true}]);
+ ({game,endings,controls}=await launch(10,false,'cavern',null));advance(156);assert.deepEqual(endings,[{skipped:false}]);
+
 });
 
 test('castle act uses the actual won monster, includes no-boss/skip paths, clean scene and durable handover',()=>{
@@ -68,8 +74,51 @@ test('castle act uses the actual won monster, includes no-boss/skip paths, clean
   assert(scene.state(25).poses.eyes[1]<65);
  }
  const app=fs.readFileSync(path.join(__dirname,'../exploration.js'),'utf8');
- assert.match(app,/floorTheatre=\{act:'castle',monster,status:'pending'\}/);
- assert.match(app,/save\(\);storyIntro\(false,'castle',monster\)/);
- assert.match(app,/floorTheatre=\{act:'castle',monster,status:'done'\};save\(\);mount\(\)/);
- assert.match(app,/r\.floorTheatre\.status==='pending'/);
+ assert.match(app,/floorTheatre=\{act,monster,status:'pending'\}/);
+ assert.match(app,/save\(\);storyIntro\(false,act,monster\)/);
+ assert.match(app,/floorTheatre=\{act,monster,status:'done'\};save\(\);mount\(\)/);
+ assert.match(app,/r\.floorTheatre\?\.status==='pending'/);
+});
+
+test('cavern act: actual forest victory, bilingual echoes, applause, bats, falling crystal and no duplicated floor handoff',()=>{
+ const result=(id,floor,status='win')=>({kind:'combat',floor,id,status});
+ const s={floorNumber:2,exitBoss:'troll',campaign:[{boss:'ghost'},{boss:'troll'}],run:{results:[result('ghost',1),result('zombie',2),result('troll',2)]}};
+ assert.equal(T.forestVictoryMonster(s),'troll');
+ s.run.results[2].status='skipped';assert.equal(T.forestVictoryMonster(s),'zombie');
+ s.run.results[1].status='skipped';assert.equal(T.forestVictoryMonster(s),null);
+ assert.equal(T.CAVERN_DURATION,38);
+ assert(T.CAVERN_CUES.every((c,i)=>c.en.length&&/[가-힣]/.test(c.ko)&&c.start<c.end&&(!i||c.start>=T.CAVERN_CUES[i-1].end)&&c.end<=38));
+ for(const monster of [...T.MOB_IDS,null]){
+  const scene=T.cavernScene(monster);assert.equal(scene.actors.some(a=>a[0]==='monster'),!!monster);
+  for(const [id,src] of scene.actors)if(src)assert(fs.existsSync(path.join(__dirname,'..',src)),id);
+  for(const src of [scene.score,scene.startBackground,scene.background])assert(fs.existsSync(path.join(__dirname,'..',src)),src);
+  for(let t=0;t<=38;t+=.1){const st=scene.state(t);assert(st.curtain>=0&&st.curtain<=1);assert(st.forest>=0&&st.forest<=1);assert(Object.values(st.poses).every(p=>p.length===4&&p.every(Number.isFinite)));assert(st.echoes.every(e=>!e||[e.x,e.y,e.rot,e.scale,e.alpha].every(Number.isFinite)));}
+  assert.equal(scene.state(0).curtain,0);assert.equal(scene.state(5).curtain,1);assert.equal(scene.state(38).curtain,0);
+  assert.equal(scene.state(11).forest,0);assert.equal(scene.state(18).forest,1);
+  assert.equal(scene.state(11).poses.bat1[3],0);assert(scene.state(12.6).poses.bat1[3]>.5);
+  assert(scene.state(22.8).echoes.filter(Boolean).length>=2);assert(scene.state(25.3).echoes.every(e=>!e));
+  assert(scene.state(34.2).poses.crystalBig[2]>80);assert(scene.state(28).poses.crystalBig[2]<3);
+ }
+ const app=fs.readFileSync(path.join(__dirname,'../exploration.js'),'utf8');
+ assert.match(app,/n===2\?'castle':n===3\?'cavern'/);
+ assert.match(app,/forestVictoryMonster\(s\)/);
+ assert.match(app,/\{castle:2,cavern:3\}/);
+ assert.match(app,/lab=cavern-theatre/);
+});
+
+test('live floor handover code stores the destination and actual monster before theatre starts',()=>{
+ const vm=require('node:vm'),E=require('../exploration-core.js'),C=require('../dungeon-core.js'),L=require('../campaign-link.js');
+ const app=fs.readFileSync(path.join(__dirname,'../exploration.js'),'utf8');
+ const cfg={players:4,party:4,length:'normal',difficulty:'medium',campfires:'standard'};
+ const s=E.newState(cfg,C.heroesFrom(['knight','barbarian','wizard','cleric'],4));
+ s.hp=71;const r=L.ensure(s);r.storyIntro='done';
+ let saves=[],shows=[],mounts=0;
+ const ctx={s,E,L,TheatreIntro:T,test:false,mapRevealed:false,layoutDraft:null,
+  save:()=>saves.push(JSON.parse(JSON.stringify(s))),storyIntro:(...args)=>shows.push(args),mount:()=>mounts++,toast:()=>{},F:()=>E.floor(s)};
+ vm.createContext(ctx);vm.runInContext(app.slice(app.indexOf('function nextFloor(){'),app.indexOf('function transitionPortal')),ctx);
+ r.results.push({kind:'combat',id:'ghost',floor:1,status:'win'});s.exitBoss='ghost';
+ ctx.nextFloor();assert.equal(s.floorNumber,2);assert.equal(s.hp,71);assert.deepEqual(shows[0],[false,'castle','ghost']);assert.equal(saves[0].run.floorTheatre.status,'pending');assert.equal(saves[0].floorNumber,2);
+ r.results.push({kind:'combat',id:'spider',floor:2,status:'win'});s.exitBoss='spider';
+ ctx.nextFloor();assert.equal(s.floorNumber,3);assert.equal(s.hp,71);assert.deepEqual(shows[1],[false,'cavern','spider']);assert.equal(saves[1].run.floorTheatre.act,'cavern');assert.equal(saves[1].floorNumber,3);
+ ctx.nextFloor();assert.equal(s.floorNumber,4);assert.equal(shows.length,2);assert.equal(mounts,1);
 });

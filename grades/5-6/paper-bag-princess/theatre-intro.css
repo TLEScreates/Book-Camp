@@ -120,3 +120,17 @@
 .theatre-eyes span:last-child{transform:scaleY(var(--blink,1)) rotate(6deg)}
 .theatre-eyes span::after{content:"";position:absolute;left:25%;top:19%;width:43%;height:67%;border-radius:50%;background:#2d2925;box-shadow:inset .12cqw .12cqh #49443d}
 .theatre-eyes::after{content:"";position:absolute;left:48%;top:80%;width:.55cqw;height:22cqh;background:linear-gradient(90deg,#b58d52,#ecd1a0 50%,#cfaa6d);border-radius:3px;z-index:-1}
+
+/* Act III props are simple physical cutouts: the opposite branch is flipped,
+   and the echo cards are separately pulled along on their paper-theatre strings. */
+.theatre-puppet[data-actor="branchR"] img{transform:scaleX(-1)}
+.theatre-puppet[data-actor^="crystal"]{filter:drop-shadow(3px 5px 2px #23170f32) brightness(calc(1 + var(--shine,0) * .12))}
+.theatre-echo{position:absolute;z-index:10;width:23%;pointer-events:none;transform-origin:50% -45%;will-change:transform,left,top,opacity;filter:drop-shadow(.2cqw .3cqw 0 #1714298a)}
+.theatre-echo[hidden]{display:none}
+.theatre-echo::before,.theatre-echo::after{content:"";position:absolute;bottom:96%;height:38cqh;width:.23cqw;min-width:2px;background:repeating-linear-gradient(100deg,#ddc18a 0 3px,#95764b 3px 5px);box-shadow:1px 0 #35291870;z-index:-1}
+.theatre-echo::before{left:23%;transform:rotate(2deg);transform-origin:bottom}
+.theatre-echo::after{right:23%;transform:rotate(-2deg);transform-origin:bottom}
+.echo-paper{position:relative;padding:1.2cqh 1cqw;text-align:center;background:#e5d2f1;border:.20cqw solid #8867a4;border-radius:1.7cqw 1.1cqw 1.4cqw 1.2cqw;color:#49335f;box-shadow:inset 0 0 0 .23cqw #f4e5ff;font:700 2.6cqw/1.02 Stage Baloo,sans-serif}
+.echo-paper small{font:400 1.95cqw/1.1 Stage Jua,sans-serif;color:#654c7d;display:block;margin-top:.4cqh}
+.theatre-puppet[data-actor="branchL"]{transform-origin:0 100%}
+.theatre-puppet[data-actor="branchR"]{transform-origin:100% 100%}
