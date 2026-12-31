@@ -1,13 +1,13 @@
 /* Exercise real UI controller with a lightweight fake DOM. No browser rendering claim. */
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),C=require('../dungeon-core.js'),E=require('../exploration-core.js'),D=require('../exploration-activities-data.js');
 const ctx=new Proxy({}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
-function run(search='',realScene=false){
+function run(search='',realScene=false,theatre=undefined){
  class El{constructor(){this.innerHTML='';this.textContent='';this.hidden=false;this.dataset={};this.style={};this.clientWidth=320;this.clientHeight=200;this.classList={add(){},remove(){},toggle(){}};this.listeners={};}addEventListener(k,f){this.listeners[k]=f;}getContext(){return ctx;}querySelector(){return null;}querySelectorAll(){return [];} }
  const nodes=new Map(),el=s=>{if(!nodes.has(s))nodes.set(s,new El);return nodes.get(s)},store=new Map(),document={querySelector:el,querySelectorAll:()=>[],addEventListener(){},documentElement:new El()},window={addEventListener(){}},loc={search,href:''};
  const sounds=[],forestStarts=[],cavernStarts=[],finaleStarts=[];class Audio{load(){}play(){sounds.push(this.src);return Promise.resolve()}pause(){}}
  const src=fs.readFileSync(require.resolve('../exploration.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.test={dispatch,get s(){return s},get cfg(){return cfg},get view(){return view},get activeModal(){return activeModal},get motion(){return motion},get challenge(){return challenge},get ambush(){return ambush},get mapRevealed(){return mapRevealed},jump,frame,move,object,collect,teacher,dmHub,beginActivity,endChallenge,drawMap,resumeCampaign,receiveResult};})();');
- vm.runInNewContext(src,{document,window,location:loc,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},ExploreCore:E,DungeonCore:C,ExploreActivities:D,CampaignLink:require('../campaign-link.js'),PaperFinaleGames:{has:id=>require('../exploration-finale-games.js').has(id),start(_el,trial,cb){finaleStarts.push(trial.id);return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},PaperCavernGames:{has:id=>require('../exploration-cavern-games.js').has(id),start(_el,trial,cb){cavernStarts.push(trial.id);return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},PaperForestGames:{has:id=>require('../exploration-forest-games.js').has(id),start(_el,trial,cb){forestStarts.push(trial.id);return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},PaperActivity:{start(_el,trial,cb){return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},ExploreRenderer:{create(){return realScene?{position(){return {x:0,z:0,y:1.75,yaw:0}},interactives(){return []},render(){},destroy(){}}:null;}},URLSearchParams,Audio,performance:{now:()=>0},requestAnimationFrame(){},clearTimeout(){},setTimeout(fn,ms){if(ms!==2300&&ms!==3500)fn()},devicePixelRatio:1,Math,console});
- return{t:window.test,el,store,sounds,forestStarts,cavernStarts,finaleStarts};
+ vm.runInNewContext(src,{document,window,TheatreIntro:theatre,location:loc,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},ExploreCore:E,DungeonCore:C,ExploreActivities:D,CampaignLink:require('../campaign-link.js'),PaperFinaleGames:{has:id=>require('../exploration-finale-games.js').has(id),start(_el,trial,cb){finaleStarts.push(trial.id);return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},PaperCavernGames:{has:id=>require('../exploration-cavern-games.js').has(id),start(_el,trial,cb){cavernStarts.push(trial.id);return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},PaperForestGames:{has:id=>require('../exploration-forest-games.js').has(id),start(_el,trial,cb){forestStarts.push(trial.id);return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},PaperActivity:{start(_el,trial,cb){return {destroy(){},teacher(){},complete(r){cb(r,false)}}}},ExploreRenderer:{create(){return realScene?{position(){return {x:0,z:0,y:1.75,yaw:0}},interactives(){return []},render(){},destroy(){}}:null;}},URLSearchParams,Audio,performance:{now:()=>0},requestAnimationFrame(){},clearTimeout(){},setTimeout(fn,ms){if(ms!==2300&&ms!==3500)fn()},devicePixelRatio:1,Math,console});
+ return{t:window.test,el,store,sounds,forestStarts,cavernStarts,finaleStarts,loc};
 }
 
 const {t,el,store}=run(),act=(a,data={})=>t.dispatch(a,{dataset:data});
@@ -56,3 +56,12 @@ assert(!finale.el('#screen').innerHTML.includes('storm-bolt'));
 const count=finale.sounds.filter(v=>v?.endsWith('paper-thunder.mp3')).length;
 finale.t.frame(19000);assert.equal(finale.sounds.filter(v=>v?.endsWith('paper-thunder.mp3')).length,count);
 console.log('Dragon finale: single visible boss, taped storm overlay, synchronized one-shot thunder, boss roar/music, and no weather on other floors passed.');
+
+// DM menu links must start each isolated scene and return to the scene selector.
+for(const [lab,act,monster] of [['intro','intro',null],['castle-theatre','castle','skeleton'],['cavern-theatre','cavern','spider'],['volcano-theatre','volcano','golem']]){
+ let playback;
+ const r=run('?test=1&lab='+lab,false,{MOB_IDS:require('../theatre-intro.js').MOB_IDS,play(opts){playback=opts;return {destroy(){}}}});
+ assert.equal(r.t.view,'intro');assert.equal(playback.preview,true);assert.equal(playback.act,act);assert.equal(playback.monster,monster);assert.equal(playback.heroes.length,7);
+ assert.equal(r.store.size,0);playback.onFinish({skipped:true});assert.equal(r.loc.href,'dm-cutscenes.html?v=20261231-22');assert.equal(r.store.size,0);
+}
+const menu=run('?test=1');menu.t.dmHub();assert.equal(menu.t.activeModal,'dm');assert.equal((menu.el('#modal').innerHTML.match(/class="dm-popup-tile"/g)||[]).length,6);assert(menu.el('#modal').innerHTML.includes('dm-cutscenes.html?v=20261231-22'));assert(!menu.el('#modal').innerHTML.includes('lab=volcano-theatre'));

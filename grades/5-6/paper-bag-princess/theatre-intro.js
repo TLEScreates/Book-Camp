@@ -412,7 +412,7 @@
    const replayBtn=button('Replay','다시 보기','',()=>replay());
    const fullBtn=button('Full screen','전체 화면','',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
    const soundBtn=button('Sound off','소리 꺼짐','',()=>{opts.toggleSound?.();syncAudio(true)});
-   const skipBtn=button(opts.preview?'Back to DM':scene.type!=='intro'?'Skip scene':'Skip intro',opts.preview?'테스트 메뉴':'건너뛰기','skip',()=>finish(true));
+   const skipBtn=button(opts.preview?'Back to scenes':scene.type!=='intro'?'Skip scene':'Skip intro',opts.preview?'이야기 극장':'건너뛰기','skip',()=>finish(true));
    const music=new Audio(scene.score);music.preload='auto';music.loop=false;
    function syncAudio(seek=false){
      let a=settings();music.volume=clamp((Number(a.music)||0)/100*.68);

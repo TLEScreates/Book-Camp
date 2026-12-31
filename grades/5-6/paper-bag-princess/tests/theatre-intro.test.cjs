@@ -110,7 +110,7 @@ test('cavern act: actual forest victory, bilingual echoes, applause, bats, falli
  assert.match(app,/n===2\?'castle':n===3\?'cavern'/);
  assert.match(app,/forestVictoryMonster\(s\)/);
  assert.match(app,/\{castle:2,cavern:3,volcano:4\}/);
- assert.match(app,/lab=cavern-theatre/);
+ assert.match(fs.readFileSync(path.join(__dirname,'../dm-cutscenes.html'),'utf8'),/lab=cavern-theatre/);
 });
 
 test('live floor handover code stores the destination and actual monster before theatre starts',()=>{
@@ -153,7 +153,7 @@ test('volcano act: 48-second bilingual entrance, actual cavern victory, cage, li
   for(let i=0;i<4;i++){assert(scene.state(35).poses['trial'+i][1]<-25);assert.equal(scene.state(42).poses['trial'+i][1],75)}
  }
  const app=fs.readFileSync(path.join(__dirname,'../exploration.js'),'utf8');
- assert.match(app,/n===4\?'volcano'/);assert.match(app,/volcanoVictoryMonster\(s\)/);assert.match(app,/lab=volcano-theatre/);
+ assert.match(app,/n===4\?'volcano'/);assert.match(app,/volcanoVictoryMonster\(s\)/);assert.match(app,/'volcano-theatre'/);
  assert.match(app,/\{castle:2,cavern:3,volcano:4\}/);
- assert.match(fs.readFileSync(path.join(__dirname,'../dm-hub.html'),'utf8'),/lab=volcano-theatre/);
+ assert.match(fs.readFileSync(path.join(__dirname,'../dm-cutscenes.html'),'utf8'),/lab=volcano-theatre/);
 });

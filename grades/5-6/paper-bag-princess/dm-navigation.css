@@ -1,0 +1,127 @@
+/* Dedicated teacher navigation, using the same tactile paper and fonts as the theatre. */
+@font-face{font-family:DM Baloo;src:url('../../../assets/dragon-dungeon/theatre/Baloo2-Bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:DM Jua;src:url('../../../assets/dragon-dungeon/theatre/Jua.woff') format('woff');font-weight:400;font-display:swap}
+.dm-navigation{
+ background:linear-gradient(130deg,#f5e7cbf2,#d9c2a6e8),url('../../../assets/dragon-dungeon/theatre/garden-backdrop.webp') center/cover fixed;
+ --dm-gap:clamp(8px,1.15vw,22px);
+ --dm-pad:clamp(12px,2.1vw,38px);
+ --dm-paper:#fff2d7;
+ --dm-ink:#4d332d;
+ --dm-sub:#725d4b;
+ --dm-edge:#ac8d62;
+ --dm-shadow:#86644155;
+ color:var(--dm-ink);
+}
+html[data-hub-theme=dark] .dm-navigation{
+ background:linear-gradient(125deg,#24212de8,#302838eb),url('../../../assets/dragon-dungeon/theatre/garden-backdrop.webp') center/cover fixed;
+ --dm-paper:#33313e;--dm-ink:#ffedd2;--dm-sub:#d7c9b9;--dm-edge:#85716a;--dm-shadow:#0f0d1760;
+}
+.dm-page{
+ height:100dvh;max-width:1900px;width:100%;margin:auto;padding:clamp(10px,1.5vh,24px) var(--dm-pad) clamp(12px,2.2vh,30px);
+ display:flex;flex-direction:column;gap:clamp(8px,1.6vh,20px);min-height:0;overflow:hidden;
+}
+.dm-page h1,.dm-page h2{font-family:DM Baloo,system-ui,sans-serif;font-weight:700}
+.dm-page small[lang=ko]{font-family:DM Jua,system-ui,sans-serif;font-weight:400;display:block}
+.dm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#482f35;color:#ffedc8;border:2px solid #bc9866;border-radius:11px;box-shadow:0 3px 0 #593d3555;padding:clamp(6px,1vh,13px) clamp(8px,1vw,18px);flex:none}
+.dm-toolbar nav{display:flex;align-items:stretch;gap:clamp(5px,.6vw,12px)}
+.dm-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:clamp(44px,5.4vh,65px);padding:5px clamp(8px,1.05vw,20px);border:1px solid #aa8556;border-radius:6px;background:#f6e0b2;color:#563a2b;box-shadow:0 2px 0 #815a3b;text-align:center;line-height:1.05;font:700 clamp(14px,1.12vw,22px)/1.05 DM Baloo,sans-serif;cursor:pointer}
+.dm-nav-button small{font-size:.78em;color:#79543c;margin-top:3px}
+.dm-theme::after{content:'어두운 모드';display:block;font:400 .78em/1.1 DM Jua,sans-serif;color:#79543c;margin-top:3px}
+html[data-hub-theme=dark] .dm-theme::after{content:'밝은 모드'}
+.dm-theme .theme-icon{display:none}
+.dm-brand{display:flex;align-items:center;gap:8px;font:700 clamp(17px,1.65vw,31px)/1.03 DM Baloo,sans-serif;text-align:right}
+.dm-brand small{color:#e8cca2;font-size:.73em;margin-top:3px}
+.dm-brand img{width:clamp(35px,4.5vw,80px);height:clamp(42px,6vh,70px);object-fit:contain}
+.dm-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.dm-heading h1{font-size:clamp(31px,3.1vw,58px);line-height:.98;white-space:nowrap}
+.dm-heading h1 small{font-size:.54em;color:var(--dm-sub);margin-top:5px}
+.dm-heading p{text-align:right;color:var(--dm-sub);font-size:clamp(13px,1.12vw,21px);font-weight:650;line-height:1.25}
+.dm-heading p small{font-size:.88em;margin-top:4px}
+.dm-menu-grid,.dm-scenes-grid{display:grid;flex:1;min-height:0;gap:var(--dm-gap)}
+.dm-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.dm-menu-tile,.dm-scene-card{
+ position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;
+ display:grid;grid-template-columns:41% minmax(0,1fr);align-items:stretch;
+ background:var(--dm-paper);border:2px solid var(--dm-edge);border-radius:10px;
+ box-shadow:0 4px 0 var(--dm-shadow);transition:border-color .15s,box-shadow .15s;
+}
+.dm-menu-tile{--section:#9e4b41;--light:#d89770;border-top:5px solid var(--section)}
+.dm-combat{--section:#a14c44;--light:#e3ab79}
+.dm-monsters{--section:#735590;--light:#c3addf}
+.dm-minis{--section:#a0793b;--light:#ebc873}
+.dm-explore{--section:#4c805f;--light:#b6ce92}
+.dm-puzzles{--section:#4b7f9d;--light:#a7d6dd}
+.dm-theatre{--section:#9d4969;--light:#d8a6b9}
+.dm-tile-art{position:relative;isolation:isolate;min-width:0;min-height:0;display:grid;place-items:center;padding:clamp(5px,1.2vw,20px);background:radial-gradient(ellipse at 45% 32%,var(--light),var(--section));border-right:1px solid var(--dm-edge)}
+.dm-tile-art::before{position:absolute;content:'';z-index:-1;inset:0;opacity:.15;background:url('../../../assets/dragon-dungeon/theatre/garden-backdrop.webp') center/cover;mix-blend-mode:multiply}
+.dm-tile-art>img{height:100%;width:100%;min-height:0;max-height:26vh;object-fit:contain;filter:drop-shadow(0 5px 3px #39252c53)}
+.dm-tile-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,1.05vh,13px);padding:clamp(7px,1.0vw,20px)}
+.dm-tile-copy h2{font-size:clamp(20px,1.73vw,34px);line-height:1.03;color:var(--dm-ink);overflow-wrap:normal}
+.dm-tile-copy h2 small{font-size:.70em;line-height:1.16;margin-top:5px;color:var(--dm-sub)}
+.dm-tile-copy p{font-size:clamp(13px,1.03vw,20px);line-height:1.24;color:var(--dm-sub)}
+.dm-tile-copy p small{font-size:.91em;line-height:1.22;margin-top:5px}
+.dm-tile-arrow{color:var(--dm-ink);background:color-mix(in srgb,var(--light) 42%,var(--dm-paper));border:1px solid var(--dm-edge);border-radius:5px;align-self:flex-start;padding:0 12px;line-height:1.15;font-size:clamp(22px,2vw,38px);font-weight:750}
+.mini-stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:4px;filter:drop-shadow(0 4px 3px #38232965)}
+.mini-stage-bg{position:absolute;inset:17% 5.8% 19.2%;width:88.4%;height:63.8%;object-fit:cover}
+.mini-stage-puppet{position:absolute;bottom:20%;height:54%;width:35%;left:32%;object-fit:contain}
+.mini-stage-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.dm-menu-tile:hover,.dm-scene-card:hover{border-color:var(--section,#a16d4a);box-shadow:0 4px 0 var(--dm-shadow),0 0 0 2px color-mix(in srgb,var(--section,#a16d4a) 40%,transparent)}
+.dm-menu-tile:active,.dm-scene-card:active,.dm-nav-button:active{transform:translateY(2px);box-shadow:none}
+.dm-page a:focus-visible,.dm-page button:focus-visible{outline:3px solid #d8a850;outline-offset:-4px}
+.dm-scenes-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.dm-scene-card{grid-template-columns:minmax(0,57fr) minmax(0,43fr);--section:#a16b4e;--scene:#a16b4e}
+.scene-forest{--section:#51765b;--scene:#51765b}
+.scene-cavern{--section:#7656a0;--scene:#7656a0}
+.scene-volcano{--section:#a64945;--scene:#a64945}
+.dm-scene-picture{position:relative;align-self:stretch;background:radial-gradient(ellipse,var(--scene),#35262f);min-width:0;min-height:0;overflow:hidden;display:grid;place-items:center}
+.preview-stage{position:absolute;inset:0;overflow:hidden;clip-path:inset(17% 5.8% 19.2%)}
+.preview-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.preview-puppet{position:absolute;bottom:19.2%;height:49%;width:35%;object-fit:contain;filter:drop-shadow(2px 4px 2px #24191e70)}
+.preview-puppet.left{left:11%;transform:rotate(-6deg)}
+.preview-puppet.right{right:8%;height:53%;width:49%;transform:rotate(5deg)}
+.scene-forest .preview-puppet.right{height:35%;width:45%;right:11%}
+.scene-cavern .preview-puppet.right{height:29%;right:15%;bottom:41%}
+.scene-volcano .preview-puppet.right{height:59%;right:7%;width:47%}
+.scene-volcano .preview-puppet.left{height:35%;bottom:28%;left:9%;width:35%;transform:rotate(-7deg)}
+.preview-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.play-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:clamp(37px,5vw,82px);aspect-ratio:1;border-radius:50%;background:#3c2431d9;color:#ffedc7;border:2px solid #ebca8d;display:grid;place-items:center;padding-left:4px;font-size:clamp(16px,2vw,36px);box-shadow:0 3px 5px #21162180}
+.dm-scene-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.5vh,20px);padding:clamp(8px,1.35vw,26px);border-left:1px solid var(--dm-edge)}
+.dm-act{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;color:var(--dm-sub);font:700 clamp(14px,1.1vw,21px)/1 DM Baloo,sans-serif}
+.dm-runtime{font-variant-numeric:tabular-nums}
+.dm-scene-copy h2{font-size:clamp(23px,2.05vw,39px);line-height:1.02}
+.dm-scene-copy h2 small{font-size:.70em;line-height:1.15;margin-top:6px;color:var(--dm-sub)}
+.dm-watch{color:#fff4d8;display:flex;align-items:center;gap:6px;background:var(--section);border-radius:5px;padding:6px 10px;font:700 clamp(16px,1.3vw,25px)/1.05 DM Baloo,sans-serif;min-height:42px}
+.dm-watch small{font-size:.79em}.dm-watch span{margin-left:auto}
+@media(min-aspect-ratio:3/2){.dm-scene-picture .preview-stage,.preview-frame{height:auto;aspect-ratio:16/9;inset:auto 0;top:50%;transform:translateY(-50%)}}
+@media(max-aspect-ratio:4/3){
+ .dm-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+ .dm-menu-tile{grid-template-columns:36% minmax(0,1fr)}
+ .dm-scene-card{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .dm-scene-picture{width:100%}
+ .dm-scene-picture .preview-stage,.preview-frame{height:auto;aspect-ratio:16/9;inset:auto 0;top:50%;transform:translateY(-50%)}
+ .dm-scene-copy{border-left:0;border-top:1px solid var(--dm-edge);gap:5px}
+ .dm-scene-copy h2{font-size:clamp(20px,2.8vw,35px)}
+ .dm-watch{min-height:35px;padding:4px 8px}
+}
+@media(max-width:600px){
+ .dm-page{--dm-pad:8px;--dm-gap:8px;gap:8px;padding-top:8px;padding-bottom:10px}
+ .dm-toolbar{gap:0;padding:5px;justify-content:center}.dm-toolbar nav{width:100%;justify-content:space-between}.dm-nav-button{flex:1;padding:5px 3px;font-size:13px}.dm-brand{display:none}
+ .dm-heading h1{font-size:26px}.dm-heading p{font-size:11px}
+ .dm-menu-tile{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;border-top-width:4px}
+ .dm-tile-art{border:0;padding:5px}.dm-tile-art>img{height:100%;max-height:16vh}
+ .mini-stage{height:100%;max-height:14vh;width:auto;max-width:100%}
+ .dm-tile-copy{padding:6px;text-align:center;gap:0;min-height:54px}
+ .dm-tile-copy h2{font-size:clamp(15px,3.85vw,22px);line-height:1}.dm-tile-copy h2 small{font-size:.76em;margin-top:3px}
+ .dm-tile-copy p,.dm-tile-arrow{display:none}
+ .dm-act{font-size:12px}.dm-scene-copy{padding:6px}.dm-scene-copy h2{font-size:clamp(16px,4vw,22px)}.dm-scene-copy h2 small{margin-top:4px}
+ .dm-watch{min-height:30px;font-size:14px}.dm-scene-copy .dm-runtime{font-size:12px}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .dm-page{gap:7px;padding-block:7px}
+ .dm-toolbar{padding-block:4px}.dm-nav-button{min-height:38px;font-size:13px}
+ .dm-brand img{height:36px}.dm-heading h1{font-size:28px}.dm-heading p{font-size:12px}
+ .dm-tile-copy{gap:5px;padding:7px}.dm-tile-copy h2{font-size:clamp(16px,1.65vw,27px)}.dm-tile-copy p{font-size:12px}.dm-tile-copy p small{margin-top:2px}
+ .dm-tile-arrow{font-size:20px}.dm-scene-copy{padding:8px;gap:5px}.dm-scene-copy h2{font-size:clamp(18px,2vw,31px)}.dm-watch{min-height:30px;padding:3px 7px}
+}
+
+.dm-nav-button[hidden]{display:none!important}
