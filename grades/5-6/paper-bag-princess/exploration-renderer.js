@@ -5,8 +5,8 @@
 const SIZE=5.4,H=3.65,OPEN=2.7,DH=2.85;
 const A='../../../assets/dragon-dungeon/explore/';
 const paper='../../../assets/dragon-dungeon/paper/';
-function create(canvas,core,floorNumber=1){
- const world=core.floor(floorNumber),theme=world.theme,openAir=theme!=='castle',mountain=theme==='mountain',zone=floorNumber-1;
+function create(canvas,core,floorNumber=1,routeLength){
+ const world=core.floor({floorNumber,routeLength}),theme=world.theme,openAir=theme!=='castle',mountain=theme==='mountain',zone=floorNumber-1;
  const elevation=()=>0;
  const groundMat=openAir?theme+'-ground':'floor';
  const obstacle=theme==='forest'?'trees':theme==='cavern'?'cave-rocks':'volcanic-rocks';
@@ -27,7 +27,7 @@ function create(canvas,core,floorNumber=1){
  let destroyed=false;const mats={};function texture(name,url,fallback,repeat=false){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(fallback));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const img=new Image();img.onload=()=>{if(destroyed)return;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);if(repeat){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}};if(url)img.src=url;mats[name]=t;}
  texture('empty-sprite','', [0,0,0,0]);
  for(const [n,c] of Object.entries({wall:[105,93,111,255],floor:[145,112,83,255],ceiling:[67,55,76,255],wood:[125,77,45,255]}))texture(n,A+n+'.webp',c,true);
- for(const n of ['door','arch','torch','note','campfire','portal','web','key','coffin','debris','egg-sacs','corner-web','bones','armour','furniture','troll-signs','blue-candles','wisps','rubble','statue-fragment','purple-candles','spellbooks','portal-banner','portal-crystal'])texture(n,A+n+'.webp?v=20261230-2',[0,0,0,0]);
+ for(const n of ['door','arch','torch','note','campfire','portal','web','key','coffin','debris','egg-sacs','corner-web','bones','armour','furniture','troll-signs','blue-candles','wisps','rubble','statue-fragment','purple-candles','spellbooks','portal-banner','portal-crystal'])texture(n,A+n+'.webp?v=20261231-16',[0,0,0,0]);
  
  if(openAir){
   texture(groundMat,A+groundMat+'.webp',[100,95,80,255],true);
@@ -35,7 +35,7 @@ function create(canvas,core,floorNumber=1){
   texture(theme+'-sky',A+theme+'-sky.webp',[75,91,75,255]);
   texture(theme+'-vista',A+theme+'-sky-hd.webp',forest?[148,183,142,255]:cavern?[31,34,55,255]:[209,118,89,255]);
   const themed=forest?['forest-tall-trees','forest-mushrooms','forest-log','forest-arch','forest-dense-wall']:cavern?['cavern-stalactites','cavern-pillar','cavern-lake','cavern-arch','cavern-rock-wall']:['mountain-volcano-wall','mountain-basalt','mountain-smoke','treasure-coins','treasure-chest'];
-  for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava',...themed])if(!mats[n])texture(n,A+n+'.webp?v=20261230-7',[0,0,0,0]);
+  for(const n of [obstacle,decorationProp,'forest-gate','cave-gate','treasure','lava',...themed])if(!mats[n])texture(n,A+n+'.webp?v=20261231-16',[0,0,0,0]);
 
   if(mountain)texture('lair-dragon',paper+'enemy-dragon.webp',[0,0,0,0]);
  }
@@ -195,7 +195,7 @@ function create(canvas,core,floorNumber=1){
  const buffers={};for(const [n,arr] of Object.entries(groups)){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);buffers[n]={b,count:arr.length/5};}
  const dynamic=gl.createBuffer();const opening=new Map();let previouslyLocked=new Set();let initial=true;
  function bind(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);}
- function material(name,light=1,sprite=0,tint=[1,1,1],glow=0){gl.bindTexture(gl.TEXTURE_2D,mats[name]||mats['empty-sprite']);gl.uniform1f(u.cutout,name.startsWith('activity-')?1:0);gl.uniform3fv(u.tint,tint);gl.uniform1f(u.light,light);gl.uniform1f(u.sprite,sprite);gl.uniform1f(u.glow,glow);}
+ function material(name,light=1,sprite=0,tint=[1,1,1],glow=0){gl.bindTexture(gl.TEXTURE_2D,mats[name]||mats['empty-sprite']);gl.uniform1f(u.cutout,(name.startsWith('activity-')||['forest-mushrooms','forest-log','woodland-plants','forest-arch','cavern-arch','forest-dense-wall','forest-tall-trees'].includes(name))?1:0);gl.uniform3fv(u.tint,tint);gl.uniform1f(u.light,light);gl.uniform1f(u.sprite,sprite);gl.uniform1f(u.glow,glow);}
  function sprite(o,cam,t){if(o.puff){const phase=((t+1.4)%6.7)/2.0;if(phase>1)return;const size=Math.sin(Math.PI*phase)*(.75+phase*.65);o={...o,x:o.x+phase*.95,y:o.y+phase*1.35,w:o.w*size,h:o.h*size};}if(o.smoke)o={...o,x:o.x+Math.sin(t*.38)*1.5,y:o.y+Math.sin(t*.32)*.6,w:o.w*(1+.045*Math.sin(t*.4))};const ang=o.angle??cam.yaw,uX=Math.cos(ang),uZ=Math.sin(ang),w=o.w/2,y=(o.y||0)+(o.float?.09*Math.sin(t*1.8+o.x+o.z):0),h=o.h*(o.torch?(1+.045*Math.sin(t*8+o.x)):1);let a,b,c,d;
  if(o.flat){const vx=-uZ*h/2,vz=uX*h/2;a=[o.x-w*uX+vx,y,o.z-w*uZ+vz];b=[o.x+w*uX+vx,y,o.z+w*uZ+vz];c=[o.x+w*uX-vx,y,o.z+w*uZ-vz];d=[o.x-w*uX-vx,y,o.z-w*uZ-vz];}
  else{a=[o.x-w*uX,y,o.z-w*uZ];b=[o.x+w*uX,y,o.z+w*uZ];c=[b[0],y+h,b[2]];d=[a[0],y+h,a[2]];}

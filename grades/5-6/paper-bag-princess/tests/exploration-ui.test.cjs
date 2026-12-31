@@ -23,7 +23,7 @@ for(let n=1;n<=4;n++){
   if(n===3){t.jump('mob2',0);assert(t.ambush);t.frame(2000);battleWin();act('ready');}
   if(n===1)t.jump('key',0);t.frame(2200);assert(el('#scene-targets').innerHTML.includes('data-type="key"'));act('object',{type:'key'});assert(t.s.keys.includes(f.lock));act('new-navigator');act('ready');
   t.jump(f.doorRoom,f.direction(f.doorRoom,'gate'));act('door');assert(t.s.unlocked.includes(f.lock));act('forward');t.frame(1200);assert.equal(t.s.room,'gate');
-  if(t.s.exitBoss){assert(t.ambush);t.frame(2000);battleWin();act('ready');}
+  if(t.s.exitBoss){assert.equal(t.activeModal,'boss-clue');assert.equal(t.ambush,null);assert(!el('#ambush').innerHTML.includes('boss-puppet'));act('boss-answer',{id:t.s.exitBoss});assert.equal(t.activeModal,'boss-answer');assert.equal(t.ambush,null);act('reveal-boss');assert(t.ambush);t.frame(2000);battleWin();act('ready');}
   t.frame(2200);assert(el('#scene-targets').innerHTML.includes('data-act="next-portal"'));act('next-portal');assert.equal(t.s.floorNumber,n+1);assert.equal(t.s.room,'entry');
  }else{t.jump('gate',2);assert.equal(t.ambush.monster,'dragon');assert.equal(t.s.facing,0);assert.equal(t.ambush.duration,2800);assert(el('#screen').innerHTML.includes('storm-bolt'));t.frame(2900);battleWin();assert.equal(t.activeModal,'finished');assert(t.s.finished);}
 }

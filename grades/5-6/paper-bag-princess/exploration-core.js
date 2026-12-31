@@ -20,7 +20,7 @@ const defs=[
   rows:['..D..','..n..','..n..','..n..','..n..','..C..','..n..','..n..','..n..','..E..'],
   names:{entry:['Mountain foothills','산기슭'],camp:['Last campfire','마지막 모닥불'],gate:['Volcanic arena','화산 결전장']}}
 ];
-function makeFloor(def,i){
+function makeFloor(def,i,length="normal"){
  let rooms=[];const counts={n:0,L:0,H:0,P:0},idFor={E:'entry',G:'gate',D:'gate',M:'mob1',N:'mob2',K:'key',C:'camp'},objects={G:'exit',D:'dragon',M:'encounter',N:'encounter',K:'key',C:'campfire',L:'note',H:'risk',P:'puzzle'},labels={L:['Letter','편지'],H:['Hazard','위험 구역'],P:['Puzzle','퍼즐'],n:[['Castle passage','성 통로'],['Forest path','숲길'],['Cavern passage','동굴 통로'],['Mountain trail','산길']][i]};
  for(let row=0;row<def.rows.length;row++)for(let col=0;col<5;col++){
   const symbol=def.rows[row][col];if(symbol==='.')continue;
@@ -53,29 +53,41 @@ function makeFloor(def,i){
  }
  for(const r of rooms){const originalRow=r.z+def.rows.length-1;r.z+=(def.removeRows||[]).filter(row=>row>originalRow).length;}
  for(const [a,b] of edges){const x=byId[a],y=byId[b];if(Math.abs(x.x-y.x)+Math.abs(x.z-y.z)!==1)throw Error('Shortened edge is not adjacent: '+a+' '+b);}
+ if(length==='short'&&i<3){
+  // Retain the shortest connected route to every required destination.
+  const keep=new Set(['entry','gate','mob1','camp',i===0?'key':'letter3','letter3',i===2?'hazard2':'hazard1',i===1?'puzzle1':i===2?'puzzle2':'letter2']);
+  const parents={entry:null},queue=['entry'];while(queue.length){const id=queue.shift();for(const e of edges.filter(e=>e[0]===id||e[1]===id)){const q=e[0]===id?e[1]:e[0];if(!(q in parents)){parents[q]=id;queue.push(q);}}}
+  for(const id of [...keep])for(let q=parents[id];q;q=parents[q])keep.add(q);
+  rooms=rooms.filter(r=>keep.has(r.id));edges=edges.filter(e=>keep.has(e[0])&&keep.has(e[1]));
+  for(const id of Object.keys(byId))if(!keep.has(id))delete byId[id];
+  const activities=i===0?['hazard1']:i===1?['hazard1','puzzle1']:['hazard2','puzzle2'];
+  for(const r of rooms)if((['risk','puzzle'].includes(r.object)&&!activities.includes(r.id))||r.id==='mob2'){r.object=null;r.name=labels.n[0];r.ko=labels.n[1];}
+ }
+ if(length==='long'&&i===0){const r=byId.path4;if(r&&!r.object){r.object='puzzle';r.name='Secret archive';r.ko='비밀 기록실';}}
  const connection=(a,b)=>edges.find(e=>e[0]===a&&e[1]===b||e[0]===b&&e[1]===a);
  const direction=(a,b)=>directions.findIndex(([x,z])=>byId[b].x-byId[a].x===x&&byId[b].z-byId[a].z===z);
  const adjacent=(id,d)=>{const r=byId[id],v=directions[(d+4)%4];return r&&rooms.find(q=>q.x===r.x+v[0]&&q.z===r.z+v[1]&&connection(id,q.id))||null;};
  const parents={entry:null},queue=['entry'];while(queue.length){const id=queue.shift();for(const e of edges.filter(e=>e.includes(id))){const other=e.find(x=>x!==id);if(!(other in parents)){parents[other]=id;queue.push(other);}}}
  const approach=id=>parents[id]?(direction(id,parents[id])+2)%4:0;
  const gateEdge=edges.find(e=>e.includes('gate'));
- const spawns=i===3?[]:['mob1',i===2?'mob2':def.extra];
+ const spawns=i===3?[]:['mob1',i===2?'mob2':length==='long'&&i===1?'path7':def.extra];
  return {...def,number:i+1,rooms,byId,edges,retired,connection,adjacent,direction,approach,directions,spawns,gateRoom:'gate',doorRoom:gateEdge?.find(id=>id!=='gate'),completionRooms:rooms.filter(r=>r.id!=='gate'),bounds:{minX:Math.min(...rooms.map(r=>r.x)),maxX:Math.max(...rooms.map(r=>r.x)),minZ:Math.min(...rooms.map(r=>r.z)),maxZ:Math.max(...rooms.map(r=>r.z))}};
 }
-const FLOORS=defs.map(makeFloor);
-const floor=s=>FLOORS[(typeof s==='number'?s:s.floorNumber)-1];
+const FLOORS=defs.map((d,i)=>makeFloor(d,i)),ROUTES={normal:FLOORS,short:defs.map((d,i)=>makeFloor(d,i,'short')),long:defs.map((d,i)=>makeFloor({...d,removeRows:[]},i,'long'))};
+const floor=s=>(ROUTES[typeof s==='number'?'normal':s.routeLength]||FLOORS)[(typeof s==='number'?s:s.floorNumber)-1];
 const isMob=id=>MOB_IDS.includes(id);
 const randomPick=(xs,rng)=>xs[Math.min(xs.length-1,Math.floor(rng()*xs.length))];
-function generateCampaign(rng=Math.random){
- const portalFloor=randomPick([1,2,3],rng),available=MOB_IDS.slice();
+function generateCampaign(rng=Math.random,length="normal"){
+ const selected=randomPick([1,2,3],rng),bossFloors=length==="short"?[selected]:[1,2,3].filter(n=>n!==selected);
+ const available=MOB_IDS.slice();
  const draw=()=>available.splice(Math.min(available.length-1,Math.floor(rng()*available.length)),1)[0];
- return [1,2,3].map(n=>({floor:n,regular:Array.from({length:n===3?2:1},draw),boss:n===portalFloor?null:draw()})).concat({floor:4,regular:[],boss:'dragon'});
+ return [1,2,3].map(n=>({floor:n,regular:Array.from({length:length==='short'?1:n===3||length==='long'&&n===2?2:1},draw),boss:bossFloors.includes(n)?draw():null})).concat({floor:4,regular:[],boss:'dragon'});
 }
 function applyLayout(s,regular,boss=null){
  const f=floor(s);
  if(f.number===4){s.encounters=[];s.exitBoss='dragon';s.encounterCleared=[];return s;}
  const ids=[...new Set(regular.filter(isMob))].slice(0,2);
- if(!ids.length||f.number===3&&ids.length<2)throw Error('This floor needs '+(f.number===3?'two':'at least one')+' regular monsters.');
+ if(!ids.length||f.number===3&&s.routeLength!=='short'&&ids.length<2)throw Error('This floor needs '+(f.number===3?'two':'at least one')+' regular monsters.');
  if(boss!=null&&(!isMob(boss)||ids.includes(boss)))throw Error('Boss must be a different monster.');
  s.encounters=ids.map((monster,i)=>({room:f.spawns[i],monster}));s.exitBoss=boss||null;s.encounterCleared=[];return s;
 }
@@ -90,7 +102,8 @@ function enterFloor(s,n,layout=s.campaign[n-1]){
  applyLayout(s,layout.regular,layout.boss);travel(s,'entry',0);return true;
 }
 function newState(config,heroes,rng=Math.random){
- const s={version:2,config:{...config},heroes,keys:[],notes:[],hp:100,used:[],navigator:1,navigatorHero:heroes.find(h=>h.owner===1).id,campaign:generateCampaign(rng)};
+ const routeLength=['short','normal','long'].includes(config.length)?config.length:'normal';
+ const s={version:2,routeLength,config:{...config,planSeconds:0},heroes,keys:[],notes:[],hp:100,used:[],navigator:1,navigatorHero:heroes.find(h=>h.owner===1).id,campaign:generateCampaign(rng,routeLength)};
  enterFloor(s,1);return s;
 }
 function ensureLayout(s){
@@ -163,5 +176,5 @@ function canSelect(s,selected,owner,mode){if(selected.includes(owner)||selected.
 function record(s,owners,mode){if(['party','secret'].includes(mode))return;for(const o of owners){if(s.used.length===s.config.players)s.used=[];if(!s.used.includes(o))s.used.push(o);}if(s.used.length===s.config.players)s.used=[];}
 function riskDamage(passed,total){return Math.max(0,Math.round(30*(1-passed/total)));}
 function valid(s){return !!(s?.version===2&&(floor(s)?.byId[s.room]||floor(s)?.retired[s.room])&&Array.isArray(s.heroes)&&s.heroes.length&&s.config&&Array.isArray(s.campaign)&&s.campaign.length===4&&Array.isArray(s.visited)&&s.visited.every(id=>floor(s).byId[id]||floor(s).retired[id])&&s.facing>=0&&s.facing<4&&s.navigator>=1&&s.navigator<=s.config.players);}
-return {FLOORS,floor,COLORS,MOB_IDS,directions,generateCampaign,applyLayout,replaceLayout,resolveTestBoss,ensureLayout,enterFloor,newState,encounterAt,clearEncounter,resetEncounter,portalRoom,walkingDistance,territoryFor,travel,moveInfo,unlock,explorationCount,canPortal,returnToDoor,canContinue,completeMap,complete,objectAt,visitObject,nextNavigator,countFor,canSelect,record,riskDamage,valid};
+return {FLOORS,ROUTES,floor,COLORS,MOB_IDS,directions,generateCampaign,applyLayout,replaceLayout,resolveTestBoss,ensureLayout,enterFloor,newState,encounterAt,clearEncounter,resetEncounter,portalRoom,walkingDistance,territoryFor,travel,moveInfo,unlock,explorationCount,canPortal,returnToDoor,canContinue,completeMap,complete,objectAt,visitObject,nextNavigator,countFor,canSelect,record,riskDamage,valid};
 });

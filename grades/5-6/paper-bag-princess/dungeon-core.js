@@ -62,12 +62,15 @@ function damageBudget(enemy,heroes){
  const bonus=heroes.some(h=>h.id==='bard')?.5*sum(damage.slice(0,enemy.boss?1:2))*1.35:0;
  return base+bonus;
 }
-function hpFor(enemy,heroes,difficulty){
+function hpFor(enemy,heroes,difficulty,miniBoss=false){
  const peak=damageBudget(enemy,heroes);
  const scale=[.90,1,1.12][difficultyLevels.indexOf(difficulty)]||1;
  // Every normal monster survives even a theoretical perfect opening round.
  // This gives every class at least one opportunity to use its move.
- return Math.max(enemy.boss?44:24,Math.ceil(peak*Math.max(1.04,enemy.hp*scale)));
+ const size=heroes.length,damageCount=heroes.filter(h=>isDamage(h.id)).length;
+ const rounds=miniBoss?Math.max(2.05,enemy.hp*1.22):Math.max(1.30,enemy.hp);
+ const support=Math.max(0,size-damageCount)*Math.min(3,peak*.045);
+ return Math.max(enemy.boss?44:24,Math.ceil((peak*rounds+support)*scale),Math.ceil(peak*(miniBoss?1.80:1.08)));
 }
 function fastRoundLimit(enemy,difficulty){
  const scale=[.90,1,1.12][difficultyLevels.indexOf(difficulty)]||1;
@@ -75,7 +78,7 @@ function fastRoundLimit(enemy,difficulty){
 }
 function validateConfig(config){
  const players=Number(config.players),party=Number(config.party);owners(players,party);
- return {players,party,theme:'paper',difficulty:difficultyLevels.includes(config.difficulty)?config.difficulty:'medium',planSeconds:[20,30,45,60].includes(+config.planSeconds)?+config.planSeconds:45,adaptive:config.adaptive!==false,guidance:config.guidance!==false,korean:config.korean!==false,length:['short','normal','long'].includes(config.length)?config.length:'short',encounter:byMonster[config.encounter]?config.encounter:config.encounter==='gauntlet'?'gauntlet':'zombie'};
+ return {players,party,theme:'paper',difficulty:difficultyLevels.includes(config.difficulty)?config.difficulty:'medium',planSeconds:0,adaptive:config.adaptive!==false,guidance:config.guidance!==false,korean:config.korean!==false,length:['short','normal','long'].includes(config.length)?config.length:'short',encounter:byMonster[config.encounter]?config.encounter:config.encounter==='gauntlet'?'gauntlet':'zombie'};
 }
 function start(config,ids,enemyId=config.encounter,rng=Math.random,prior=null){
  const c=validateConfig(config),heroes=heroesFrom(ids,c.players);if(heroes.length!==c.party)throw Error('Finish choosing all characters.');
@@ -200,7 +203,7 @@ function resolve(m,scores={}){
  const hitEnemy=(n,h,s,kind='damage')=>{
   if(m.mortal)return 0;
   const old=m.enemyHP;m.enemyHP=clamp(round(m.enemyHP-n),0,m.enemyMax);
-  if(boss&&(m.roundActed||[]).length<m.heroes.length&&m.enemyHP<=0){m.enemyHP=1;m.mortal=true;}
+  if((boss?(m.roundActed||[]).length:m.acted.length)<m.heroes.length&&m.enemyHP<=0){m.enemyHP=1;m.mortal=true;}
   add(kind,old-m.enemyHP,h,s);credit(h?.owner||(kind==='poison-tick'?m.poisonOwner:null),'damage',old-m.enemyHP);return old-m.enemyHP;
  };
  const hurtParty=(n,s,block=0,h=null,kind='enemy-hit')=>{
@@ -250,7 +253,7 @@ function resolve(m,scores={}){
  }
  if(m.enemyPoison.left&&m.partyHP>0&&!m.mortal&&m.enemyHP>0){hitEnemy(m.enemyPoison.amount,null,null,'poison-tick');if(!--m.enemyPoison.left)m.enemyPoison.amount=0;}
  if(m.partyPoison.left&&m.partyHP>0&&m.enemyHP>0&&!m.mortal){hurtParty(m.partyPoison.amount,null,0,null,'poison-tick-party');if(!--m.partyPoison.left)m.partyPoison.amount=0;}
- if(boss&&m.mortal&&(m.roundActed||[]).length===m.heroes.length)m.enemyHP=0;
+ if(m.mortal&&(boss?(m.roundActed||[]).length:m.acted.length)===m.heroes.length)m.enemyHP=0;
  // All heroes get the dragon spotlight, even if a strong party reaches lethal early.
  if(boss&&m.partyHP<=0&&!m.allActed){
   // Retain loss possibility at the last hero, but finish the trial without eliminating a student.

@@ -1,6 +1,6 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CampaignLink=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const KEY='bookcamp-exploration-campaign-2-save',VERSION='20261231-15',levels=['easy','medium','hard'];
+const KEY='bookcamp-exploration-campaign-2-save',VERSION='20261231-16',levels=['easy','medium','hard'];
 const token=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const hp=n=>Number(n)>0?Math.max(1,Math.min(100,Math.round(Number(n)))):0;
 function ensure(s){
@@ -20,8 +20,8 @@ function pending(s,kind,more={}){const r=ensure(s);return r.pending??(r.pending=
 function match(s,C,rng=Math.random){const r=ensure(s),p=r.pending;if(!p||p.kind!=='combat'||p.result||r.status!=='active')throw Error('No active encounter');
  const config={...s.config,difficulty:r.difficulty,encounter:p.monster};const m=C.start(config,s.heroes.map(h=>h.id),p.monster,rng);
  m.heroes=s.heroes.map(h=>({...h}));m.partyHP=hp(p.startHP);
- const scale=(p.boss&&p.monster!=='dragon'?1.2:1)*({short:.9,normal:1,long:1.15}[s.config.length]||1);
- m.enemyMax=Math.max(24,Math.ceil(m.enemyMax*scale),Math.ceil(C.damageBudget(C.byMonster[p.monster],m.heroes)*1.04));if(p.weakness)m.enemyMax=Math.max(1,Math.ceil(m.enemyMax*.8));m.enemyHP=m.enemyMax;m.campaign=true;if(r.miniDecks)m.miniDecks=JSON.parse(JSON.stringify(r.miniDecks));return m;
+ m.enemyMax=C.hpFor(C.byMonster[p.monster],m.heroes,r.difficulty,p.boss&&p.monster!=='dragon');
+ if(p.weakness)m.enemyMax=Math.max(1,Math.ceil(m.enemyMax*.8));m.enemyHP=m.enemyMax;m.campaign=true;if(r.miniDecks)m.miniDecks=JSON.parse(JSON.stringify(r.miniDecks));return m;
 }
 function battleResult(m,C,status){return {status,hp:hp(m.partyHP),stars:status==='win'?C.summary(m).stars:0,ratings:m.ratings||[],contributions:m.contributions||{},miniDecks:m.miniDecks||{},turns:m.totalTurns};}
 function submit(storage,id,t,result){const s=load(storage),r=s?.run;if(!r||r.id!==id||r.pending?.token!==t||r.pending.result||r.status!=='active')return false;r.pending.result=result;return store(storage,s);}
@@ -49,15 +49,21 @@ function settle(s,E,D,choice='accept'){
 }
 function loss(s){const p=ensure(s).pending;if(p?.result?.status==='loss'&&!p.adjusted){adapt(s,0,true);p.adjusted=true;}}
 function rotate(s,E){const r=ensure(s);if(r.handover){r.handover=false;const h=s.heroes.find(h=>h.id===r.nextLeader);r.nextLeader=null;if(h){s.navigator=h.owner;s.navigatorHero=h.id;return s.heroes.filter(x=>x.owner===h.owner);}return E.nextNavigator(s);}return s.heroes.filter(h=>h.owner===s.navigator);}
-const clues={
- zombie:['It walks slowly. It has green skin.','천천히 걸어요. 피부가 초록색이에요.'],
- skeleton:['It has bones but no skin.','뼈가 있지만 피부가 없어요.'],
- spider:['It has eight legs and makes webs.','다리가 여덟 개이고 거미줄을 만들어요.'],
- troll:['It is very big and carries a club.','몸집이 크고 몽둥이를 들고 있어요.'],
- ghost:['It can float and pass through walls.','공중에 떠서 벽을 통과해요.'],
- golem:['Its body is made of stone.','몸이 돌로 되어 있어요.'],
- sorcerer:['It uses dark magic.','어둠의 마법을 써요.']
+const clueSets={
+ zombie:[['It walks slowly.','천천히 걸어요.'],['Its skin is green.','피부가 초록색이에요.'],['It comes back from the dead.','죽었다가 다시 살아나요.']],
+ skeleton:[['It has no skin.','피부가 없어요.'],['Its bones rattle.','뼈가 달그락거려요.'],['It has a skull.','해골이 있어요.']],
+ spider:[['It has eight legs.','다리가 여덟 개예요.'],['It makes sticky webs.','끈적한 거미줄을 만들어요.'],['It can crawl on the ceiling.','천장을 기어 다녀요.']],
+ troll:[['It is very big.','몸집이 아주 커요.'],['It carries a club.','몽둥이를 들고 있어요.'],['It has a loud roar.','크게 으르렁거려요.']],
+ ghost:[['It floats in the air.','공중에 떠 있어요.'],['It passes through walls.','벽을 통과해요.'],['It has no solid body.','단단한 몸이 없어요.']],
+ golem:[['Its body is made of stone.','몸이 돌로 되어 있어요.'],['It is very heavy.','몸이 아주 무거워요.'],['It moves like a living statue.','살아 있는 석상처럼 움직여요.']],
+ sorcerer:[['It casts dark magic.','어둠의 마법을 써요.'],['It wears a long robe.','긴 로브를 입어요.'],['It can cast spells with a staff.','지팡이로 주문을 써요.']]
 };
-function clue(s){return clues[s.exitBoss]||['The gate hides a portal to the next world.','문 뒤에 다음 세계로 가는 포털이 있어요.'];}
-return {KEY,VERSION,ensure,load,store,adapt,newFloor,difficulty,pending,match,battleResult,submit,settle,loss,rotate,clue,hp};
+function clues(s){return clueSets[s.exitBoss]||[['The gate hides a portal to the next world.','문 뒤에 다음 세계로 가는 포털이 있어요.']];}
+function clue(s){return clues(s)[0];}
+function noteClues(s,E,room=s.room){
+ const all=clues(s),letters=E.floor(s).rooms.filter(r=>r.object==='note'&&!s.encounters.some(e=>e.room===r.id)),i=letters.findIndex(r=>r.id===room);
+ if(i<0||letters.length<=1||all.length===1)return all;
+ return all.filter((_,j)=>j%letters.length===i);
+}
+return {KEY,VERSION,ensure,load,store,adapt,newFloor,difficulty,pending,match,battleResult,submit,settle,loss,rotate,clue,clues,noteClues,hp};
 });
