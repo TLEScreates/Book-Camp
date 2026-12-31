@@ -90,3 +90,39 @@ button:focus-visible,a:focus-visible {outline:3px solid #f6cc67;outline-offset:2
 .characters .character .desc{font-size:.82em;line-height:1.15}
 .characters .character .desc .ko{font-size:1em}
 .characters .character .ability .ko{font-size:1em}
+
+/* Full-screen final scorecard. All students are shown equally, no ranking. */
+#modal[data-kind="finished"]{background:linear-gradient(#30251ddb,#30251de8),url('../../../assets/dragon-dungeon/theatre/victory-backdrop.webp') center/cover;padding:clamp(8px,1.5vh,18px) 2vw;align-items:stretch}
+#modal[data-kind="finished"] .modal-card{width:100%;max-width:1700px;height:100%;max-height:100%;overflow:hidden;gap:clamp(5px,.8vh,12px);padding:clamp(9px,1.4vh,20px) clamp(10px,1.6vw,28px);border:3px solid #d2a45a;background:linear-gradient(120deg,#f8e6bc,#fff3d5 50%,#f1d5a3);box-shadow:inset 0 0 0 4px #fff0c8,0 6px 0 #4b3424;font-family:Stage Baloo,system-ui,sans-serif}
+#modal[data-kind="finished"] h2{font:700 clamp(24px,3.0vw,52px)/1.03 Stage Baloo,system-ui,sans-serif;color:#73382c;text-align:center;flex:none}
+#modal[data-kind="finished"] small{font-family:Stage Jua,system-ui,sans-serif;font-weight:400}
+#modal[data-kind="finished"] h2 small{display:block;font-size:.56em;line-height:1.1;margin-top:2px;color:#6f4f35}
+.victory-report{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1vh,12px)}
+.victory-banner{flex:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,3.9fr);gap:clamp(5px,.8vw,12px);padding:clamp(4px,.7vh,12px);border:2px solid #c5a064;border-radius:9px;background:#e8c794}
+.victory-rating{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.03}
+.victory-stars{display:flex;white-space:nowrap;gap:.12em;font-size:clamp(17px,2.5vw,43px);line-height:1.1}
+.victory-stars .earned{color:#eead23;-webkit-text-stroke:1px #966116;text-shadow:0 2px #aa7935}
+.victory-stars .unearned{color:#9b775145;-webkit-text-stroke:1px #987048}
+.victory-rating>b{font-size:clamp(12px,1.33vw,24px);color:#70452d;text-align:center}
+.victory-rating small,.victory-metric small{display:block;font-size:.82em;color:#654b38}
+.victory-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-width:0;gap:4px}
+.victory-metric{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;border-left:1px solid #a7824d58;padding:3px;line-height:1.05}
+.victory-metric>b{font-size:clamp(16px,2.15vw,36px);color:#60382a;white-space:nowrap;line-height:1.05}
+.victory-metric>span{font-size:clamp(11px,1.05vw,18px);color:#493a2d}
+.victory-section-title{flex:none;color:#6a432e;font-size:clamp(14px,1.65vw,27px);font-weight:700;line-height:1;text-align:center}
+.victory-section-title small{display:inline;margin-inline-start:.5em;font-size:.8em}
+.victory-players{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:clamp(4px,.7vw,12px)}
+.victory-player{min-width:0;min-height:0;background:#fff1d8;border:2px solid var(--player-border,#a1784f);border-radius:8px;display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-items:center;gap:clamp(2px,.4vh,6px);padding:clamp(3px,.55vw,10px);text-align:center;box-shadow:0 2px #bd9962}
+.victory-portraits{display:flex;justify-content:center;align-items:center;min-height:0;height:100%;width:100%;overflow:hidden}
+.victory-portraits img{display:block;width:auto;max-width:33%;height:100%;object-fit:contain;min-width:0;flex:0 1 auto}
+.victory-portraits img:only-child{max-width:90%}
+.victory-player h3{font:700 clamp(13px,1.5vw,25px)/1.02 Stage Baloo,system-ui,sans-serif;text-align:center;color:#633b2a}
+.victory-player h3 small{display:inline;font-size:.73em;margin-left:.35em;color:#765842}
+.victory-personal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 4px;font-size:clamp(10px,.95vw,16px);line-height:1.05;text-align:left}
+.victory-personal>span{background:#ead0a05c;border-radius:3px;padding:3px 5px;color:#5a4131;min-width:0}
+.victory-personal b{color:#7f4c26;font-weight:700}
+.victory-personal small{display:block;font-size:.9em;color:#705845}
+#modal[data-kind="finished"] .modal-buttons{flex:none;justify-content:flex-start;flex-wrap:nowrap}
+#modal[data-kind="finished"] .modal-buttons>*{flex:0 1 auto;min-width:clamp(120px,16vw,240px);min-height:44px;padding:5px 12px;line-height:1.05}
+@media(max-height:720px) and (orientation:landscape){.victory-player{gap:1px;padding:3px}.victory-personal>span{padding:2px 3px}.victory-personal{font-size:clamp(9px,.9vw,15px)}.victory-section-title{font-size:16px}#modal[data-kind="finished"] h2{font-size:28px}}
+@media(max-aspect-ratio:4/3){.victory-banner{grid-template-columns:1fr;gap:3px}.victory-rating{flex-direction:row;gap:12px}.victory-players{grid-template-columns:repeat(min(var(--columns),3),minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}.victory-personal{font-size:clamp(9px,1.5vw,15px)}.victory-portraits img{max-height:100%}}

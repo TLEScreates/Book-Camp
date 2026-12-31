@@ -125,3 +125,22 @@ html[data-hub-theme=dark] .dm-theme::after{content:'밝은 모드'}
 }
 
 .dm-nav-button[hidden]{display:none!important}
+
+.dm-cutscene-page .dm-scenes-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.dm-cutscene-page .dm-scene-card:not(.scene-victory){grid-template-columns:minmax(0,54fr) minmax(0,46fr)}
+.dm-cutscene-page .dm-scene-copy{padding:clamp(6px,.75vw,15px);min-height:0;gap:clamp(5px,1vh,12px)}
+.dm-cutscene-page .dm-scene-copy h2{font-size:clamp(17px,1.67vw,32px)}
+.scene-victory{--section:#91703c;--scene:#91703c;grid-column:3;grid-row:1/span 2;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+.scene-victory .dm-scene-copy{border-left:0;border-top:1px solid var(--dm-edge)}
+.scene-victory .preview-puppet.right{width:38%;height:48%;right:12%}
+.dm-cutscene-page .scene-victory h2{font-size:clamp(20px,2.2vw,42px)}
+@media(max-aspect-ratio:4/3){
+ .dm-cutscene-page .dm-scenes-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+ .dm-cutscene-page .dm-scene-card:not(.scene-victory){grid-template-columns:48% minmax(0,1fr);grid-template-rows:1fr}
+ .scene-victory{grid-column:1/-1;grid-row:auto;grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+ .dm-cutscene-page .dm-scene-copy h2{font-size:clamp(15px,2.3vw,28px)}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .dm-cutscene-page .dm-scene-card:not(.scene-victory){grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .dm-cutscene-page .dm-scene-copy h2{font-size:clamp(14px,3.9vw,20px)}
+}

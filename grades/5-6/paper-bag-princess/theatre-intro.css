@@ -147,3 +147,10 @@
 
 .theatre-volcano-drop{inset:17% 5.8% 19.2%}
 .theatre-volcano-drop img{object-position:center 32%}
+
+/* Finale props are cut paper suspended on visible strings. */
+.theatre-confetti{position:absolute;z-index:4;width:1.05cqw;height:1.25cqh;box-shadow:1px 2px 1px #56351f50;pointer-events:none;transform-origin:50% 0;clip-path:none;border-radius:1px}
+.theatre-confetti::before{content:"";position:absolute;left:48%;bottom:98%;height:100cqh;width:1px;background:#9b7855aa}
+.theatre-confetti[hidden]{display:none}
+.theatre-puppet[data-actor="bunting"]::before{left:5%;bottom:91%}
+.theatre-puppet[data-actor="bunting"]::after{left:95%;top:auto;bottom:91%;height:100cqh;width:2px;background:#b78b51;border:0;transform:none}

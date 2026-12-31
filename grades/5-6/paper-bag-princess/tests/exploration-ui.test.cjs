@@ -58,10 +58,27 @@ finale.t.frame(19000);assert.equal(finale.sounds.filter(v=>v?.endsWith('paper-th
 console.log('Dragon finale: single visible boss, taped storm overlay, synchronized one-shot thunder, boss roar/music, and no weather on other floors passed.');
 
 // DM menu links must start each isolated scene and return to the scene selector.
-for(const [lab,act,monster] of [['intro','intro',null],['castle-theatre','castle','skeleton'],['cavern-theatre','cavern','spider'],['volcano-theatre','volcano','golem']]){
+for(const [lab,act,monster] of [['intro','intro',null],['castle-theatre','castle','skeleton'],['cavern-theatre','cavern','spider'],['volcano-theatre','volcano','golem'],['victory-theatre','victory',null]]){
  let playback;
  const r=run('?test=1&lab='+lab,false,{MOB_IDS:require('../theatre-intro.js').MOB_IDS,play(opts){playback=opts;return {destroy(){}}}});
  assert.equal(r.t.view,'intro');assert.equal(playback.preview,true);assert.equal(playback.act,act);assert.equal(playback.monster,monster);assert.equal(playback.heroes.length,7);
- assert.equal(r.store.size,0);playback.onFinish({skipped:true});assert.equal(r.loc.href,'dm-cutscenes.html?v=20261231-22');assert.equal(r.store.size,0);
+ assert.equal(r.store.size,0);playback.onFinish({skipped:true});assert.equal(r.loc.href,'dm-cutscenes.html?v=20261231-23');assert.equal(r.store.size,0);
 }
-const menu=run('?test=1');menu.t.dmHub();assert.equal(menu.t.activeModal,'dm');assert.equal((menu.el('#modal').innerHTML.match(/class="dm-popup-tile"/g)||[]).length,6);assert(menu.el('#modal').innerHTML.includes('dm-cutscenes.html?v=20261231-22'));assert(!menu.el('#modal').innerHTML.includes('lab=volcano-theatre'));
+const menu=run('?test=1');menu.t.dmHub();assert.equal(menu.t.activeModal,'dm');assert.equal((menu.el('#modal').innerHTML.match(/class="dm-popup-tile"/g)||[]).length,6);assert(menu.el('#modal').innerHTML.includes('dm-cutscenes.html?v=20261231-23'));assert(!menu.el('#modal').innerHTML.includes('lab=volcano-theatre'));
+
+// Victory resumes as Act V exactly once; previews never mutate campaign state.
+{
+ const L=require('../campaign-link.js'),T=require('../theatre-intro.js');let playbacks=[];
+ const r=run('?resume=1',false,{MOB_IDS:T.MOB_IDS,play(opts){playbacks.push(opts);return {destroy(){}}}});
+ const heroes=C.heroesFrom(['knight','barbarian','archer','wizard','cleric','druid','rogue'],7);
+ const state=E.newState({players:7,party:7,difficulty:'medium',length:'normal',campfires:'standard'},heroes);
+ L.ensure(state);state.run.storyIntro='done';E.enterFloor(state,4);E.travel(state,'gate');
+ L.pending(state,'combat',{monster:'dragon',boss:true}).result={status:'win',hp:90,stars:4,ratings:[]};
+ r.store.set(L.KEY,JSON.stringify(state));r.t.resumeCampaign();
+ assert.equal(playbacks.length,1);assert.equal(playbacks[0].act,'victory');assert.equal(playbacks[0].preview,false);assert.deepEqual(playbacks[0].heroes,heroes);
+ assert.equal(JSON.parse(r.store.get(L.KEY)).run.victoryTheatre,'pending');
+ playbacks[0].onFinish({skipped:true});
+ assert.equal(r.t.activeModal,'finished');assert(r.el('#modal').innerHTML.includes('Adventure complete!'));assert.equal((r.el('#modal').innerHTML.match(/class="victory-player"/g)||[]).length,7);
+ assert.equal(JSON.parse(r.store.get(L.KEY)).run.victoryTheatre,'done');
+ r.t.resumeCampaign();assert.equal(playbacks.length,1);
+}

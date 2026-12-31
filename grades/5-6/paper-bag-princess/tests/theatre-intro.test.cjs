@@ -55,6 +55,12 @@ test('actual theatre controller: chosen puppets, pause, replay, skip, automatic 
  advance(38);assert(game.completed);assert.equal(endings.length,0);controls[1].events.click();assert.equal(game.elapsed,0);controls[4].events.click();assert.deepEqual(endings,[{skipped:true}]);
  ({game,endings,controls}=await launch(4,false,'volcano',null));assert(!find(document.body.children[0],'theatre-set').children.some(n=>n.dataset.actor==='monster'));advance(196);assert.deepEqual(endings,[{skipped:false}]);
 
+ ({game,endings,controls}=await launch(10,true,'victory'));advance(215);
+ const victorySet=find(document.body.children[0],'theatre-set'),fronts=victorySet.children.filter(n=>n.dataset.actor?.startsWith('hero'));
+ assert.equal(fronts.length,10);assert(fronts.every(n=>!n.hidden));assert.deepEqual(fronts.map(n=>n.firstChild.src.split('/').pop()),T.CLASSES.map(id=>id+'.webp'));
+ advance(65);assert(game.completed);assert.equal(endings.length,0);controls[1].events.click();assert.equal(game.elapsed,0);controls[4].events.click();assert.deepEqual(endings,[{skipped:true}]);
+ ({game,endings,controls}=await launch(4,false,'victory'));advance(280);assert.deepEqual(endings,[{skipped:false}]);
+
 });
 
 test('castle act uses the actual won monster, includes no-boss/skip paths, clean scene and durable handover',()=>{

@@ -1,10 +1,11 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CampaignLink=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const KEY='bookcamp-exploration-campaign-2-save',VERSION='20261231-16',levels=['easy','medium','hard'];
+const KEY='bookcamp-exploration-campaign-2-save',VERSION='20261231-23',levels=['easy','medium','hard'];
 const token=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const hp=n=>Number(n)>0?Math.max(1,Math.min(100,Math.round(Number(n)))):0;
 function ensure(s){
- s.run??={id:token(),status:s.finished?'ended':'active',difficulty:s.config.difficulty||'medium',streak:0,strong:0,pending:null,handover:false,results:[],skips:0};
+ s.run??={id:token(),status:s.finished?'ended':'active',difficulty:s.config.difficulty||'medium',streak:0,strong:0,pending:null,handover:false,results:[],skips:0,startedAt:Date.now()};
+ if(!Number.isFinite(s.run.startedAt)){const t=parseInt(String(s.run.id).split('-')[0],36);if(Number.isFinite(t)&&t>1577836800000&&t<=Date.now())s.run.startedAt=t;}
  for(let p=1;p<=s.config.players;p++){s.activityStats??={};const v=s.activityStats[p]??={stars:0,done:0,best:null,walk:0};for(const k of ['combatStars','activityStars','damage','prevented','healed','combatMoves','activities'])v[k]??=0;}
  return s.run;
 }
@@ -30,7 +31,7 @@ function combatStats(s,res){for(const row of res.ratings||[]){if(!row.attempted&
 function settle(s,E,D,choice='accept'){
  const r=ensure(s),p=r.pending,res=p?.result;if(!p||!res||p.floor!==s.floorNumber||p.room!==s.room)return false;
  const failed=res.status==='loss';if(failed&&choice==='accept')return false;
- if(choice==='retry'){s.hp=p.startHP;p.token=token();p.result=null;p.adjusted=false;return true;}
+ if(choice==='retry'){r.retries=(r.retries||0)+1;s.hp=p.startHP;p.token=token();p.result=null;p.adjusted=false;return true;}
  const skip=choice==='continue'||res.status==='skip',end=choice==='end';
  s.hp=end?hp(res.hp):choice==='continue'||res.status==='skip'&&hp(res.hp)===0?50:hp(res.hp);
  if(p.kind==='combat'){
@@ -44,7 +45,7 @@ function settle(s,E,D,choice='accept'){
  r.results.push({kind:p.kind,id:p.monster||p.id,floor:p.floor,stars:res.stars||0,status:end?'ended':skip?'skipped':res.status});
  if(skip)r.skips++;
  r.pending=null;
- if(end||p.monster==='dragon'){r.status=end||skip?'ended':'complete';s.finished=true;r.handover=false;}else r.handover=true;
+ if(end||p.monster==='dragon'){r.status=end||skip?'ended':'complete';s.finished=true;r.handover=false;r.finishedAt??=Date.now();if(r.status==='complete'&&res.status==='win'&&p.monster==='dragon')r.victoryTheatre='pending';}else r.handover=true;
  return true;
 }
 function loss(s){const p=ensure(s).pending;if(p?.result?.status==='loss'&&!p.adjusted){adapt(s,0,true);p.adjusted=true;}}
@@ -65,5 +66,12 @@ function noteClues(s,E,room=s.room){
  if(i<0||letters.length<=1||all.length===1)return all;
  return all.filter((_,j)=>j%letters.length===i);
 }
-return {KEY,VERSION,ensure,load,store,adapt,newFloor,difficulty,pending,match,battleResult,submit,settle,loss,rotate,clue,clues,noteClues,hp};
+function summary(s,D){
+ const r=ensure(s),results=r.results||[],won=r.status==='complete',wins=results.filter(x=>x.status==='win'),scored=results.map(x=>x.status==='win'?Math.min(5,Math.max(0,Number(x.stars)||0)):0);
+ const perfect=won&&s.hp===100&&scored.length>0&&scored.every(x=>x===5)&&!r.skips&&!r.retries;
+ const stars=perfect?5:Math.min(4,Math.round(scored.reduce((a,b)=>a+b,0)/Math.max(1,scored.length)));
+ const elapsed=Number.isFinite(r.startedAt)&&Number.isFinite(r.finishedAt)&&r.finishedAt>=r.startedAt?Math.floor((r.finishedAt-r.startedAt)/1000):null;
+ return {won,stars,elapsed,hp:s.hp,monsters:wins.filter(x=>x.kind==='combat').length,puzzles:wins.filter(x=>x.kind==='activity'&&D.byId[x.id]&&!D.byId[x.id].risk).length,hazards:wins.filter(x=>x.kind==='activity'&&D.byId[x.id]?.risk).length};
+}
+return {KEY,VERSION,summary,ensure,load,store,adapt,newFloor,difficulty,pending,match,battleResult,submit,settle,loss,rotate,clue,clues,noteClues,hp};
 });
