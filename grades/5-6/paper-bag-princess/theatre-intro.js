@@ -30,11 +30,26 @@
   cue(67.5,74.2,"Castle, forest, caves, then the volcano.","성, 숲, 동굴, 그리고 화산!",50,22,53,'string','bag'),
   cue(74.7,81.8,"Find the keys. Work together. Let's go!","열쇠를 찾고 함께 힘을 모아! 출발!",65,23,46,'string','bag','shout'),
  ];
+ // Independent cut-out scenery pieces, all tied to the stage rig — never a map board.
+ const INTRO_PLACES=[
+  ['Castle','성',T+'place-castle.webp'],
+  ['Forest','숲',T+'place-forest.webp'],
+  ['Caverns','동굴',T+'place-caverns.webp'],
+  ['Volcano','화산',T+'place-volcano.webp']
+ ];
+ const SCENERY_X=[32,49.3,66.6,83.9];
+ const SCENERY_Y=[75.2,75.2,75.2,75.2];
+ function hangingTrack(i,start,end){
+  const x=SCENERY_X[i],y=SCENERY_Y[i],tilt=i%2===0?-1.4:1.4;
+  return [[0,x,-40,tilt,1],[start,x,-40,tilt,1],
+   [start+1.15,x,y+1.1,-tilt*2.1,1],[start+1.8,x,y,tilt,1],[end,x,y,tilt,1],
+   [end+1.1,x,-40,-tilt,1]];
+ }
  // Frame: [seconds, x%, bottom y%, rotation in degrees, scale].
  // Each track is composed of hand-puppet poses rather than a walking cycle.
  const TRACKS={
   castle:[[0,50,78,0,1],[18.4,50,78,0,1],[19.2,49,78,-3,1],[19.55,51,78,5,1],[20,50,78,-8,1],[21.2,43,79,-19,1],[23.1,30,115,-63,.94],[86,30,115,-63,.94]],
-  rubble:[[0,48,120,0,1],[22.8,48,120,0,1],[24.0,48,78.7,0,1],[24.35,48,80,0,1],[80.8,48,80,0,1],[82.5,48,120,0,1]],
+  rubble:[[0,48,120,0,1],[22.8,48,120,0,1],[24.0,48,78.7,0,1],[24.35,48,80,0,1],[66.1,48,80,0,1],[67.1,48,126,0,1],[86,48,126,0,1]],
   royal:[[0,27,126,-12,1],[3.5,27,126,-12,1],[4.6,26,79,4,1],[5.1,26,80,0,1],[10.4,26,79,-4,1],[11.1,27,80,2,1],[15.8,27,80,0,1],[17,21,80,-17,1],[18.5,20,79,5,1],[20.6,19,83,-22,1],[22.5,25,84,9,1],[27.8,28,79,-6,1],[29.1,25,80,4,1],[32.8,25,80,0,1],[34.4,25,124,-12,1],[86,25,124,-12,1]],
   proud:[[0,74,128,12,1],[5.5,74,128,12,1],[6.6,73,80,-5,1],[10.3,72,80,5,1],[12.0,71,80,-10,1],[14.8,71,80,7,1],[16.3,73,80,0,1],[17.1,73,124,7,1],[86,73,124,7,1]],
   scared:[[0,73,124,7,1],[16.4,73,124,7,1],[17.3,73,80,0,1],[19.5,76,80,-12,1],[21.5,75,69,17,1],[23.7,78,62,-17,.96],[25.3,84,48,18,.9],[27.4,106,25,30,.68],[28.1,121,8,30,.6],[86,121,8,30,.6]],
@@ -45,8 +60,8 @@
   smoke:[[0,49,-32,-9,1],[20.7,49,-32,-9,1],[22.4,47,62,-12,1],[25.1,48,55,7,1],[28.5,49,-32,8,1],[86,49,-32,8,1]],
   bagprop:[[0,51,-25,0,1],[30.9,51,-25,0,1],[32.25,51,66,-7,1],[33.1,50,65,7,1],[34.2,35,78,-15,.95],[35.2,35,121,7,.95],[86,35,121,7,.95]],
   bag:[[0,27,126,-10,1],[34.4,27,126,-10,1],[35.3,28,81,7,1],[36.1,28,80,0,1],[40.5,28,80,-4,1],[41.9,31,80,3,1],[46.4,36,80,-6,1],[47.8,43,80,10,1],[48.7,60,80,-4,1],[53.9,61,80,4,1],[55.1,62,80,-8,1],[61,62,80,3,1],[61.6,40,80,-6,1],[66.3,39,80,0,1],[67.5,17,81,-5,.86],[74.1,17,81,6,.86],[75.0,38,80,-8,1],[80.8,40,80,9,1],[82.0,42,125,10,1],[86,42,125,10,1]],
-  map:[[0,56,-45,0,1],[66.6,56,-45,0,1],[68.1,56,79,-1,1],[69.1,56,78,1,1],[73.9,56,78,-1,1],[74.8,56,-45,2,1],[86,56,-45,2,1]],
  };
+ for(let i=0;i<INTRO_PLACES.length;i++)TRACKS['place'+i]=hangingTrack(i,66.7+i*.55,73.9+i*.07);
  const ACTORS=[
   ['castle',G+'forest-castle.webp',46,1,false],['rubble',A+'explore/rubble.webp',16,1,false],
   ['royal',T+'elizabeth-royal.webp',43,4,false],['proud',T+'ronald-proud.webp',42,4,false],
@@ -54,8 +69,9 @@
   ['fire1',G+'forest-fire.webp',31,3,true],['fire2',G+'forest-fire.webp',37,3,true],['fire3',G+'forest-fire.webp',25,3,true],
   ['smoke',A+'explore/mountain-smoke.webp',24,3,true],
   ['bagprop',G+'forest-bag.webp',19,5,true],['bag',T+'elizabeth-bag.webp',43,4,false],
+  ...INTRO_PLACES.map((a,i)=>['place'+i,a[2],34,8,true]),
  ];
- const SFX=[{t:.3,k:'curtain'},{t:4.5,k:'pop'},{t:6.6,k:'pop'},{t:11.2,k:'tap'},{t:15.9,k:'swoosh'},{t:16.65,k:'roar'},{t:17.25,k:'pop'},{t:19.2,k:'thump'},{t:20.1,k:'rustle'},{t:21.2,k:'thump'},{t:22.9,k:'crash'},{t:26.1,k:'swoosh'},{t:28.1,k:'tap'},{t:32.15,k:'rustle'},{t:34.1,k:'rustle'},{t:35.3,k:'pop'},{t:47.7,k:'swoosh'},{t:48.4,k:'pop'},{t:54.9,k:'tap'},{t:61.5,k:'tap'},{t:67.4,k:'rustle'},{t:74.25,k:'swoosh'},{t:82.0,k:'curtain'}];
+ const SFX=[{t:.3,k:'curtain'},{t:4.5,k:'pop'},{t:6.6,k:'pop'},{t:11.2,k:'tap'},{t:15.9,k:'swoosh'},{t:16.65,k:'roar'},{t:17.25,k:'pop'},{t:19.2,k:'thump'},{t:20.1,k:'rustle'},{t:21.2,k:'thump'},{t:22.9,k:'crash'},{t:26.1,k:'swoosh'},{t:28.1,k:'tap'},{t:32.15,k:'rustle'},{t:34.1,k:'rustle'},{t:35.3,k:'pop'},{t:47.7,k:'swoosh'},{t:48.4,k:'pop'},{t:54.9,k:'tap'},{t:61.5,k:'tap'},{t:67.4,k:'rustle'},{t:67.85,k:'pop'},{t:68.4,k:'pop'},{t:68.95,k:'pop'},{t:69.5,k:'pop'},{t:74.25,k:'swoosh'},{t:82.0,k:'curtain'}];
  const MARKS=[
   {start:15.65,end:18.25,x:21,y:46,txt:'!',kind:'shock'},
   {start:21.65,end:24.15,x:45,y:46,txt:'CRASH!',kind:'crash'},
@@ -85,6 +101,7 @@
      if(speaking){p[2]+=Math.sin(t*12)*2.5;p[1]-=Math.abs(Math.sin(t*9))*.32;}
      if(id.startsWith('fire')&&p[1]>0)p[2]+=Math.sin(t*4+Number(id.slice(-1)))*5;
      if(id==='dragon'&&p[0]<110&&t<28)p[2]+=Math.sin(t*6)*2;
+     if(id.startsWith('place')&&p[1]>25)p[2]+=Math.sin(t*2.2+Number(id.slice(-1)))*1.05;
      poses[id]=p;
    }
    return {t,cue,poses,curtain:t<3.4?ease((t-.15)/3.25):t>=81.9?1-ease((t-81.9)/3.55):1,
@@ -268,11 +285,12 @@
  // Act IV: the mountain reveal and the four final trials, before the dragon fight.
  const VOLCANO_DURATION=48;
  const VOLCANO_TRIALS=[
-  ['Windy Bridge','바람 부는 다리',G+'finale-bridge.webp'],
-  ['Burning Gate','불타는 문',G+'finale-gate.webp'],
-  ['Lava Stones','용암 디딤돌',G+'finale-stone.webp'],
-  ['Trial of Memories','기억의 시험',G+'finale-dream.webp']
+  ['Windy Bridge','바람 부는 다리',T+'trial-windy-bridge.webp'],
+  ['Burning Gate','불타는 문',T+'trial-burning-gate.webp'],
+  ['Lava Stones','용암 디딤돌',T+'trial-lava-stones.webp'],
+  ['Trial of Memories','기억의 시험',T+'trial-memories.webp']
  ];
+ const TRIAL_LAYERS=['trial-windy-bridge-base.webp','trial-windy-cloud-left.webp','trial-windy-cloud-right.webp','trial-burning-firelight.webp'].map(x=>T+x);
  const VOLCANO_CUES=[
   cue(1.2,4.0,'Caverns complete!','동굴 탐험 완료!',50,26,44,'string','','title'),
   cue(4.25,8.25,'We made it! One more to go!','해냈어! 이제 하나만 남았어!',31,22,45,'string','bag'),
@@ -301,14 +319,13 @@
   smoke:[[0,52,-35,0,1],[25.0,52,-35,0,1],[26.1,52,65,0,1],[29.15,54,55,12,1],[30.4,54,-35,12,1]]
  };
  for(let i=0;i<4;i++){
-  const x=32+i*17,start=37.65+i*.26;
-  VOLCANO_TRACKS['trial'+i]=[[0,x,-32,0,1],[start,x,-32,-5,1],[start+1.3,x,76,3,1],[start+1.8,x,75,-2,1],[start+2.3,x,75,0,1],[48,x,75,0,1]];
+  VOLCANO_TRACKS['trial'+i]=hangingTrack(i,37.4+i*.44,45.55+i*.06);
  }
  const VOLCANO_MARKS=[
   {start:6.05,end:7.45,x:48,y:42,txt:'!',kind:'shock'},
   {start:24.7,end:25.8,x:53,y:44,txt:'WHOOSH!',kind:'crash'}
  ];
- const VOLCANO_SFX=[{t:.35,k:'curtain'},{t:3.8,k:'pop'},{t:6.55,k:'thump'},{t:8.8,k:'rustle'},{t:12.4,k:'swoosh'},{t:15.25,k:'crash'},{t:17.15,k:'roar'},{t:17.45,k:'pop'},{t:24.7,k:'swoosh'},{t:25.05,k:'thump'},{t:29.8,k:'rustle'},{t:38.95,k:'pop'},{t:39.21,k:'pop'},{t:39.47,k:'pop'},{t:39.73,k:'pop'},{t:44.65,k:'crash'},{t:45.0,k:'roar'},{t:45.6,k:'curtain'}];
+ const VOLCANO_SFX=[{t:.35,k:'curtain'},{t:3.8,k:'pop'},{t:6.55,k:'thump'},{t:8.8,k:'rustle'},{t:12.4,k:'swoosh'},{t:15.25,k:'crash'},{t:17.15,k:'roar'},{t:17.45,k:'pop'},{t:24.7,k:'swoosh'},{t:25.05,k:'thump'},{t:29.8,k:'rustle'},{t:38.55,k:'pop'},{t:38.99,k:'pop'},{t:39.43,k:'pop'},{t:39.87,k:'pop'},{t:44.65,k:'crash'},{t:45.0,k:'roar'},{t:45.6,k:'curtain'}];
  function volcanoVictoryMonster(s){return floorVictoryMonster(s,3)}
  function volcanoScene(monster){
   const chosen=MOB_IDS.includes(monster)?monster:null;
@@ -326,10 +343,10 @@
    ['scared',T+'volcano-ronald-cage.webp',34,7,true],
    ['fire1',G+'finale-red-fire.webp',26,8,true],
    ['smoke',A+'explore/mountain-smoke.webp',18,8,true],
-   ...VOLCANO_TRIALS.map((a,i)=>['trial'+i,a[2],25,8,true]),
+   ...VOLCANO_TRIALS.map((a,i)=>['trial'+i,a[2],34,8,true]),
    ...(chosen?[['monster',A+'paper/enemy-'+chosen+'.webp',39,6,false]]:[])
   ];
-  return {type:'volcano',duration:VOLCANO_DURATION,actors,score:T+'volcano-score.mp3',startBackground:cavernBg,background:T+'volcano-backdrop.webp',trials:VOLCANO_TRIALS,
+  return {type:'volcano',duration:VOLCANO_DURATION,actors,score:T+'volcano-score.mp3',startBackground:cavernBg,background:T+'volcano-backdrop.webp',trials:VOLCANO_TRIALS,stageProps:VOLCANO_TRIALS,extraAssets:TRIAL_LAYERS,
    sfx:VOLCANO_SFX.filter(x=>chosen||x.t!==6.55),state:t=>volcanoStateAt(t,chosen)};
  }
  function volcanoStateAt(t,monster){
@@ -343,7 +360,7 @@
    if(id==='scared')p[2]+=Math.sin(t*2.8)*2;
    if(id.startsWith('cloud'))p[2]+=Math.sin(t*1.8+(id==='cloudL'?0:2))*1.8;
    if(id==='fire1'&&p[1]>30)p[2]+=4*Math.sin(t*8);
-   if(id.startsWith('trial')&&t>39.9)p[2]+=.8*Math.sin(t*2+Number(id.slice(-1)));
+   if(id.startsWith('trial')&&p[1]>25)p[2]+=1.1*Math.sin(t*2.2+Number(id.slice(-1)));
    poses[id]=p;
   }
   const shake=[15.25,17.15,44.65].reduce((a,start)=>{const dt=t-start;return a+(dt>=0&&dt<.65?Math.sin(dt*36)*(1-dt/.65)*.34:0)},0);
@@ -418,15 +435,14 @@
    mark:VICTORY_MARKS.find(m=>t>=m.start&&t<m.end)||null,reacting:t>4&&t<13||t>29&&t<44};
  }
 
- const assets=[T+'stage-frame.webp',T+'curtain.webp',T+'garden-backdrop.webp',...ACTORS.map(x=>x[1]),
-  G+'sign-castle.webp',G+'forest-tree.webp',G+'cavern-crystal-purple.webp',A+'explore/mountain-volcano.webp'];
- const introScene={type:'intro',duration:DURATION,actors:ACTORS,score:T+'intro-score.mp3',sfx:SFX,state:stateAt};
+ const assets=[T+'stage-frame.webp',T+'curtain.webp',T+'garden-backdrop.webp',...ACTORS.map(x=>x[1])];
+ const introScene={type:'intro',duration:DURATION,actors:ACTORS,score:T+'intro-score.mp3',sfx:SFX,stageProps:INTRO_PLACES,state:stateAt};
  const warmed=new Map();
  function preload(scene=introScene){
    if(typeof Image==='undefined')return Promise.resolve();
    const key=scene.type+':'+(scene.type==='victory'?scene.actors.filter(a=>a[0].startsWith('hero')).map(a=>a[1]).join(','):(scene.actors.find(a=>a[0]==='monster')?.[1]||''));
    if(!warmed.has(key)){
-    const sources=scene.type==='intro'?assets:[T+'stage-frame.webp',T+'curtain.webp',scene.startBackground||T+'garden-backdrop.webp',scene.background,...scene.actors.map(a=>a[1]).filter(Boolean)];
+    const sources=scene.type==='intro'?assets:[T+'stage-frame.webp',T+'curtain.webp',scene.startBackground||T+'garden-backdrop.webp',scene.background,...scene.actors.map(a=>a[1]).filter(Boolean),...(scene.extraAssets||[])];
     warmed.set(key,Promise.allSettled([...new Set(sources)].map(src=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src=src;if(i.complete)ok();}))));
    }
    return warmed.get(key);
@@ -454,13 +470,27 @@
    if(forestDrop){img(forestDrop,scene.background);dom('i','drop-rope',forestDrop);dom('i','drop-rope',forestDrop);}
    const dusk=dom('div','theatre-dusk',set);dom('div','theatre-floor-shadow',set);
    const confetti=scene.type==='victory'?Array.from({length:20},(_,i)=>{const n=dom('i','theatre-confetti',set);n.style.left=(8+(i*37%84))+'%';n.style.background=['#e6b944','#ed795e','#8cad60','#b88cc9','#5ba8af'][i%5];return n;}):[];
-   const actors={};
+   const actors={},propLayers=[];
    for(const [id,src,h,z,hanging] of scene.actors){const node=dom('div','theatre-puppet'+(hanging?' is-hanging':''),set);
-    node.dataset.actor=id;node.style.setProperty('--h',h+'%');node.style.setProperty('--z',String(z));if(src){img(node,src);if(scene.trials&&id.startsWith('trial')){node.className+=' theatre-trial';const a=scene.trials[Number(id.slice(5))];label(dom('div','trial-label',node),a[0],a[1]);}}else{node.className+=' theatre-eyes';dom('span','',node);dom('span','',node);}actors[id]=node;}
-   const map=scene.type==='intro'?dom('div','theatre-map',set):null;
-   const route=[['Castle','성',G+'forest-castle.webp'],['Forest','숲',G+'forest-tree.webp'],['Caverns','동굴',G+'cavern-crystal-purple.webp'],['Volcano','화산',A+'explore/mountain-volcano.webp']];
-   if(map)route.forEach(([en,ko,src],i)=>{if(i){const arrow=dom('b','map-arrow',map);arrow.textContent='›';}
-    const stop=dom('div','map-stop',map);img(stop,src);const l=dom('b','',stop);l.textContent=en;const q=dom('span','',stop);q.lang='ko';q.textContent=ko;});
+    node.dataset.actor=id;node.style.setProperty('--h',h+'%');node.style.setProperty('--z',String(z));
+    if(src){
+     const isProp=scene.stageProps&&/^(place|trial)\d$/.test(id);
+     if(isProp){
+      const i=Number(id.slice(-1)),a=scene.stageProps[i];
+      node.className+=' theatre-scenery-prop';node.dataset.propStyle=scene.type+'-'+i;
+      const cutout=dom('div','scenery-cutout',node);
+      if(scene.type==='volcano'&&i===0){
+       img(cutout,TRIAL_LAYERS[0],'scenery-base');
+       propLayers.push({kind:'cloud-left',node:img(cutout,TRIAL_LAYERS[1],'scenery-layer scenery-cloud-left')},
+        {kind:'cloud-right',node:img(cutout,TRIAL_LAYERS[2],'scenery-layer scenery-cloud-right')});
+      }else{
+       img(cutout,src,'scenery-base');
+       if(scene.type==='volcano'&&i===1)propLayers.push({kind:'fire',node:img(cutout,TRIAL_LAYERS[3],'scenery-layer scenery-fire')});
+      }
+      const tag=dom('div','scenery-tag',node);label(tag,a[0],a[1]);
+     }else img(node,src);
+    }else{node.className+=' theatre-eyes';dom('span','',node);dom('span','',node);}
+    actors[id]=node;}
    const mark=dom('div','theatre-mark',set),markText=dom('b','',mark);
    const speech=dom('div','theatre-bubble',set);speech.setAttribute('role','status');speech.setAttribute('aria-live','polite');
    const paper=dom('div','bubble-paper',speech),en=dom('p','bubble-en',paper),ko=dom('p','bubble-ko',paper);ko.lang='ko';dom('i','tape',speech);dom('i','tape',speech);
@@ -481,7 +511,7 @@
    const fullBtn=button('Full screen','전체 화면','',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});});
    const soundBtn=button('Sound off','소리 꺼짐','',()=>{opts.toggleSound?.();syncAudio(true)});
    const skipBtn=button(opts.preview?'Back to scenes':scene.type!=='intro'?'Skip scene':'Skip intro',opts.preview?'이야기 극장':'건너뛰기','skip',()=>finish(true));
-   const music=new Audio(scene.score);music.preload='auto';music.loop=false;
+   const music=new Audio(scene.score+'?v=20270101-1');music.preload='auto';music.loop=false;
    function syncAudio(seek=false){
      let a=settings();music.volume=clamp((Number(a.music)||0)/100*.68);
      label(soundBtn,a.on?'Sound on':'Sound off',a.on?'소리 켜짐':'소리 꺼짐');
@@ -511,7 +541,13 @@
     node.hidden=y>117||y<-25||x>122||x<-22||scale<.02;}
    function render(t){
      const st=scene.state(t);
-     for(const id of Object.keys(actors))pose(actors[id],st.poses[id]);if(map)pose(map,st.poses.map);
+     for(const id of Object.keys(actors))pose(actors[id],st.poses[id]);
+     // Local movement stays attached to the cutout and follows the same timeline
+     // as the stage. Pausing/replaying never starts a separate CSS animation.
+     for(const {kind,node} of propLayers){
+      if(kind==='fire')node.style.opacity=String(.2+.5*(.5+.5*Math.sin(t*7.3)*Math.cos(t*3.1)));
+      else{const phase=t*2.2+(kind==='cloud-left'?0:Math.PI);node.style.transform='translate('+(.32*Math.sin(phase))+'cqw,'+(.55*Math.cos(phase))+'cqh) rotate('+(2.1*Math.sin(phase))+'deg)';}
+     }
      if(forestDrop)forestDrop.style.transform='translateY('+((st.forest-1)*100)+'%)';
      if(actors.eyes)actors.eyes.style.setProperty('--blink',String(st.blink||1));
      if(scene.type==='cavern'){
@@ -579,5 +615,5 @@
    });
    return {destroy,replay,finish,render,get elapsed(){return elapsed},get paused(){return paused},get completed(){return completed}};
  }
- return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES,castleScene,castleStateAt,castleVictoryMonster,FOREST_DURATION,FOREST_CUES,MOB_IDS,cavernScene,cavernStateAt,forestVictoryMonster,CAVERN_DURATION,CAVERN_CUES,volcanoScene,volcanoStateAt,volcanoVictoryMonster,VOLCANO_DURATION,VOLCANO_CUES,VOLCANO_TRIALS,victoryScene,victoryStateAt,VICTORY_DURATION,VICTORY_CUES};
+ return {play,preload,stateAt,sample,speechAt,CUES,TRACKS,ACTORS,DURATION,CLASSES,castleScene,castleStateAt,castleVictoryMonster,FOREST_DURATION,FOREST_CUES,MOB_IDS,cavernScene,cavernStateAt,forestVictoryMonster,CAVERN_DURATION,CAVERN_CUES,volcanoScene,volcanoStateAt,volcanoVictoryMonster,VOLCANO_DURATION,VOLCANO_CUES,VOLCANO_TRIALS,INTRO_PLACES,victoryScene,victoryStateAt,VICTORY_DURATION,VICTORY_CUES};
 });

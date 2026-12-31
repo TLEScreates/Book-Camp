@@ -36,18 +36,6 @@
 .theatre-mark[data-kind="crash"]{width:22%;height:11%}
 .theatre-mark[data-kind="crash"] b{font-size:3.3cqw;line-height:1;color:#ffcf74}
 .theatre-mark[data-kind="idea"] b{color:#ffe083}
-.theatre-map{
- position:absolute;z-index:8;width:65%;height:42%;top:0;left:0;transform:translate(-50%,-100%);
- background:#e8c58a url('../../../assets/dragon-dungeon/explore/stage-games/sign-castle.webp') center/100% 100% no-repeat;
- border-radius:1cqw;box-shadow:0 .5cqw .7cqw #28190c60;overflow:visible;will-change:transform,left,top;
- padding:13cqh 4.8cqw 3.8cqh;display:flex;align-items:center;gap:1cqw;
-}
-.theatre-map::before,.theatre-map::after{content:"";position:absolute;top:-120%;height:120%;width:3px;background:repeating-linear-gradient(100deg,#ddba7a 0 3px,#94724a 3px 6px)}
-.theatre-map::before{left:11%}.theatre-map::after{right:11%}
-.theatre-map .map-stop{flex:1;min-width:0;text-align:center;font-size:1.9cqw;line-height:1.02;color:#563926;display:flex;flex-direction:column;align-items:center}
-.theatre-map .map-stop img{width:100%;height:11cqh;object-fit:contain;filter:drop-shadow(0 .18cqw .1cqw #7b553e53)}
-.theatre-map .map-stop span{font-family:Stage Jua,sans-serif;font-size:1.45cqw;font-weight:400;display:block;color:#72513b;line-height:1.13}
-.theatre-map .map-arrow{font-size:2.6cqw;color:#aa6541;flex:none;align-self:center;transform:translateY(-1.5cqh)}
 /* A real piece of cut-out card. The string or stick is visible behind it. */
 .theatre-bubble{
  position:absolute;z-index:10;left:50%;top:22%;width:44%;max-width:58%;transform:translateX(-50%);
@@ -77,7 +65,7 @@
 .theatre-bubble[data-emote="title"] .bubble-paper{background:#f4d897;border-color:#9b6932;box-shadow:inset 0 0 0 .4cqw #e4bd72}
 .theatre-bubble[data-emote="title"] .bubble-en{font-size:3.25cqw;color:#8a3c30}
 .theatre-bubble[data-emote="title"] .bubble-ko{font-size:2.1cqw}
-.theatre-bubble[hidden],.theatre-puppet[hidden],.theatre-mark[hidden],.theatre-map[hidden]{display:none}
+.theatre-bubble[hidden],.theatre-puppet[hidden],.theatre-mark[hidden]{display:none}
 .theatre-curtain{position:absolute;top:17%;height:64%;width:44.8%;z-index:12;display:flex;pointer-events:none;will-change:transform}
 .theatre-curtain.left{left:5.6%}.theatre-curtain.right{right:5.6%;flex-direction:row-reverse}
 .theatre-curtain img{height:100%;width:51%;object-fit:fill;display:block;max-width:none}
@@ -135,16 +123,38 @@
 .theatre-puppet[data-actor="branchL"]{transform-origin:0 100%}
 .theatre-puppet[data-actor="branchR"]{transform-origin:100% 100%}
 
-/* Act IV: small hanging illustrated cards, rather than another menu. */
-.theatre-trial{width:15.2%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45cqh;padding:.8cqh .53cqw;background:#eac79b;border:.2cqw solid #97623c;border-radius:.85cqw .61cqw .9cqw .62cqw;box-shadow:inset 0 0 0 .24cqw #f8e2ba}
-.theatre-trial img{width:100%;height:63%;object-fit:contain;min-height:0;flex:1}
-.theatre-trial .trial-label{width:100%;color:#57342c;text-align:center;font:700 1.43cqw/1.02 Stage Baloo,sans-serif;flex:none}
-.theatre-trial .trial-label small{display:block;font:400 1.13cqw/1.12 Stage Jua,sans-serif;color:#75503b;margin-top:.5cqh}
-.theatre-trial[data-actor="trial0"]{background:#d7d9b5;border-color:#778b62}
-.theatre-trial[data-actor="trial1"]{background:#f0c398;border-color:#b86243}
-.theatre-trial[data-actor="trial2"]{background:#f0d59b;border-color:#98623f}
-.theatre-trial[data-actor="trial3"]{background:#dfc9e9;border-color:#8b70a1}
-
+/* Scenery acts: four independent hanging cutouts, not a mounted map or cards.
+   Keep the full irregular paper silhouette; the title is a separate paper tag. */
+.theatre-scenery-prop{
+ width:15.9%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+ gap:.6cqh;filter:drop-shadow(.17cqw .4cqw .14cqw #22162080);
+}
+.theatre-scenery-prop .scenery-cutout{
+ position:relative;display:flex;align-items:flex-end;justify-content:center;
+ flex:1 1 auto;min-height:0;width:100%;
+}
+.theatre-scenery-prop .scenery-cutout img{width:100%;height:100%;min-width:0;max-width:100%;object-fit:contain;object-position:center bottom;display:block}
+.theatre-scenery-prop .scenery-cutout .scenery-layer{position:absolute;inset:0;pointer-events:none;will-change:transform,opacity}
+.scenery-cloud-left{transform-origin:30% 25%}.scenery-cloud-right{transform-origin:80% 45%}
+.scenery-fire{filter:brightness(1.25) saturate(1.08)}
+.theatre-scenery-prop.is-hanging::before{bottom:70%;height:100cqh;left:50%;width:.22cqw;min-width:2px;z-index:-1}
+.theatre-scenery-prop.is-hanging::after{display:none}
+.theatre-scenery-prop[data-prop-style='volcano-0'].is-hanging::before{bottom:43%}
+.theatre-scenery-prop[data-prop-style='volcano-0'] .scenery-cutout::before,.theatre-scenery-prop[data-prop-style='volcano-0'] .scenery-cutout::after{content:"";position:absolute;width:.18cqw;min-width:1px;height:100cqh;bottom:72%;left:23%;background:#c6a67c;z-index:-1}
+.theatre-scenery-prop[data-prop-style='volcano-0'] .scenery-cutout::after{left:79%;bottom:57%}
+.scenery-tag{
+ position:relative;isolation:isolate;text-align:center;padding:.75cqh .75cqw .7cqh;max-width:100%;
+ width:max-content;min-width:68%;flex:0 0 auto;line-height:1.02;
+ font:700 clamp(13px,1.73cqw,34px)/1.02 Stage Baloo,sans-serif;color:#51382d;
+}
+.scenery-tag::before{
+ content:"";position:absolute;inset:0;z-index:-1;background:
+ repeating-linear-gradient(6deg,#aa854110 0 1px,transparent 1px 5px),#f6e1b6;
+ clip-path:polygon(1% 6%,9% 1%,95% 3%,99% 10%,98% 85%,93% 98%,5% 95%,1% 88%);
+}
+.scenery-tag::after{content:"";position:absolute;left:49%;width:.25cqw;min-width:2px;height:1cqh;bottom:100%;background:#c4a275;z-index:-2}
+.scenery-tag small{display:block;font:400 clamp(12px,1.36cqw,27px)/1.05 Stage Jua,sans-serif;color:#735136;margin-top:.32cqh}
+.theatre-scenery-prop[data-prop-style="volcano-3"] .scenery-tag{font-size:clamp(13px,1.62cqw,31px)}
 .theatre-volcano-drop{inset:17% 5.8% 19.2%}
 .theatre-volcano-drop img{object-position:center 32%}
 

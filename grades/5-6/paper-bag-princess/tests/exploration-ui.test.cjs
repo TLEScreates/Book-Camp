@@ -62,9 +62,9 @@ for(const [lab,act,monster] of [['intro','intro',null],['castle-theatre','castle
  let playback;
  const r=run('?test=1&lab='+lab,false,{MOB_IDS:require('../theatre-intro.js').MOB_IDS,play(opts){playback=opts;return {destroy(){}}}});
  assert.equal(r.t.view,'intro');assert.equal(playback.preview,true);assert.equal(playback.act,act);assert.equal(playback.monster,monster);assert.equal(playback.heroes.length,7);
- assert.equal(r.store.size,0);playback.onFinish({skipped:true});assert.equal(r.loc.href,'dm-cutscenes.html?v=20261231-23');assert.equal(r.store.size,0);
+ assert.equal(r.store.size,0);playback.onFinish({skipped:true});assert.equal(r.loc.href,'dm-cutscenes.html?v=20270101-1');assert.equal(r.store.size,0);
 }
-const menu=run('?test=1');menu.t.dmHub();assert.equal(menu.t.activeModal,'dm');assert.equal((menu.el('#modal').innerHTML.match(/class="dm-popup-tile"/g)||[]).length,6);assert(menu.el('#modal').innerHTML.includes('dm-cutscenes.html?v=20261231-23'));assert(!menu.el('#modal').innerHTML.includes('lab=volcano-theatre'));
+const menu=run('?test=1');menu.t.dmHub();assert.equal(menu.t.activeModal,'dm');assert.equal((menu.el('#modal').innerHTML.match(/class="dm-popup-tile"/g)||[]).length,6);assert(menu.el('#modal').innerHTML.includes('dm-cutscenes.html?v=20270101-1'));assert(!menu.el('#modal').innerHTML.includes('lab=volcano-theatre'));
 
 // Victory resumes as Act V exactly once; previews never mutate campaign state.
 {
