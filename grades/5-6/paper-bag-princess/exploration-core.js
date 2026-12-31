@@ -31,7 +31,7 @@ function makeFloor(def,i){
  }
  if(i===3){
   const camp=rooms.find(r=>r.id==='camp'),near=rooms.find(r=>r.id==='path1');[camp.z,near.z]=[near.z,camp.z];
-  for(const [id,name,ko] of [['path7','Burning gate','불타는 문'],['path5','Windy bridge','바람 부는 다리'],['path3','Lava stones','용암 디딤돌'],['path2','Trial of memories','기억의 시험']]){const r=rooms.find(q=>q.id===id);Object.assign(r,{object:'risk',name,ko});}
+  for(const [id,name,ko] of [['path7','Windy bridge','바람 부는 다리'],['path5','Burning gate','불타는 문'],['path3','Lava stones','용암 디딤돌'],['path2','Trial of memories','기억의 시험']]){const r=rooms.find(q=>q.id===id);Object.assign(r,{object:'risk',name,ko});}
  }
  const byId=Object.fromEntries(rooms.map(r=>[r.id,r]));let edges=[];
  for(const r of rooms)for(const [dx,dz] of [[1,0],[0,1]]){
@@ -67,8 +67,9 @@ const floor=s=>FLOORS[(typeof s==='number'?s:s.floorNumber)-1];
 const isMob=id=>MOB_IDS.includes(id);
 const randomPick=(xs,rng)=>xs[Math.min(xs.length-1,Math.floor(rng()*xs.length))];
 function generateCampaign(rng=Math.random){
- const portalFloor=randomPick([1,2,3],rng);
- return [1,2,3].map(n=>{const count=n===3?2:1,regular=[];while(regular.length<count)regular.push(randomPick(MOB_IDS.filter(id=>!regular.includes(id)),rng));return {floor:n,regular,boss:n===portalFloor?null:randomPick(MOB_IDS.filter(id=>!regular.includes(id)),rng)};}).concat({floor:4,regular:[],boss:'dragon'});
+ const portalFloor=randomPick([1,2,3],rng),available=MOB_IDS.slice();
+ const draw=()=>available.splice(Math.min(available.length-1,Math.floor(rng()*available.length)),1)[0];
+ return [1,2,3].map(n=>({floor:n,regular:Array.from({length:n===3?2:1},draw),boss:n===portalFloor?null:draw()})).concat({floor:4,regular:[],boss:'dragon'});
 }
 function applyLayout(s,regular,boss=null){
  const f=floor(s);
