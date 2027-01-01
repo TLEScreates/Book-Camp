@@ -8,7 +8,7 @@ let goal=3,game=null,ui=[],phase='setup',guide=0,lastTick=0,ticker=null;
 function setup(){phase='setup';game=null;ui=[];U.setup('Skeleton Surgery',bi('Question. Treatment. Recovery.','문제 · 치료 · 회복'),'surgery-art',bi('Two teams answer their own questions and treat five problems to heal each skeleton.','두 팀이 각자 문제를 풀고 다섯 가지 치료를 해서 해골을 회복시켜요.'),
  '<fieldset><legend>'+bi('Patients to heal','회복시킬 환자 수')+'</legend>'+U.choices('goal',[[1,'1','짧게'],[2,'2','빠르게'],[3,'3','보통'],[5,'5','길게'],[0,'Endless','무제한']],goal)+'</fieldset><div class="ss-setup-note">'+U.img('doctor')+'<div><strong>'+bi('Five treatments per patient','환자 한 명당 다섯 번 치료')+'</strong><p>'+bi('Finish a treatment, then swap students. Wrong answer? Swap immediately. Only fully healed patients count.','치료를 마치면 교대해요. 오답이면 바로 교대해요. 완전히 회복한 환자만 점수로 계산해요.')+'</p></div></div>')}
 const slides=[
- {title:bi('Answer your team’s question','팀별 문제를 풀어요'),art:'<div class="ss-guide-duo">'+[0,1].map(i=>'<div class="ss-guide-card team-'+i+'"><b>Team '+(i+1)+'</b><strong>'+(i?'What do you drink?':'What is this bone?')+'</strong>'+img(i?'water':'patient')+'<div class="ss-guide-answers"><span class="correct">'+(i?'Water':'Skull')+' ✓</span><span>'+(i?'Book':'Foot')+'</span></div></div>').join('')+'</div>',text:bi('One student per team answers on the board. The questions are different. A wrong answer means the next student comes forward.','각 팀에서 한 명씩 화면의 문제를 풀어요. 문제는 서로 달라요. 오답이면 다음 학생이 와요.')},
+ {title:bi('Answer your team’s question','팀별 문제를 풀어요'),art:'<div class="ss-guide-duo">'+[0,1].map(i=>'<div class="ss-guide-card team-'+i+'"><b>Team '+(i+1)+'</b><strong>'+(i?'What do you drink?':'What is this?')+'</strong>'+img(i?'water':'patient')+'<div class="ss-guide-answers"><span class="correct">'+(i?'Water':'Skeleton')+' ✓</span><span>'+(i?'Book':'Ghost')+'</span></div></div>').join('')+'</div>',text:bi('One student per team answers on the board. The questions are different. A wrong answer means the next student comes forward.','각 팀에서 한 명씩 화면의 문제를 풀어요. 문제는 서로 달라요. 오답이면 다음 학생이 와요.')},
  {title:bi('Choose the correct tool','알맞은 도구를 골라요'),art:'<div class="ss-guide-tools">'+img('patient')+'<div>'+['sponge','bandage','water','ice','toothbrush'].map(id=>'<div class="'+(id==='bandage'?'glowing':'')+'">'+img(id)+'<b>'+tools[id][0]+'</b></div>').join('')+'</div></div>',text:bi('Read the treatment. Tap the right tool. A yellow glow helps if you get stuck.','치료 방법을 읽고 맞는 도구를 누르세요. 어려우면 노란색 빛을 따라요.')},
  {title:bi('Treat the skeleton','해골을 치료해요'),art:'<div class="ss-guide-action">'+img('patient')+'<div>'+img('sponge')+'<span>↔</span>'+img('ice')+'<span>↓</span>'+img('bandage')+'</div></div>',text:bi('Drag, rub, trace or hold as the instructions tell you. Finish the treatment, then go to the back of your line.','지시에 따라 끌기, 문지르기, 따라 그리기, 누르기를 해요. 치료가 끝나면 줄 뒤로 가요.')},
  {title:bi('Heal five problems','다섯 가지 문제를 치료해요'),art:'<div class="ss-guide-win">'+img('doctor')+img('patient')+'<div class="ss-guide-pips">✓ ✓ ✓ ✓ ✓</div></div>',text:bi('Every fully healed skeleton counts as one patient. First to the goal wins. In Endless mode the teacher decides when to finish.','완전히 회복된 해골 한 명이 1점이에요. 먼저 목표에 도달하면 이겨요. 무제한 모드는 선생님이 종료해요.')}
@@ -51,7 +51,7 @@ function treatmentScreen(s){
 function selectTool(s,b){
  const x=ui[s.side],r=game.select(s.side,b.dataset.tool);if(r==='ignored')return;
  if(r==='wrong'){b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');U.sound('wrong');notice(s,'Not that tool. Try again!','다른 도구를 골라요!','wrong');x.hintAt=Math.min(x.hintAt,performance.now()+500);return}
- U.sound('good');x.root.dataset.phase='treat';x.root.querySelectorAll('[data-tool]').forEach(e=>{e.disabled=true;e.classList.toggle('selected',e===b);e.classList.remove('hint')});
+ U.sound('good');x.root.dataset.phase='treat';x.root.querySelectorAll('[data-tool]').forEach(e=>{e.disabled=true;e.classList.toggle('selected',e===b);e.classList.remove('ss-highlight')});
  x.root.querySelector('[data-help]').innerHTML=bi(x.t.help,x.t.khelp);
  x.g=G.create(x.t);x.lastProgress=-1;x.lastIndex=0;buildGesture(s);notice(s,x.t.help,x.t.khelp); 
 }
@@ -95,7 +95,7 @@ function updateGesture(s){
  if(g.done)completed(s);
 }
 function frame(){if(phase!=='game'||!game||game.finished)return;const now=performance.now(),dt=Math.min(100,now-lastTick);lastTick=now;
- game.stations.forEach(s=>{const x=ui[s.side];if(s.phase==='tool'&&now>=x.hintAt){x.root.querySelector('[data-tool="'+x.t?.tool+'"]')?.classList.add('hint')}
+ game.stations.forEach(s=>{const x=ui[s.side];if(s.phase==='tool'&&now>=x.hintAt){x.root.querySelector('[data-tool="'+x.t?.tool+'"]')?.classList.add('ss-highlight')}
  if(s.phase==='treat'&&x.g){const changed=G.tick(x.g,now,dt);if(changed||x.t.kind==='rhythm')updateGesture(s)}})}
 function completed(s){
  const x=ui[s.side];if(x.complete)return;x.complete=true;

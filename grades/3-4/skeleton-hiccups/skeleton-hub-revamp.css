@@ -29,3 +29,46 @@ body.sk-hub .game-card p[lang=ko]{font-size:clamp(13px,min(1.6vw,2.15vh),23px)!i
 body.sk-hub .game-card .availability{padding:6px 0 0;border-top:1px solid #ac978b45;gap:5px;font-size:clamp(12px,min(1.35vw,2vh),20px);line-height:1.15}
 body.sk-hub .game-card .availability>span{font-weight:900;white-space:nowrap}
 @media (orientation:portrait){body.sk-hub .sk-hub-games{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}body.sk-hub .game-card{display:grid;grid-template-columns:36% 1fr;grid-template-rows:auto auto auto auto;gap:3px 8px}body.sk-hub .game-card .sk-preview{grid-column:1;grid-row:1/-1;min-height:0}body.sk-hub .game-card h2,body.sk-hub .game-card p,body.sk-hub .game-card .availability{grid-column:2}body.sk-hub .game-card h2{font-size:clamp(19px,3.9vw,27px)!important}body.sk-hub .game-card p{font-size:clamp(12px,3vw,17px)!important}body.sk-hub .game-card p[lang=ko]{font-size:clamp(11px,2.7vw,15px)!important}body.sk-hub .game-card .availability{font-size:11px}body.sk-hub .book-intro .mini{display:block}body.sk-hub .breadcrumb{font-size:12px}}
+
+/* Equal-height cards and art tiles across all three games. */
+body.sk-hub .sk-hub-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch;min-width:0}
+body.sk-hub .game-card{display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto;align-items:start;min-width:0;gap:5px;--card-copy:clamp(15px,min(1.7vw,2.4vh),25px)}
+body.sk-hub .game-card .sk-preview{min-height:0;height:100%;width:100%;max-height:none;flex:none}
+body.sk-hub .game-card h2{font-size:clamp(20px,min(2.3vw,3.5vh),37px)!important;line-height:1.1;margin:4px 0 0;padding:0}
+body.sk-hub .game-card p{font-size:var(--card-copy)!important;line-height:1.22;margin:0;min-height:2.44em}
+body.sk-hub .game-card p[lang=ko]{font-size:clamp(12px,min(1.35vw,1.95vh),21px)!important;line-height:1.2;min-height:2.4em}
+body.sk-hub .game-card .availability{align-self:end;display:flex;justify-content:space-between;align-items:center}
+body.sk-hub .game-card .sk-preview img{inset:auto;position:absolute;display:block;margin:0;max-width:none;max-height:none;object-fit:contain;object-position:center;transform:none}
+body.sk-hub .game-card .sk-preview .pv-prospector{left:4%;bottom:6%;width:40%;height:85%}
+body.sk-hub .game-card .sk-preview .pv-fossil{left:50%;top:8%;width:43%;height:41%}
+body.sk-hub .game-card .sk-preview .pv-third{left:53%;top:52%;width:31%;height:34%}
+body.sk-hub .game-card .sk-preview .pv-fourth{left:71%;top:59%;width:25%;height:32%}
+body.sk-hub .sk-preview.trouble .pv-tag.one{left:81%;right:auto;top:43%}
+body.sk-hub .sk-preview.trouble .pv-tag.two{left:77%;right:auto;top:81%;bottom:auto}
+body.sk-hub .game-card .sk-preview.finders .pv-fossil{left:54%;top:6%;width:39%;height:43%}
+body.sk-hub .game-card .sk-preview.finders .pv-third{left:47%;top:53%;width:23%;height:37%}
+body.sk-hub .game-card .sk-preview.finders .pv-fourth{left:73%;top:56%;width:24%;height:33%}
+body.sk-hub .game-card .sk-preview.surgery .pv-prospector{left:3%;bottom:8%;width:30%;height:64%}
+body.sk-hub .game-card .sk-preview.surgery .pv-patient{left:33%;bottom:5%;width:41%;height:88%}
+body.sk-hub .game-card .sk-preview.surgery .pv-third{left:75%;top:15%;width:21%;height:32%}
+body.sk-hub .game-card .sk-preview.surgery .pv-fourth{left:76%;top:56%;width:20%;height:30%}
+@media(orientation:landscape) and (max-height:760px){
+ body.sk-hub .site-shell{gap:6px;padding:7px 16px 11px}
+ body.sk-hub .topbar{min-height:45px;padding:5px 8px}
+ body.sk-hub .book-intro{padding:8px 15px}
+ body.sk-hub .book-intro h1{font-size:clamp(28px,5.5vh,44px)}
+ body.sk-hub .book-intro .mini{height:8vh;width:10vw}
+ body.sk-hub .book-intro p{font-size:clamp(15px,2.6vh,22px)!important}
+ body.sk-hub .game-card h2{font-size:clamp(20px,min(2.5vw,3.7vh),30px)!important}
+ body.sk-hub .game-card{gap:3px;padding:7px;--card-copy:clamp(14px,min(1.8vw,2.55vh),19px)}
+ body.sk-hub .game-card p[lang=ko]{font-size:clamp(11px,2vh,16px)!important}
+}
+@media(orientation:portrait){
+ body.sk-hub .sk-hub-games{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+ body.sk-hub .game-card{grid-template-columns:minmax(0,36%) minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:center;gap:3px 8px;--card-copy:clamp(12px,3vw,17px)}
+ body.sk-hub .game-card .sk-preview{grid-row:1/-1;min-height:0;height:100%}
+ body.sk-hub .game-card h2{font-size:clamp(16px,4vw,25px)!important}
+ body.sk-hub .game-card p{min-height:0;font-size:var(--card-copy)!important}
+ body.sk-hub .game-card p[lang=ko]{font-size:clamp(10px,2.7vw,14px)!important;min-height:0}
+ body.sk-hub .game-card .availability{font-size:clamp(10px,2.4vw,14px)}
+}
