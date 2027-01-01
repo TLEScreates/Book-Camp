@@ -3,8 +3,9 @@
 'use strict';
 const shuffle=(arr,rng=Math.random)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const bones=[
- ['skull','Skull','머리뼈'],['ribs','Ribs','갈비뼈'],['spine','Spine','척추'],['pelvis','Hip bone','골반뼈'],
- ['femur','Upper leg bone','허벅지뼈'],['lower-leg','Lower leg bones','아랫다리뼈'],['humerus','Upper arm bone','위팔뼈'],
+ ['skull','Human skull','사람 머리뼈'],['ribs','Ribs','갈비뼈'],['spine','Spine','척추'],['pelvis','Hip bone','골반뼈'],
+ // Avoid visually indistinguishable arm/leg silhouettes on the classroom board.
+ ['dinosaur-skull','Dinosaur skull','공룡 머리뼈','fossils'],['plate','Dinosaur plate','공룡 등판','fossils'],['humerus','Upper arm bone','위팔뼈'],
  ['forearm','Lower arm bones','아래팔뼈'],['hand','Hand bones','손뼈'],['foot','Foot bones','발뼈'],
  ['shoulder','Shoulder bone','어깨뼈'],['jaw','Jaw bone','턱뼈'],['claw','Claw','발톱','fossils'],['horn','Horn','뿔','fossils'],['tail','Tail bones','꼬리뼈','fossils']
 ].map(([id,en,ko,dir='bones'])=>({id,en,ko,dir}));
