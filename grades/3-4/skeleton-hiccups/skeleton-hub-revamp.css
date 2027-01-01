@@ -1,0 +1,31 @@
+/* New game cards preserve the site's saved light/dark theme. */
+body.sk-hub .site-shell{width:min(1750px,100%);height:100dvh;min-height:0;display:flex;flex-direction:column;padding:clamp(8px,2vh,20px) clamp(12px,2.8vw,44px) clamp(12px,2vh,25px);gap:clamp(7px,1.5vh,16px);overflow:hidden}
+body.sk-hub .topbar{margin:0;flex:none}
+body.sk-hub .breadcrumb{margin:0;flex:none}
+body.sk-hub .book-intro{padding:clamp(10px,2vh,22px) clamp(14px,2.4vw,30px);margin:0;flex:none}
+body.sk-hub .book-intro h1{font-size:clamp(31px,min(4.4vw,6.4vh),65px);line-height:1.1}
+body.sk-hub .book-intro .mini{height:clamp(60px,11vh,120px);width:clamp(72px,12vw,146px)}
+body.sk-hub .book-intro p{margin:3px 0}
+body.sk-hub .sk-hub-games{flex:1;min-height:0;gap:clamp(8px,1.5vw,20px)}
+body.sk-hub .game-card{padding:clamp(8px,1.3vh,16px);min-height:0;overflow:hidden;gap:4px}
+body.sk-hub .game-card .sk-preview{position:relative;isolation:isolate;display:block;flex:1;min-height:90px;height:auto;max-height:none;overflow:hidden;border-radius:12px;background:#dcad74 url('../../../assets/kawaii/skeleton-revamp/dig-site.webp') center/cover no-repeat!important}
+body.sk-hub .game-card .sk-preview.surgery{background:#d9ede6 url('../../../assets/kawaii/skeleton-revamp/clinic.webp') center/cover no-repeat!important}
+body.sk-hub .sk-preview img{position:absolute;object-fit:contain;width:auto;height:auto;filter:drop-shadow(0 3px 1px #4e352e35)}
+body.sk-hub .sk-preview .pv-prospector{left:3%;bottom:4%;height:85%;width:45%}
+body.sk-hub .sk-preview .pv-fossil{right:7%;top:5%;height:55%;width:47%;transform:rotate(9deg)}
+body.sk-hub .sk-preview .pv-third{right:6%;bottom:7%;height:35%;width:38%;transform:rotate(-13deg)}
+body.sk-hub .sk-preview .pv-fourth{left:46%;bottom:4%;height:39%;width:30%}
+body.sk-hub .sk-preview.finders .pv-fossil{right:4%;top:5%;height:46%}
+body.sk-hub .sk-preview.finders .pv-third{right:0;bottom:6%;width:26%;height:31%}
+body.sk-hub .sk-preview.surgery .pv-prospector{left:6%;width:31%;height:66%}
+body.sk-hub .sk-preview.surgery .pv-patient{height:88%;width:46%;bottom:3%;left:31%}
+body.sk-hub .sk-preview.surgery .pv-third{right:2%;top:9%;height:30%;width:25%;transform:rotate(5deg)}
+body.sk-hub .sk-preview.surgery .pv-fourth{left:auto;right:2%;bottom:7%;width:24%;height:29%;transform:rotate(-6deg)}
+.pv-tag{position:absolute;background:#fff0ce;border:2px solid #ac8557;border-radius:7px;color:#765139;font-weight:900;font-size:clamp(17px,2.5vh,29px);padding:0 8px}
+.pv-tag.one{right:5%;top:49%}.pv-tag.two{right:3%;bottom:2%}
+body.sk-hub .game-card h2{margin:5px 0 3px;padding:0}
+body.sk-hub .game-card p{padding:0;font-size:clamp(15px,min(1.9vw,2.6vh),28px)!important;line-height:1.22}
+body.sk-hub .game-card p[lang=ko]{font-size:clamp(13px,min(1.6vw,2.15vh),23px)!important}
+body.sk-hub .game-card .availability{padding:6px 0 0;border-top:1px solid #ac978b45;gap:5px;font-size:clamp(12px,min(1.35vw,2vh),20px);line-height:1.15}
+body.sk-hub .game-card .availability>span{font-weight:900;white-space:nowrap}
+@media (orientation:portrait){body.sk-hub .sk-hub-games{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}body.sk-hub .game-card{display:grid;grid-template-columns:36% 1fr;grid-template-rows:auto auto auto auto;gap:3px 8px}body.sk-hub .game-card .sk-preview{grid-column:1;grid-row:1/-1;min-height:0}body.sk-hub .game-card h2,body.sk-hub .game-card p,body.sk-hub .game-card .availability{grid-column:2}body.sk-hub .game-card h2{font-size:clamp(19px,3.9vw,27px)!important}body.sk-hub .game-card p{font-size:clamp(12px,3vw,17px)!important}body.sk-hub .game-card p[lang=ko]{font-size:clamp(11px,2.7vw,15px)!important}body.sk-hub .game-card .availability{font-size:11px}body.sk-hub .book-intro .mini{display:block}body.sk-hub .breadcrumb{font-size:12px}}
