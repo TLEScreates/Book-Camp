@@ -33,3 +33,16 @@ body.pumpkin-hub{--bg:#211a30;--panel:#352a47;--panel-dark:#2b213d;--line:#75628
 .pumpkin-hub .pending .book-copy h2{color:#e7d4e9}
 .pumpkin-hub .pending .book-copy span{font-weight:800;font-size:clamp(15px,2vh,20px)}
 @media(max-width:650px) and (orientation:portrait){.pumpkin-hub .garden-book-grid{grid-template-columns:1fr}.pumpkin-banner{padding:16px;min-height:118px}.pumpkin-title{max-width:65%}.pumpkin-cast{width:35%;min-width:100px;height:95px}.pumpkin-title .book-heading{font-size:clamp(25px,7vw,40px)}.pumpkin-hub .book-art,.pumpkin-hub .monster-preview{height:170px}}
+
+/* Big Pumpkin: game choices remain fully visible on classroom displays. */
+.pumpkin-hub .pumpkin-banner{background-image:url('../../../assets/kawaii/pumpkin-panic/bg-patch.webp?v=20270102-1');min-height:clamp(100px,18vh,190px);padding:clamp(12px,2vh,25px) clamp(16px,2vw,32px)}
+.pumpkin-hub .pumpkin-title .book-heading{font-family:Nunito,'Camp Korean',sans-serif;font-weight:900;text-shadow:0 3px #51314e;font-size:clamp(32px,6.1vh,66px)}
+.pumpkin-hub .pumpkin-cast{height:clamp(82px,13vh,140px);image-rendering:auto}
+.pumpkin-hub .garden-top img,.pumpkin-hub .panic-card img{image-rendering:auto}
+.pumpkin-hub .panic-card .book-art img{object-fit:cover}
+.pumpkin-hub .garden-book-card .book-copy h2{font-family:Nunito,'Camp Korean',sans-serif}
+.pumpkin-hub .book-copy h2 small{font-size:.45em;color:#e8c9ad;display:inline-block}
+.pumpkin-hub .book-copy p [lang=ko]{display:block;font-size:.8em;margin-top:4px;color:#e8d4ea}
+.pumpkin-hub .book-copy{gap:5px;padding:clamp(9px,1.7vh,18px)}
+.pumpkin-hub .book-art{height:clamp(110px,28vh,310px)}
+@media(max-height:800px) and (orientation:landscape){.pumpkin-hub .garden-hub-shell{gap:8px;padding-block:8px}.pumpkin-hub .book-art{height:24vh}.pumpkin-hub .book-copy{padding:10px}}
