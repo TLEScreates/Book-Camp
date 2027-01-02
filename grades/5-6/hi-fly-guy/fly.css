@@ -99,7 +99,7 @@ body.fly-game{background:radial-gradient(ellipse at 83% 0,#fce7b5,#d9f0e7 57%,#b
 .stage-instruction{font-size:clamp(17px,min(2.2vw,3.4vh),34px);font-weight:900;text-align:center;background:#fffceedf;border:2px solid #a1c5b4;border-radius:13px;padding:clamp(6px,1vh,10px);line-height:1.12;flex:none}.stage-instruction .kr{margin-top:3px;font-size:.65em}
 .stage-wrap{min-height:0;flex:1;display:flex;flex-direction:column;border:3px solid #83b3aa;border-radius:18px;overflow:hidden}.stage-wrap .canvas-wrap{min-height:0}.stage-wrap canvas{background:#f2e8ca}
 .pet-ready-cover .ready-card{max-width:510px;width:min(92%,510px)}
-.pet-result-art{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e4f3df;border:2px solid #9dbfab;border-radius:20px;overflow:hidden;background-image:url('../../../assets/kawaii/hi-fly-guy/bg-show.webp?v=20270102-1');background-size:cover;background-position:center}
+.pet-result-art{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e4f3df;border:2px solid #9dbfab;border-radius:20px;overflow:hidden;background-image:url('../../../assets/kawaii/hi-fly-guy/bg-show.webp?v=20270102-2');background-size:cover;background-position:center}
 .pet-result-art .pet-award{height:55%;min-height:0;width:45%;object-fit:contain;filter:drop-shadow(0 5px 4px #785b4e55);z-index:1}.pet-result-art .star-row{font-size:clamp(36px,8vh,90px);background:#fff9e7f2;border:2px solid #d7b36f;border-radius:17px;padding:7px 13px;z-index:1}.pet-result-art p{background:#fff9e9f2;border-radius:10px;padding:5px 13px;font-size:clamp(17px,2.7vh,28px);text-align:center;margin-top:8px}.pet-result-art p .kr{display:inline;margin-left:5px}
 .practice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:var(--gap);min-height:0;flex:1}.practice-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#fffdf3;border:2px solid #91bcb2;border-radius:15px;padding:8px;min-height:0;min-width:0;box-shadow:0 3px #9fbeb2}.practice-card img{height:52%;width:75%;min-height:0}.practice-card h2{font-size:clamp(18px,min(2.2vw,3.2vh),31px);color:#326977;line-height:1}.practice-card p{font-size:clamp(13px,min(1.6vw,2.2vh),21px);text-align:center;line-height:1.07}.practice-card p .kr{font-size:.75em}
 .loading{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}.loading img{height:23vh}.loading h1{font-size:clamp(27px,5vh,52px)}
@@ -112,3 +112,113 @@ body.fly-game{background:radial-gradient(ellipse at 83% 0,#fce7b5,#d9f0e7 57%,#b
 /* Five location names stay on one line at classroom resolutions. */
 .setting-field[data-field="arena"] .setting-options .fly-btn{font-size:clamp(12px,1.27vw,19px);overflow-wrap:normal;word-break:normal;padding-inline:4px}
 .setting-field[data-field="arena"] .setting-options .kr{font-size:clamp(11px,1vw,15px)}
+
+/* Classroom layout v2: teacher actions run across the top, never beside the stage. */
+body.fly-game{--gap:clamp(5px,.65vh,9px);--pad:clamp(7px,1.15vh,13px)}
+.fly-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:var(--gap);padding:var(--gap)}
+.fly-top{grid-column:1;min-height:clamp(44px,6.2vh,64px);padding:4px 8px;gap:clamp(4px,.5vw,10px);flex-wrap:nowrap;border-radius:12px}
+.fly-top .nav-btn{min-height:clamp(35px,4.6vh,48px);font-size:clamp(12px,1.12vw,19px);padding:4px 8px}
+.fly-brand{font-size:clamp(16px,1.7vw,29px);gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fly-brand img{width:clamp(26px,4vh,43px);height:clamp(26px,4vh,43px)}
+.fly-audio{display:flex;align-items:center;gap:8px;padding:0;border:none;margin:0;min-width:0}
+.fly-audio label{width:clamp(64px,6vw,112px);font-size:clamp(10px,1vw,15px);line-height:1;gap:2px}
+.fly-audio label span{font-size:.75em}
+.fly-audio input{height:16px}
+.teacher-panel{grid-column:1;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:clamp(42px,5.8vh,58px);padding:4px 8px;border-radius:12px;overflow:visible}
+.teacher-heading{white-space:nowrap;font-size:clamp(14px,1.3vw,22px);display:block;flex:none;padding-right:8px;border-right:1px solid #6995a1}
+.teacher-heading span{display:block;font-size:.68em;margin-top:2px}
+#teacher-actions{display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;flex:1}
+.teacher-panel .fly-btn{padding:4px 10px;min-height:clamp(34px,4.8vh,50px);min-width:clamp(72px,5.4vw,112px);font-size:clamp(12px,min(1.15vw,2.1vh),19px);border-radius:8px;white-space:nowrap}
+.teacher-panel .fly-btn .kr{font-size:.70em}
+.teacher-panel .teacher-hint{font-size:clamp(11px,1.02vw,16px);line-height:1.08;white-space:nowrap}
+.teacher-mark-grid{display:flex;gap:4px;align-items:center}
+.teacher-mark-grid .fly-btn{min-width:clamp(44px,3.7vw,66px);padding:3px 5px}
+.fly-menu{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+.menu-copy{padding:clamp(14px,2.2vw,40px);gap:clamp(10px,2vh,23px)}
+.menu-copy h1{font-size:clamp(29px,min(4.6vw,7.4vh),74px)}
+.menu-art{display:grid;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.menu-art>img{position:relative;min-height:0;height:100%;width:100%;object-fit:contain!important}
+.menu-art .menu-foot{position:static;padding:7px}
+.screen-heading{padding:2px 10px}
+.screen-heading h1{font-size:clamp(26px,4.6vh,49px)}
+.screen-heading h1 .kr{display:inline;margin-left:10px;font-size:.55em}
+.guide-copy h2{font-size:clamp(22px,min(3vw,5.5vh),52px)}
+.guide-copy p{font-size:clamp(16px,min(2.1vw,3.3vh),31px)}
+.setup-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.fly-settings{justify-content:space-evenly;gap:5px;padding:clamp(8px,1vh,13px)}
+.setting-field h3{font-size:clamp(16px,2.65vh,28px)}
+.setting-options .fly-btn{min-height:clamp(36px,5.4vh,56px);font-size:clamp(14px,2.15vh,23px)}
+.setting-preview img{min-height:0;object-fit:contain!important}
+.setup-start .fly-btn{min-height:clamp(40px,5.8vh,65px)}
+.roster-title{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.roster-title h3{margin:0;font-size:clamp(16px,2.55vh,26px)}
+.roster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.roster-card{background:#f5f8ef;border:2px solid var(--team);border-radius:10px;padding:4px 6px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:5px;min-width:0}
+.roster-card h4{color:var(--team);font-size:clamp(13px,1.5vw,21px);margin:0;grid-column:1/-1;text-align:center;line-height:1}
+.roster-card h4 .kr{display:inline;font-size:.65em;margin-left:3px}
+.roster-card strong{text-align:center;font-size:clamp(22px,3.2vh,35px);line-height:1}
+.roster-card .fly-btn,.roster-title .fly-btn{min-width:0;min-height:clamp(27px,4.5vh,45px);padding:3px 8px;font-size:clamp(18px,2.5vh,25px);border-radius:8px}
+.roster-steppers{display:flex;align-items:center;gap:5px;font-size:clamp(11px,1.4vh,15px)}
+.race-strip{min-height:0;padding:4px 10px}
+.race-panel-head{padding:4px 10px}
+.race-panel-head h2{font-size:clamp(17px,3vh,31px)}
+.race-panel-head .kr{display:inline;margin-left:5px;font-size:.6em}
+.race-prompt{min-height:clamp(46px,7.5vh,76px);font-size:clamp(19px,3.8vh,39px);padding:3px 8px}
+.race-prompt .kr{font-size:.65em}
+.race-foot{font-size:clamp(12px,1.6vh,18px);padding:3px}
+.show-scores{gap:5px}
+.show-score{grid-template-columns:minmax(28px,26%) 1fr;min-height:clamp(40px,6.9vh,76px);padding:3px 7px}
+.show-score img{height:clamp(27px,5.6vh,58px)}
+.show-score h3{font-size:clamp(14px,2vh,23px)}
+.show-score h3 .kr{display:inline;font-size:.72em;margin-left:4px}
+.show-score strong{font-size:clamp(18px,3vh,32px)}
+.fly-view.performance .show-scores{display:none}
+.stage-header{padding:4px 9px;min-height:clamp(46px,6.8vh,74px)}
+.stage-title img{height:clamp(35px,5.7vh,60px);width:clamp(40px,6vh,66px)}
+.stage-title h2{font-size:clamp(22px,3.4vh,36px)}
+.stage-title h2 .kr{display:inline;font-size:.64em;margin-left:7px}
+.stage-instruction{padding:4px 6px;font-size:clamp(18px,2.9vh,33px)}
+.stage-instruction .kr{display:inline;font-size:.67em;margin-left:9px}
+.stage-wrap{border-radius:15px;background:#e5efe6}
+.stage-clock{min-width:70px}
+.stage-clock.danger{color:#bd4b42}
+.stage-clock.danger strong{animation:timer-bump .65s infinite alternate}
+@keyframes timer-bump{to{transform:scale(1.12)}}
+.stage-clock span .kr{display:inline;margin-left:3px}
+.star-row{font-size:clamp(28px,4.5vh,49px)}
+.practice-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:7px}
+.practice-card{padding:3px 5px;gap:2px;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:minmax(0,1fr);text-align:left;align-items:center}
+.practice-card img{height:100%;width:100%;max-height:100%;object-fit:contain}
+.practice-card h2{font-size:clamp(14px,min(1.6vw,2.9vh),29px);line-height:1.12}
+.practice-card p{text-align:left;font-size:clamp(11px,min(1.1vw,1.9vh),19px);margin-top:5px}
+.practice-card .kr{font-size:.7em}
+.question-card{padding:clamp(10px,1.5vw,28px);background:linear-gradient(120deg,#fffef5,#f2faf1)}
+.answer-grid{max-height:none}
+.answer-card{padding:clamp(8px,1.4vw,25px)}
+.race-result{background:linear-gradient(#fff9dbbd,#e3f5e5dc),url('../../../assets/kawaii/hi-fly-guy/bg-garden.webp') center/cover}
+.result-pair{gap:clamp(8px,1.5vw,24px)}
+.result-card{justify-content:center;gap:6px;background:#fffdf4de;position:relative}
+.result-card.winner{background:#fff5cddf}
+.result-card img{width:60%;height:clamp(100px,25vh,260px);max-height:47%}
+.result-card p{font-size:clamp(17px,3vh,32px)}
+.result-card strong{font-size:clamp(20px,3.5vh,39px);color:var(--team)}
+.result-card .kr{display:inline;margin-left:6px;font-size:.68em}
+.result-card h2 .kr{display:block;margin:0}
+.result-stats{display:flex;justify-content:center;gap:10px;width:100%}
+.result-stats p{flex:1;padding:8px;background:#ffffffb5;border:1px solid #bccfc1;border-radius:12px}
+.result-stats p .kr{display:block}
+@media(max-width:1250px){.fly-top .nav-btn{font-size:12px;padding:4px 6px}.fly-audio{gap:5px}.fly-brand{font-size:17px}.teacher-panel .fly-btn{padding:3px 6px}.teacher-heading{font-size:14px}.teacher-panel .teacher-hint{font-size:12px}.stage-instruction .kr{display:block;margin-left:0}}
+@media(max-width:900px){.fly-top{flex-wrap:wrap}.fly-brand{display:none}.fly-audio{margin-left:auto}.teacher-panel .teacher-heading{display:none}.teacher-panel{min-height:38px}.teacher-panel .fly-btn{font-size:11px;min-width:42px}.practice-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.practice-card{grid-template-columns:40% 60%;padding:2px}.roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:portrait){.fly-shell{grid-template-rows:auto auto minmax(0,1fr)}.fly-menu,.guide-body,.setup-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.fly-audio{margin-left:0}.fly-top{justify-content:flex-start}.fly-top .nav-btn{font-size:10px}.fly-audio label{width:50px}.teacher-panel .fly-btn{font-size:10px}.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}.practice-card h2{font-size:13px}.practice-card p{font-size:10px}.stage-title h2 .kr{display:block;margin:0}.stage-instruction{font-size:15px}.stage-instruction .kr{font-size:.72em}.stage-header .star-row{font-size:22px}.stage-title img{width:32px;height:32px}}
+.race-settings-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.setup-summary{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;background:#fff7e0;border:1px solid #d6bd86;border-radius:12px;padding:7px 15px}
+.setup-summary strong{font-size:clamp(23px,4vh,42px);color:#936b2d;line-height:1}
+.setup-summary .kr{display:inline;margin-left:5px}
+.race-setup-layout .setting-preview img{max-height:52%;min-height:0}
+@media(max-height:650px) and (orientation:landscape){.fly-settings{padding:6px;gap:3px}.roster-grid{gap:3px}.roster-card{padding:2px 4px}.roster-card h4{font-size:12px}.roster-card strong{font-size:21px}.roster-card .fly-btn{min-height:25px;font-size:17px}.setting-field{gap:2px}.setting-field h3{font-size:15px}.setting-options .fly-btn{min-height:31px;font-size:13px}.setup-summary{padding:3px 8px}.race-setup-layout .setting-preview p{font-size:13px}.setup-start .fly-btn{min-height:32px;font-size:15px}}
+.active-team-total{font-size:clamp(12px,1.55vh,17px);text-align:center;line-height:1.1;color:#557581}
+.active-team-total strong{display:block;color:#9b6d26;font-size:clamp(19px,3vh,32px)}
+.active-team-total .kr{display:inline;margin-left:3px}
+@media(max-width:850px){.active-team-total{display:none}}
+/* Make keyboard and touch meet the same clear, unclipped control targets. */
+.fly-top .fly-audio .nav-btn:active,.teacher-panel .fly-btn:active{filter:brightness(.96)}

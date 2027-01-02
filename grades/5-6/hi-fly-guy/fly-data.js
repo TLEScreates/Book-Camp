@@ -15,6 +15,25 @@ const pets=[
 {id:'hamster',en:'Hamster',ko:'햄스터',event:'Wheel Sprint',eventKo:'쳇바퀴 달리기',instruction:'Drag round and round the wheel to power it. Complete five full laps.',instructionKo:'쳇바퀴를 빙글빙글 끌어 다섯 바퀴를 완성하세요.',hint:'Draw circles',hintKo:'원을 그려요'},
 {id:'rabbit',en:'Rabbit',ko:'토끼',event:'Perfect Hop',eventKo:'완벽한 도약',instruction:'Press and hold to charge a jump. Release inside the green zone.',instructionKo:'길게 눌러 점프 힘을 모으고 초록색 구역에서 손을 떼세요.',hint:'Hold and release',hintKo:'누르고 떼요'}
 ];
+
+const upgrades=[
+ ['fly','Hoop Flight','고리 비행','Drag the fly through 8 moving hoops, in order.','움직이는 고리 8개를 번호 순서대로 통과하세요.'],
+ ['dog','Agility Dash','장애물 달리기','Tap when each hurdle enters the gold zone. Jump over all 8!','장애물이 금색 구역에 오면 눌러 8개를 뛰어넘으세요.'],
+ ['cat','Toy Catch','장난감 잡기','Catch 10 fast bouncing balls before they disappear.','사라지기 전에 빠르게 움직이는 공 10개를 잡으세요.'],
+ ['parrot','Copy the Song','노래 따라 하기','Watch and listen to 8 notes. Repeat the sequence.','음표 8개를 보고 듣고 같은 순서로 누르세요.'],
+ ['hamster','Wheel Sprint','쳇바퀴 달리기','Spin the wheel 12 laps. Reverse direction when the arrow changes.','쳇바퀴를 12바퀴 돌리세요. 화살표가 바뀌면 반대로 돌리세요.'],
+ ['rabbit','Perfect Hop','완벽한 도약','Hold and release inside 6 narrow moving green zones.','길게 누르고 움직이는 초록색 구역에서 손을 떼세요.']
+];
+const more=[
+ ['slalom','fly','Air Slalom','공중 슬라럼','Drag up and down through 8 moving gaps without touching the walls.','위아래로 움직여 벽에 닿지 않고 틈 8개를 통과하세요.'],
+ ['fetch','dog','Fetch Relay','공 받기','Drag the dog left and right to catch 10 falling balls.','강아지를 좌우로 끌어 떨어지는 공 10개를 받으세요.'],
+ ['flick','cat','Target Toss','목표물 던지기','Flick the ball upward into the moving target. You have 7 throws.','공을 위로 밀어 움직이는 목표물에 맞히세요. 7번 도전해요.'],
+ ['spell','parrot','Word Wings','단어 날개','Tap the scrambled letters to spell each pictured word.','그림에 맞는 영어 단어를 만들도록 글자를 순서대로 누르세요.'],
+ ['maze','hamster','Tunnel Dash','미로 달리기','Drag the hamster along the winding tunnel. Collect all 8 stars without hitting the walls.','미로를 따라 햄스터를 끌어 벽에 닿지 않고 별 8개를 모으세요.'],
+ ['sort','rabbit','Snack Sort','간식 분류','Read the changing basket labels. Drag each of 10 items into the matching basket.','바뀌는 바구니의 영어 단서를 읽고 물건 10개를 알맞은 바구니에 넣으세요.']
+];
+const tricks=[...upgrades.map(([id,event,eventKo,instruction,instructionKo])=>({...pets.find(p=>p.id===id),pet:id,event,eventKo,instruction,instructionKo})),...more.map(([id,pet,event,eventKo,instruction,instructionKo])=>({...pets.find(p=>p.id===pet),id,pet,event,eventKo,instruction,instructionKo}))];
+
 const items={
 apple:{en:'Apple',ko:'사과'},banana:{en:'Banana',ko:'바나나'},cheese:{en:'Cheese',ko:'치즈'},star:{en:'Star',ko:'별'},cup:{en:'Cup',ko:'컵'},plate:{en:'Plate',ko:'접시'},dog:{en:'Dog',ko:'강아지'},cat:{en:'Cat',ko:'고양이'},rabbit:{en:'Rabbit',ko:'토끼'},parrot:{en:'Parrot',ko:'앵무새'},frog:{en:'Frog',ko:'개구리'},spider:{en:'Spider',ko:'거미'},hamster:{en:'Hamster',ko:'햄스터'},ball:{en:'Ball',ko:'공'},bowl:{en:'Bowl',ko:'그릇'},trophy:{en:'Trophy',ko:'트로피'},flower:{en:'Flower',ko:'꽃'},pot:{en:'Pot',ko:'화분'},hoop:{en:'Hoop',ko:'고리'},swatter:{en:'Fly swatter',ko:'파리채'}
 };
@@ -121,5 +140,5 @@ const targets=[
 ['Find the object used to train a jumping pet.','반려동물의 점프 훈련에 쓰는 물건을 찾아요.','hoop','apple','bowl'],
 ['Find the word “trophy”.','trophy에 알맞은 물건을 찾아요.','trophy','ball','star']
 ].map((r,i)=>({id:i,en:r[0],ko:r[1],correct:r[2],choices:r.slice(2)}));
-return {teams,arenas,pets,items,questions,targets};
+return {teams,arenas,pets,tricks,items,questions,targets};
 });
